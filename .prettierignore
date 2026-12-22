@@ -1,6 +1,9 @@
 node_modules
-assets
+assets/*
+!assets/Scripts
 dist
 docs
-scripts
-views
+scripts/*
+!scripts/check-views.ts
+views/*
+!views/types.ts

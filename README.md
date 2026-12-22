@@ -42,3 +42,8 @@ Rename `settings.example.json` to `settings.json` and fill it out appropriately,
 ## Running DEL
 
 Run `pnpm start` to start DEL.
+
+## Changing DEL
+
+- [Pages and scripts](docs/VIEWS.md)
+- [Themes](docs/THEME.md)

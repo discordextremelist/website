@@ -1,0 +1,2 @@
+# GitHub doesn't know Eta. Its EJS highlighting covers all of Eta's tags.
+*.eta linguist-language=EJS

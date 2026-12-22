@@ -1,0 +1,34 @@
+<div class="column is-one-third" is-user-card>
+    <div class="box has-background-contrib-<%= it.user.rank %> is-clipped is-full-height">
+        <article class="media">
+            <div class="media-left">
+                <figure class="image is-64x64">
+                    <img width="64" height="64" class="is-rounded" loading="lazy" src="https://cdn.discordapp.com/avatars/<%= it.user.id %>/<%= it.user.avatar %>.<%= it.user.avatar?.startsWith('a_') ? 'gif' : 'webp' %>" alt="<%= it.__("common.img.profilePicture", `${it.user.username}#${it.user.discriminator}`) %>" onerror="this.onerror = null;this.src = '/img/defaultavatar.webp';console.log('<%= it.__("common.img.loadFail", it.user.id) %>');" draggable="false">
+                </figure>
+            </div>
+            <div class="media-content is-clipped">
+                <div class="content">
+                    <a href="<%= it.linkPrefix %>/users/<%= it.user.id %>" class="has-text-white is-mobile">
+                        <span class="is-size-4">@<%= it.user.username %></span>
+                        <br />
+                        <% if (it.user.rank === "admin") { %>
+                            <span><%= it.__("common.rank.admin") %></span>
+                        <% } else if (it.user.rank === "assistant") { %> 
+                            <span><%= it.__("common.rank.assistant") %></span>
+                        <% } else if (it.user.rank === "mod") { %>
+                            <span><%= it.__("common.rank.mod") %></span>
+                        <% } else if (it.user.rank === "booster") { %>
+                            <span><%= it.__("common.rank.booster") %></span>
+                        <% } else if (it.user.rank === "donator") { %>
+                            <span><%= it.__("common.rank.donator") %></span>
+                        <% } else if (it.user.rank === "translator") { %>
+                            <span><%= it.__("common.rank.translator") %></span>
+                        <% } else if (it.user.rank === "tester") { %>
+                            <span><%= it.__("common.rank.tester") %></span>
+                        <% } %>
+                        </a>
+                </div>
+            </div>
+        </article>
+    </div>
+</div>

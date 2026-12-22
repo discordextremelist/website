@@ -1,0 +1,107 @@
+<%~ include("/partials/header") %>
+<%~ include("/partials/nav") %>
+<section class="hero is-primary">
+    <div class="hero-body">
+        <div class="container has-text-centered">
+            <br />
+            <h1 class="title">
+                <span class="icon is-medium iconalign">
+                    <i aria-hidden="true" class="fad fa-archive has-text-default fa-1x"></i>
+                </span>
+                <br />
+                <span><%= it.title %></span>
+            </h1>
+            <h2 class="subtitle"><%= it.subtitle %></h2>
+            <div class="field">
+                <label class="label has-text-default">Audit Log Type <span class="has-text-danger">*</span></label>
+                <div class="control has-icons-left">
+                    <div class="select is-rounded">
+                        <select name="form_auditType" id="form_auditType">
+                            <option value="MODIFY_RANK" <%= it.audit_type === 'MODIFY_RANK' ? 'selected' : '' %>>MODIFY_RANK</option>
+                            <option value="SET_VANITY" <%= it.audit_type === 'SET_VANITY' ? 'selected' : '' %>>SET_VANITY</option>
+                            <option value="MODIFY_VANITY" <%= it.audit_type === 'MODIFY_VANITY' ? 'selected' : '' %>>MODIFY_VANITY</option>
+                            <option value="GAME_HIGHSCORE_UPDATE" <%= it.audit_type === 'GAME_HIGHSCORE_UPDATE' ? 'selected' : '' %>>GAME_HIGHSCORE_UPDATE</option>
+                            <option value="MODIFY_PREFERENCES" <%= it.audit_type === 'MODIFY_PREFERENCES' ? 'selected' : '' %>>MODIFY_PREFERENCES</option>
+                            <option value="MODIFY_PROFILE" <%= it.audit_type === 'MODIFY_PROFILE' ? 'selected' : '' %>>MODIFY_PROFILE</option>
+                            <option value="SYNC_USER" <%= it.audit_type === 'SYNC_USER' ? 'selected' : '' %>>SYNC_USER</option>
+                            <option value="APPROVE_BOT" <%= it.audit_type === 'APPROVE_BOT' ? 'selected' : '' %>>APPROVE_BOT</option>
+                            <option value="UNAPPROVE_BOT" <%= it.audit_type === 'UNAPPROVE_BOT' ? 'selected' : '' %>>UNAPPROVE_BOT</option>
+                            <option value="DECLINE_BOT" <%= it.audit_type === 'DECLINE_BOT' ? 'selected' : '' %>>DECLINE_BOT</option>
+                            <option value="DELETE_BOT" <%= it.audit_type === 'DELETE_BOT' ? 'selected' : '' %>>DELETE_BOT</option>
+                            <option value="ARCHIVE_BOT" <%= it.audit_type === 'ARCHIVE_BOT' ? 'selected' : '' %>>ARCHIVE_BOT</option>
+                            <option value="HIDE_BOT" <%= it.audit_type === 'HIDE_BOT' ? 'selected' : '' %>>HIDE_BOT</option>
+                            <option value="UNHIDE_BOT" <%= it.audit_type === 'UNHIDE_BOT' ? 'selected' : '' %>>UNHIDE_BOT</option>
+                            <option value="MOD_HIDE_BOT" <%= it.audit_type === 'MOD_HIDE_BOT' ? 'selected' : '' %>>MOD_HIDE_BOT</option>
+                            <option value="MOD_UNHIDE_BOT" <%= it.audit_type === 'MOD_UNHIDE_BOT' ? 'selected' : '' %>>MOD_UNHIDE_BOT</option>
+                            <option value="REMOVE_BOT" <%= it.audit_type === 'REMOVE_BOT' ? 'selected' : '' %>>REMOVE_BOT</option>
+                            <option value="RESUBMIT_BOT" <%= it.audit_type === 'RESUBMIT_BOT' ? 'selected' : '' %>>RESUBMIT_BOT</option>
+                            <option value="EDIT_BOT" <%= it.audit_type === 'EDIT_BOT' ? 'selected' : '' %>>EDIT_BOT</option>
+                            <option value="RESET_BOT_TOKEN" <%= it.audit_type === 'RESET_BOT_TOKEN' ? 'selected' : '' %>>RESET_BOT_TOKEN</option>
+                            <option value="SYNC_BOT" <%= it.audit_type === 'SYNC_BOT' ? 'selected' : '' %>>SYNC_BOT</option>
+                            <option value="PREMIUM_BOT_GIVE" <%= it.audit_type === 'PREMIUM_BOT_GIVE' ? 'selected' : '' %>>PREMIUM_BOT_GIVE</option>
+                            <option value="PREMIUM_BOT_TAKE" <%= it.audit_type === 'PREMIUM_BOT_TAKE' ? 'selected' : '' %>>PREMIUM_BOT_TAKE</option>
+                            <option value="SUBMIT_BOT" <%= it.audit_type === 'SUBMIT_BOT' ? 'selected' : '' %>>SUBMIT_BOT</option>
+                            <option value="UPVOTE_BOT" <%= it.audit_type === 'UPVOTE_BOT' ? 'selected' : '' %>>UPVOTE_BOT</option>
+                            <option value="DOWNVOTE_BOT" <%= it.audit_type === 'DOWNVOTE_BOT' ? 'selected' : '' %>>DOWNVOTE_BOT</option>
+                            <option value="SUBMIT_SERVER" <%= it.audit_type === 'SUBMIT_SERVER' ? 'selected' : '' %>>SUBMIT_SERVER</option>
+                            <option value="EDIT_SERVER" <%= it.audit_type === 'EDIT_SERVER' ? 'selected' : '' %>>EDIT_SERVER</option>
+                            <option value="SYNC_SERVER" <%= it.audit_type === 'SYNC_SERVER' ? 'selected' : '' %>>SYNC_SERVER</option>
+                            <option value="DELETE_SERVER" <%= it.audit_type === 'DELETE_SERVER' ? 'selected' : '' %>>DELETE_SERVER</option>
+                            <option value="REMOVE_SERVER" <%= it.audit_type === 'REMOVE_SERVER' ? 'selected' : '' %>>REMOVE_SERVER</option>
+                            <option value="SUBMIT_TEMPLATE" <%= it.audit_type === 'SUBMIT_TEMPLATE' ? 'selected' : '' %>>SUBMIT_TEMPLATE</option>
+                            <option value="EDIT_TEMPLATE" <%= it.audit_type === 'EDIT_TEMPLATE' ? 'selected' : '' %>>EDIT_TEMPLATE</option>
+                            <option value="SYNC_TEMPLATE" <%= it.audit_type === 'SYNC_TEMPLATE' ? 'selected' : '' %>>SYNC_TEMPLATE</option>
+                            <option value="DELETE_TEMPLATE" <%= it.audit_type === 'DELETE_TEMPLATE' ? 'selected' : '' %>>DELETE_TEMPLATE</option>
+                            <option value="REMOVE_TEMPLATE" <%= it.audit_type === 'REMOVE_TEMPLATE' ? 'selected' : '' %>>REMOVE_TEMPLATE</option>
+                            <option value="UPDATE_AWAY" <%= it.audit_type === 'UPDATE_AWAY' ? 'selected' : '' %>>UPDATE_AWAY</option>
+                            <option value="RESET_AWAY" <%= it.audit_type === 'RESET_AWAY' ? 'selected' : '' %>>RESET_AWAY</option>
+                            <option value="MODIFY_STANDING" <%= it.audit_type === 'MODIFY_STANDING' ? 'selected' : '' %>>MODIFY_STANDING</option>
+                            <option value="ADD_WARNING" <%= it.audit_type === 'ADD_WARNING' ? 'selected' : '' %>>ADD_WARNING</option>
+                            <option value="ADD_STRIKE" <%= it.audit_type === 'ADD_STRIKE' ? 'selected' : '' %>>ADD_STRIKE</option>
+                            <option value="UPDATE_ANNOUNCEMENT" <%= it.audit_type === 'UPDATE_ANNOUNCEMENT' ? 'selected' : '' %>>UPDATE_ANNOUNCEMENT</option>
+                            <option value="RESET_ANNOUNCEMENT" <%= it.audit_type === 'RESET_ANNOUNCEMENT' ? 'selected' : '' %>>RESET_ANNOUNCEMENT</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<div class="container is-fluid">
+    <div class="section is-fluid">
+        <%~ include("/partials/pagination", { linkLocation: "staff/audit" }) %>
+        <br />
+        <% if (it.logs.length === 0) { %>
+            <h2 class="is-size-3"><%= it.__("common.error.fetchFail.logs") %></h2>
+        <% } else { %>
+            <% if (it.logsPgArr.length === 0) { %>
+                <h2 class="is-size-3"><%= it.__("common.error.fetchFail.logs") %></h2>
+            <% } else { %>
+                <%~ it.logsPgArr.map(log => include("/partials/cards/log", { log })).join("") %>
+            <% } %>
+        <% } %>
+        <br />
+        <%~ include("/partials/pagination", { linkLocation: "staff/audit" }) %>
+    </div>
+</div>
+<script>
+    function toggleShowRaw(log) {
+        const logDocument = document.getElementById(`rawLOG-${log}`);
+        logDocument.style.display = logDocument.style.display === "block" ? "none" : "block";
+    }
+    const select_elem = document.getElementById("form_auditType");
+    select_elem.addEventListener("change", e => {
+        let cur_type = e.target.value;
+        if (cur_type) {
+            let cur_url = new URL(window.location.href);
+            let cur_page = cur_url.searchParams.get("page");
+            if (cur_page) {
+                cur_url.searchParams.set("page", cur_page)
+            }
+            cur_url.searchParams.set("t", cur_type);
+            window.location.href = cur_url.href;
+        }
+    });
+</script>
+<script src="https://cdn.jsdelivr.net/gh/google/code-prettify@master/loader/run_prettify.js"></script>
+<%~ include("/partials/footer") %>

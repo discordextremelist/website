@@ -1,0 +1,297 @@
+<%~ include("/partials/header") %>
+
+<link rel="stylesheet" data-name="vs/editor/editor.main" href="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.20.0/min/vs/editor/editor.main.min.css" integrity="sha512-XjO5XYWl8u7tYF3CItEHgoWh8rtQmDeSzPJq4+4PIrbak7TiqeKbWv/4ZwHZ1HAf5dIWHXoguA/jobn2psKZ7w==" crossorigin="anonymous">
+<link href="<%= it.asset("/css/monaco.css") %>" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.slim.min.js" integrity="sha512-/DXTXr6nQodMUiq+IUJYCt2PPOUjrHJ9wFrqpJ3XkgPNOZVfMok7cRw6CSxyCQxXn6ozlESsSh1/sMCTF1rL/g==" crossorigin="anonymous" async></script>
+<script src="https://cdn.jsdelivr.net/gh/jitbit/HtmlSanitizer@master/HtmlSanitizer.js"></script>
+<%~ include("/partials/nav") %>
+<section class="hero is-primary">
+    <div class="hero-body">
+        <br>
+        <div class="container has-text-centered">
+            <h1 class="title">
+                <span class="icon is-medium iconalign">
+                    <i aria-hidden="true" class="fad fa-pen has-text-default"></i>
+                </span>
+                <br>
+                <span><%= it.title %></span>
+            </h1>
+            <h2 class="subtitle">
+                <%= it.subtitle %>
+            </h2>
+        </div>
+    </div>
+    </section>
+    <div class="container">
+        <div class="section">
+            <article id="errors" class="message is-danger starts-hidden">
+                <div class="message-body content has-background-primary">
+                    <ul class="mt-0" id="errorList">
+                        
+                    </ul>
+                </div>
+            </article>
+
+            <form method="POST">
+                <h3 class="is-size-3 has-text-default"><%= it.__("page.form.category.generalInfo") %></h3>
+                <br>
+                <div class="field">
+                    <label class="label has-text-default"><%= it.__("page.servers.code") %> <span class="has-text-danger">*</span></label>
+                    <div class="control">
+                        <div class="field has-addons <% if (it.htmlDir === "rtl") { %>has-addons-right<% } %> is-ltr">
+                            <p class="control" aria-hidden="true">
+                                <a class="button is-rounded is-static">
+                                    https://discord.gg/
+                                </a>
+                            </p>
+                            <p class="control" required>
+                                <input id="form_inviteCode" class="input is-rounded" type="text" name="invite" value="<%= it.server.inviteCode %>" placeholder="WeCer3J" onpaste="setTimeout(() => this.value = this.value.replace('https:/\/discord.gg/', ''), 0)">
+                            </p>
+                        </div>
+                    </p>
+                </div>
+                <br>
+                <label class="label has-text-default"><%= it.__("common.tags") %></label>
+                <div class="columns">
+                    <div class="column is-one-quarter">
+                        <div class="field">
+                            <input class="is-checkradio is-circle has-background-color is-link" type="checkbox" id="gaming" name="gaming" <% if (it.server.tags && it.server.tags.includes("Gaming")) { %>checked="checked"<% } %>>
+                            <label class="has-text-link" for="gaming"><%= it.__("common.tags.gaming") %></label>
+                        </div>
+                        <div class="field">
+                            <input class="is-checkradio is-circle has-background-color is-info" type="checkbox" id="music" name="music" <% if (it.server.tags && it.server.tags.includes("Music")) { %>checked="checked"<% } %>>
+                            <label class="has-text-info" for="music"><%= it.__("common.tags.music") %></label>
+                        </div>
+                        <div class="field">
+                            <input class="is-checkradio is-circle has-background-color is-success" type="checkbox" id="mediaEntertain" name="mediaEntertain" <% if (it.server.tags && it.server.tags.includes("Media & Entertainment")) { %>checked="checked"<% } %>>
+                            <label class="has-text-success" for="mediaEntertain"><%= it.__("common.tags.mediaEntertainment") %></label>
+                        </div>
+                        <div class="field">
+                            <input class="is-checkradio is-circle has-background-color is-orange" type="checkbox" id="createArts" name="createArts" <% if (it.server.tags && it.server.tags.includes("Creative Arts")) { %>checked="checked"<% } %>>
+                            <label class="has-text-orange" for="createArts"><%= it.__("common.tags.creativeArts") %></label>
+                        </div>
+                        <div class="field">
+                            <input class="is-checkradio is-circle has-background-color is-danger" type="checkbox" id="sciTech" name="sciTech" <% if (it.server.tags && it.server.tags.includes("Science & Tech")) { %>checked="checked"<% } %>>
+                            <label class="has-text-danger" for="sciTech"><%= it.__("common.tags.scienceTech") %></label>
+                        </div>
+                        <div class="field">
+                            <input class="is-checkradio is-circle has-background-color is-magenta" type="checkbox" id="edu" name="edu" <% if (it.server.tags && it.server.tags.includes("Education")) { %>checked="checked"<% } %>>
+                            <label class="has-text-magenta" for="edu"><%= it.__("common.tags.education") %></label>
+                        </div>
+                        <div class="field">
+                            <input class="is-checkradio is-circle has-background-color is-pink" type="checkbox" id="fashBeaut" name="fashBeaut" <% if (it.server.tags && it.server.tags.includes("Fashion & Beauty")) { %>checked="checked"<% } %>>
+                            <label class="has-text-pink" for="fashBeaut"><%= it.__("common.tags.fashionBeauty") %></label>
+                        </div>
+                    </div>
+                    <div class="column is-one-quarter">
+                        <div class="field">
+                            <input class="is-checkradio is-circle has-background-color is-link" type="checkbox" id="relIdentity" name="relIdentity" <% if (it.server.tags && it.server.tags.includes("Relationships & Identity")) { %>checked="checked"<% } %>>
+                            <label class="has-text-link" for="relIdentity"><%= it.__("common.tags.relationshipIdentity") %></label>
+                        </div>
+                        <div class="field">
+                            <input class="is-checkradio is-circle has-background-color is-info" type="checkbox" id="travelCuis" name="travelCuis" <% if (it.server.tags && it.server.tags.includes("Travel & Food")) { %>checked="checked"<% } %>>
+                            <label class="has-text-info" for="travelCuis"><%= it.__("common.tags.travelFood") %></label>
+                        </div>
+                        <div class="field">
+                            <input class="is-checkradio is-circle has-background-color is-success" type="checkbox" id="fitHealth" name="fitHealth" <% if (it.server.tags && it.server.tags.includes("Fitness & Health")) { %>checked="checked"<% } %>>
+                            <label class="has-text-success" for="fitHealth"><%= it.__("common.tags.fitnessHealth") %></label>
+                        </div>
+                        <div class="field">
+                            <input class="is-checkradio is-circle has-background-color is-orange" type="checkbox" id="finance" name="finance" <% if (it.server.tags && it.server.tags.includes("Finance")) { %>checked="checked"<% } %>>
+                            <label class="has-text-orange" for="finance"><%= it.__("common.tags.finance") %></label>
+                        </div>
+                        <div class="field">
+                            <input class="is-checkradio is-circle has-background-color is-danger" type="checkbox" id="contCreat" name="contCreat" <% if (it.server.tags && it.server.tags.includes("Content Creation")) { %>checked="checked"<% } %>>
+                            <label class="has-text-danger" for="contCreat"><%= it.__("common.tags.contCreat") %></label>
+                        </div>
+                        <div class="field">
+                            <input class="is-checkradio is-circle has-background-color is-magenta" type="checkbox" id="lgbt" name="lgbt" <% if (it.server.tags && it.server.tags.includes("LGBT")) { %>checked="checked"<% } %>>
+                            <label class="has-text-magenta" for="lgbt"><%= it.__("common.tags.lgbt") %></label>
+                        </div>
+                        <div class="field">
+                            <input class="is-checkradio is-circle has-background-color is-pink" type="checkbox" id="nsfw" name="nsfw" <% if (it.server.tags && it.server.tags.includes("NSFW")) { %>checked="checked"<% } %>>
+                            <label class="has-text-pink" for="nsfw"><%= it.__("common.tags.nsfw") %></label>
+                        </div>
+                    </div>
+                </div>
+                <p class="is-size-7 has-text-default has-padding-below">
+                    <%= it.__("page.servers.lgbtTagNotice") %>
+                </p>
+                <br>
+                <br>
+                <h3 class="is-size-3 has-text-default"><%= it.__("page.form.category.links") %></h3>
+                <br>
+                <div class="field">
+                    <label class="label has-text-default"><%= it.__("page.servers.website") %></label>
+                    <p class="control has-icons-left has-icons-right">
+                        <input id="form_website" class="input is-rounded" type="text" value="<%= it.server.links.website %>" name="website" placeholder="https://watchanimeattheoffice.com">
+                        <span class="icon is-small is-left">
+                            <i aria-hidden="true" class="fas fa-globe"></i>
+                        </span>
+                    </p>
+                </div>
+                <br>
+                <div class="field">
+                    <label class="label has-text-default"><%= it.__("page.servers.donate") %></label>
+                    <p class="control has-icons-left has-icons-right">
+                        <input id="form_donationUrl" class="input is-rounded" type="text" value="<%= it.server.links.donation %>" name="donationUrl" placeholder="https://bigbeans.solutions">
+                        <span class="icon is-small is-left">
+                            <i aria-hidden="true" class="fas fa-dollar-sign"></i>
+                        </span>
+                    </p>
+                </div>
+                <br>
+                <br>
+                <% if (it.req.user.db.preferences.experiments === true) { %>
+                    <h3 class="is-size-3 has-text-default"><%= it.__("page.servers.preview") %></h3>
+                    <p class="mb-2"><%= it.__("page.servers.preview.details") %></span>
+                    <h4 class="is-size-6 mb-3"><a class="has-text-info" rel="noopener" target="_blank" onclick="inviteWB(window, 350, 600);"><%= it.__("common.widgetbot.invite") %></a></h4>
+                    <div class="field">
+                        <label class="label has-text-default"><%= it.__("page.servers.preview.id") %> <span class="has-text-orange">* (<%= it.__("common.widgetbot.form.require") %>)</span></label>
+                        <p class="control has-icons-left">
+                            <input id="form_previewChannel" class="input is-rounded" type="text" value="<%= it.server.previewChannel %>" placeholder="569679825988485130">
+                            <span class="icon is-small is-left">
+                                <i class="fas fa-hashtag"></i>
+                            </span>
+                        </p>
+                    </div>
+                    <br>
+                    <br>
+                <% } %>
+                <h3 class="is-size-3 has-text-default"><%= it.__("page.form.category.descriptions") %></h3>
+                <br>
+                <div class="field">
+                    <label class="label has-text-default"><%= it.__("page.servers.shortDesc") %> <span class="has-text-danger">*</span></label>
+                    <p class="control has-icons-left has-icons-right">
+                        <input id="form_shortDescription" class="input is-rounded" type="text" value="<%= it.server.shortDesc %>" name="shortDescription" placeholder="<%= it.__("page.servers.shortDesc.placeholder") %>" required maxlength="200">
+                        <span class="icon is-small is-left">
+                            <i aria-hidden="true" class="fas fa-comment-dots"></i>
+                        </span>
+                    </p>
+                </div>
+                <br>
+                <div class="field">
+                    <label class="label has-text-default"><%= it.__("page.servers.longDesc") %> (<%= it.__("common.form.basicHtmlMarkdown") %>) <span class="has-text-danger">*</span></label>
+                    <div onkeyup="monacoToField();" id="longDescEditor" class="editorBackdrop code-editor"></div>
+                    <textarea hidden name="longDescription" id="longDesc" required><%~ it.longDesc %></textarea>
+                </div>
+                <br>
+                <div class="field is-grouped">
+                    <div class="buttons">
+                        <a id="submitButton" onclick="doSubmit();" class="button is-success">
+                            <span class="icon">
+                              <i aria-hidden="true" class="fas fa-check-circle"></i>
+                            </span>
+                            <span><%= it.__("common.submit") %></span>
+                        </a>
+                        <a id="cancelButton" href="<%= it.linkPrefix %>/servers/<%= it.server._id %>" class="button is-danger">
+                            <span class="icon">
+                              <i aria-hidden="true" class="fas fa-times-circle"></i>
+                            </span>
+                            <span><%= it.__("common.cancel") %></span>
+                        </a>
+                    </div>
+                </div>
+            </form>    
+        </div>
+        <br>
+        <script>
+            function htmlDecode(input){
+                var e = document.createElement('textarea');
+                e.innerHTML = input;
+                return e.childNodes.length === 0 ? "" : e.childNodes[0].nodeValue;
+            }
+
+            let formChanged = false;
+
+            // Add change listeners to all form inputs
+            document.querySelectorAll('input, textarea, select').forEach(element => {
+                element.addEventListener('change', () => {
+                    formChanged = true;
+                });
+            });
+
+            // Add input listeners for text fields
+            document.querySelectorAll('input[type="text"], textarea').forEach(element => {
+                element.addEventListener('input', () => {
+                    formChanged = true;
+                });
+            });
+
+            // Update beforeunload handler
+            window.addEventListener('beforeunload', (e) => {
+                if (formChanged) {
+                    e.preventDefault();
+                    e.returnValue = '';
+                }
+            });
+            document.querySelector('form').onsubmit = () => removeEventListener('beforeunload', warn)
+
+            function doSubmit() {
+                monacoToField();
+                document.getElementById("errors").style.display = "none";
+                document.getElementById("submitButton").classList.add("is-loading");
+                document.getElementById("cancelButton").setAttribute("disabled", true);
+                document.getElementById("cancelButton").removeAttribute("href");
+
+                async function fetchPOST(url = '', data = {}) {
+                    const response = await fetch(url, {
+                        method: "POST",
+                        mode: "cors", 
+                        cache: "no-cache", 
+                        credentials: "same-origin",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        redirect: "follow",
+                        referrerPolicy: "no-referrer",
+                        body: JSON.stringify(data)
+                    });
+
+                    return response.json();
+                }
+
+                fetchPOST("<%= it.linkPrefix %>/servers/<%= it.server._id %>/edit", {
+                    shortDescription: document.getElementById("form_shortDescription").value,
+                    longDescription: document.getElementById("longDesc").value,
+                    invite: document.getElementById("form_inviteCode").value,
+                    website: document.getElementById("form_website").value,
+                    donationUrl: document.getElementById("form_donationUrl").value,
+                    previewChannel: document.getElementById("form_previewChannel")?.value,
+
+                    gaming: document.getElementById("gaming").checked,
+                    music: document.getElementById("music").checked,
+                    mediaEntertain : document.getElementById("mediaEntertain").checked,
+                    createArts: document.getElementById("createArts").checked,
+                    sciTech: document.getElementById("sciTech").checked,
+                    edu: document.getElementById("edu").checked, 
+                    fashBeaut: document.getElementById("fashBeaut").checked,
+                    relIdentity: document.getElementById("relIdentity").checked,
+                    travelCuis: document.getElementById("travelCuis").checked,
+                    fitHealth: document.getElementById("fitHealth").checked,
+                    finance: document.getElementById("finance").checked,
+                    lgbt: document.getElementById("lgbt").checked
+                })
+                .then(data => {
+                    if (!data || data.error === true) {
+                        document.getElementById("errors").style.display = "block";
+                        document.getElementById("errorList").innerHTML = data.errors.map(err => `<li>${HtmlSanitizer.SanitizeHtml(err)}</li>`).join('');
+                        scroll(0, 0);
+                        document.getElementById("submitButton").classList.remove("is-loading");
+                        document.getElementById("cancelButton").removeAttribute("disabled");
+                        document.getElementById("cancelButton").setAttribute("href", "<%= it.linkPrefix %>/servers/<%= it.server._id %>");
+                    } else {
+                        removeEventListener("beforeunload", warn);
+                        window.location = "/servers/<%= it.server._id %>";
+                    }
+                }).catch((e) => { console.error (e); });
+            }
+            MonacoEnvironment = {getWorkerUrl: () => '/js/monaco.js'}
+        </script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.20.0/min/vs/loader.min.js" integrity="sha512-gWqaPfGsZiCkYB6e5mNN4SMRpEvLGItLBqgOAoyLSKtDxWS2O1YPcOeGTy8d8l00gqc8rVue9ae/ncZqhmfj4g==" crossorigin="anonymous"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.20.0/min/vs/editor/editor.main.nls.min.js" integrity="sha512-4XY3/LL6Plkq2tXMnatY+se07ZhwFMkZehD5Z68HrKoSL3BTyLDjwFomhUWixKu8VUw6jWe/8RXT1WtH95lLFg==" crossorigin="anonymous"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.20.0/min/vs/editor/editor.main.min.js" integrity="sha512-CK3czr9gLG2z/ygdSM+gNenkN9AShfpW4gMjVyY06VgFHLoc4OCoO92Z8UkcBwVX0ufoYbJw3IVs1mHfXQeI3g==" crossorigin="anonymous"></script>
+        <script>function inviteWB(win,w,h){const y=win.top.outerHeight/2+win.top.screenY-(h/2);const x=win.top.outerWidth/2+win.top.screenX-(w/2);return win.open("https://discord.com/oauth2/authorize?client_id=543225764036870167&scope=bot&permissions=537218112&guild_id=<%= it.server._id %>","Invite WidgetBot",`toolbar=no, location=no, directories=no, status=no, menubar=no, scrollbars=no, resizable=no, copyhistory=no, width=${ w }, height=${ h }, top=${ y }, left=${ x }`)}
+        var longDescEditor=monaco.editor.create(document.getElementById("longDescEditor"),{theme:"<%= it.monacoTheme %>",value:htmlDecode(document.getElementById("longDesc").value),language:"markdown"});
+        function monacoToField(){var o=window.longDescEditor.getValue();$("#longDesc").val(o)}monaco.editor.setTheme("<%= it.monacoTheme %>");</script>   
+<%~ include("/partials/footer") %>

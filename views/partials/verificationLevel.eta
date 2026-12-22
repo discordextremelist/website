@@ -1,0 +1,11 @@
+<% if (it.template.verificationLevel === 0) { %>
+    <p><strong><%= it.__("partials.verificationLevel") %></strong> <span title="<%= it.__("partials.verificationLevel.0.title") %>"> <%= it.__("partials.verificationLevel.0.name") %></span></p>
+<% } else if (it.template.verificationLevel === 1) { %>
+    <p><strong><%= it.__("partials.verificationLevel") %></strong> <span title="<%= it.__("partials.verificationLevel.1.title") %>"> <%= it.__("partials.verificationLevel.1.name") %></span></p>
+<% } else if (it.template.verificationLevel === 2) { %>
+    <p><strong><%= it.__("partials.verificationLevel") %></strong> <span title="<%= it.__("partials.verificationLevel.2.title") %>"> <%= it.__("partials.verificationLevel.2.name") %></span></p>
+<% } else if (it.template.verificationLevel === 3) { %>
+    <p><strong><%= it.__("partials.verificationLevel") %></strong> <span title="<%= it.__("partials.verificationLevel.3.title") %>"> <%= it.__("partials.verificationLevel.3.name") %></span></p>
+<% } else if (it.template.verificationLevel === 4) { %>
+    <p><strong><%= it.__("partials.verificationLevel") %></strong> <span title="<%= it.__("partials.verificationLevel.4.title") %>"> <%= it.__("partials.verificationLevel.4.name") %></span></p>
+<% } %>

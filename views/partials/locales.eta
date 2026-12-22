@@ -1,0 +1,36 @@
+<link rel="alternate" href="<%= it.baseURL %><%= it.req.originalUrl.replace(it.req.locale, "en-NZ") %>" hreflang="en-nz">
+<link rel="alternate" href="<%= it.baseURL %><%= it.req.originalUrl.replace(it.req.locale, "en-GB") %>" hreflang="en-gb">
+<link rel="alternate" href="<%= it.baseURL %><%= it.req.originalUrl.replace(it.req.locale, "en-US") %>" hreflang="en-us">
+<link rel="alternate" href="<%= it.baseURL %><%= it.req.originalUrl.replace(it.req.locale, "en-US") %>" hreflang="en">
+
+<link rel="alternate" href="<%= it.baseURL %><%= it.req.originalUrl.replace(it.req.locale, "fr-FR") %>" hreflang="fr-fr">
+<link rel="alternate" href="<%= it.baseURL %><%= it.req.originalUrl.replace(it.req.locale, "fr-FR") %>" hreflang="fr">
+
+<link rel="alternate" href="<%= it.baseURL %><%= it.req.originalUrl.replace(it.req.locale, "pt-PT") %>" hreflang="pt-pt">
+<link rel="alternate" href="<%= it.baseURL %><%= it.req.originalUrl.replace(it.req.locale, "pt-PT") %>" hreflang="pt">
+
+<link rel="alternate" href="<%= it.baseURL %><%= it.req.originalUrl.replace(it.req.locale, "de-DE") %>" hreflang="de-de">
+<link rel="alternate" href="<%= it.baseURL %><%= it.req.originalUrl.replace(it.req.locale, "de-DE") %>" hreflang="de">
+
+<link rel="alternate" href="<%= it.baseURL %><%= it.req.originalUrl.replace(it.req.locale, "es-ES") %>" hreflang="es-es">
+<link rel="alternate" href="<%= it.baseURL %><%= it.req.originalUrl.replace(it.req.locale, "es-ES") %>" hreflang="es">
+
+<link rel="alternate" href="<%= it.baseURL %><%= it.req.originalUrl.replace(it.req.locale, "he-IL") %>" hreflang="he-il">
+<link rel="alternate" href="<%= it.baseURL %><%= it.req.originalUrl.replace(it.req.locale, "he-IL") %>" hreflang="he">
+
+<link rel="alternate" href="<%= it.baseURL %><%= it.req.originalUrl.replace(it.req.locale, "hu-HU") %>" hreflang="hu-hu">
+<link rel="alternate" href="<%= it.baseURL %><%= it.req.originalUrl.replace(it.req.locale, "hu-HU") %>" hreflang="hu">
+
+<link rel="alternate" href="<%= it.baseURL %><%= it.req.originalUrl.replace(it.req.locale, "tr-TR") %>" hreflang="tr-tr">
+<link rel="alternate" href="<%= it.baseURL %><%= it.req.originalUrl.replace(it.req.locale, "tr-TR") %>" hreflang="tr">
+
+<link rel="alternate" href="<%= it.baseURL %><%= it.req.originalUrl.replace(it.req.locale, "sv-SE") %>" hreflang="sv-SE">
+<link rel="alternate" href="<%= it.baseURL %><%= it.req.originalUrl.replace(it.req.locale, "sv-SE") %>" hreflang="sv">
+
+<link rel="alternate" href="<%= it.baseURL %><%= it.req.originalUrl.replace(it.req.locale, "nl-NL") %>" hreflang="nl-NL">
+<link rel="alternate" href="<%= it.baseURL %><%= it.req.originalUrl.replace(it.req.locale, "nl-NL") %>" hreflang="nl">
+
+<link rel="alternate" href="<%= it.baseURL %><%= it.req.originalUrl.replace(it.req.locale, "it-IT") %>" hreflang="it-IT">
+<link rel="alternate" href="<%= it.baseURL %><%= it.req.originalUrl.replace(it.req.locale, "it-IT") %>" hreflang="it">
+
+<link rel="alternate" href="<%= it.baseURL %><%= it.req.originalUrl.replace(it.req.locale, it.defaultLang) %>" hreflang="x-default">

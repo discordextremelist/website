@@ -74,6 +74,7 @@ import createHttpError from "http-errors";
 import { accentStyle } from "./Util/Function/web/accent.ts";
 import { asset, cacheAssets, PUBLIC_DIR } from "./Util/Function/web/assets.ts";
 import { renderStatus } from "./Util/Function/web/responses.ts";
+import { useViews } from "./Util/Function/web/views.ts";
 import { startSchedules } from "./Util/Services/jobs/scheduler.ts";
 
 startSchedules();
@@ -95,7 +96,7 @@ const corsMiddleware = (_req: Request, res: Response, next: () => void) => {
 app.use("/fonts/fa/webfonts/*", corsMiddleware);
 app.use("/upup.min.js", corsMiddleware);
 
-app.set("views", __dirname + "/views");
+useViews(app);
 app.use(express.static(PUBLIC_DIR, { setHeaders: cacheAssets }));
 app.locals.asset = asset;
 app.locals.accentStyle = accentStyle;
@@ -243,8 +244,6 @@ new Promise<void>((resolve, reject) => {
                 }
             })();
         });
-        app.set("view engine", "ejs");
-
         app.use(
             logger(
                 ':req[cf-connecting-ip] - [:date[clf]] ":method :url HTTP/:http-version" :status :res[content-length] ":referrer"',

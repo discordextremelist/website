@@ -1,0 +1,67 @@
+<%~ include("/partials/header") %>
+<%~ include("/partials/nav") %>
+<script type="application/ld+json">
+    {
+        "@context": "http://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "<%= it.baseURL %><%= it.linkPrefix %>"
+            },
+            {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "DEL Discord Server",
+                "item": "<%= it.baseURL %><%= it.linkPrefix %>/widgetbot"
+            }
+        ]
+    }
+</script>
+
+<section class="hero is-primary">
+    <div class="hero-body">
+        <br />
+        <div class="container has-text-centered">
+            <h1 class="title">
+                <span class="icon is-medium iconalign">
+                    <i aria-hidden="true" class="fab fa-discord has-text-default fa-1x"></i>
+                </span>
+                <br />
+                <span><%= it.title %></span>
+            </h1>
+            <h2 class="subtitle"><%= it.subtitle %></h2>
+            <div class="buttons page is-centered">
+                <%~ 
+                    include("/partials/button", { 
+                        className: "button is-default", 
+                        icon: "fas fa-user-plus", 
+                        tag: "a", 
+                        message: it.__("common.discord.direct"), 
+                        href: it.discordServer, 
+                        additional: "target=\"_blank\" rel=\"noopener\""
+                    })
+                %>
+                <%~ 
+                    include("/partials/button", { 
+                        className: "button is-default", 
+                        icon: "fas fa-info-circle", 
+                        tag: "a", 
+                        message: it.__("common.widgetbot.del"), 
+                        href: `${it.linkPrefix}/bots/543225764036870167`, 
+                        additional: "target=\"_blank\" rel=\"noopener\""
+                    })
+                %>
+            </div>
+        </div>
+    </div>
+    </section>
+    <div class="container">
+        <div class="section">
+            <widgetbot server="<%= it.settings.guild.main %>" channel="<%= it.settings.channels.default %>" width="100%" height="600" shard="<%= it.settings.widgetbotv3 %>"></widgetbot>
+            <script src="https://cdn.jsdelivr.net/npm/@widgetbot/html-embed"></script>
+        </div>
+    </div>
+<%~ include("/partials/footer") %>

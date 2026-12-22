@@ -1,0 +1,23 @@
+<%~ include("/partials/header") %>
+<%~ include("/partials/nav") %>
+<section class="hero is-primary">
+    <div class="hero-body">
+        <br />
+        <div class="container has-text-centered">
+            <h1 class="title">
+                <span class="icon is-medium iconalign">
+                    <i aria-hidden="true" class="fad fa-book has-text-default fa-1x"></i>
+                </span>
+                <br />
+                <span><%= it.title %></span>
+            </h1>
+            <h2 class="subtitle"><%= it.subtitle %></h2>
+        </div>
+    </div>
+    </section>
+    <div class="container">
+        <div class="section legal">
+            <%~ it.guidelines %>
+        </div>
+    </div>
+<%~ include("/partials/footer") %>

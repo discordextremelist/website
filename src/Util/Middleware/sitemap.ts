@@ -28,7 +28,7 @@ import {
     userCache
 } from "../Services/cache/caches.ts";
 import { isListed } from "../Function/listings/listing.ts";
-import { escapeXML } from "ejs";
+import { encode } from "html-entities";
 
 const base = settings.website.url;
 
@@ -59,7 +59,7 @@ const HREFLANGS = [
 ];
 
 const url = (path: string, lang: string) => {
-    path = escapeXML(path);
+    path = encode(path, { level: "xml" });
     const links = HREFLANGS.map(
         ([code, locale]) =>
             `<xhtml:link rel="alternate" hreflang=${`"${code}"`.padEnd(8)}href="${base}/${locale}${path}/"/>`

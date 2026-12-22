@@ -21,8 +21,6 @@ import express from "express";
 import type { Request, Response } from "express";
 
 import chunk from "chunk";
-import path from "path";
-import * as ejs from "ejs";
 import settings from "../../settings.json" with { type: "json" };
 
 import {
@@ -35,8 +33,7 @@ import { isListed } from "../Util/Function/listings/listing.ts";
 import { variables } from "../Util/Middleware/variables.ts";
 import type { ParsedQs } from "qs";
 import { jsonErrorMessage } from "../Util/Function/web/responses.ts";
-
-const renderPath = path.join(process.cwd(), "views/partials");
+import { renderView } from "../Util/Function/web/views.ts";
 
 const router = express.Router();
 
@@ -83,7 +80,7 @@ router.post("/", variables, async (req: Request, res: Response) => {
     const matches = (id: string, name: string) =>
         id === query || name.toLowerCase().includes(query);
     const renderCard = (card: string, locals: Record<string, unknown>) =>
-        ejs.renderFile(`${renderPath}/cards/${card}.ejs`, {
+        renderView(`partials/cards/${card}`, {
             req,
             linkPrefix: res.locals.linkPrefix,
             search: true,
@@ -93,7 +90,7 @@ router.post("/", variables, async (req: Request, res: Response) => {
         });
 
     const results = chunk(
-        await Promise.all([
+        [
             ...users
                 .filter((user) => matches(user._id, user.fullUsername))
                 .map((user) => renderCard("userCard", { user })),
@@ -122,7 +119,7 @@ router.post("/", variables, async (req: Request, res: Response) => {
                 .map((template) =>
                     renderCard("templateCard", { template, profile: false })
                 )
-        ]),
+        ],
         18
     );
     return res.json({

@@ -1,0 +1,23 @@
+<script src="https://js.sentry-cdn.com/1fcecc392aa0480cb106746fe7fb50e4.min.js" crossorigin="anonymous"></script>
+<script>
+    Sentry.onLoad(function() {
+        Sentry.init({
+        integrations: [
+            Sentry.replayIntegration(),
+        ],
+        <% if (it.del) { %>release: "website@<%= it.del.version %>",<% } %>
+        // Session Replay
+        replaysSessionSampleRate: 0.1,
+        replaysOnErrorSampleRate: 1.0,
+        });
+    });
+</script>
+<style>body{background-color:black;color:white;}h1{color:red;}</style>
+<h1><%= it.__("page.error.critical") %></h1>
+<h2><%= it.message %></h2>
+<h3><%= it.error.status %></h3>
+<pre><%= it.error.stack %></pre>
+<br />
+<button onclick="window.location = '<% if (typeof(it.linkPrefix) !== "undefined") { %><%= it.linkPrefix %><% } else { %>en-US<% } %>/';"><%= it.__("common.home") %></button>
+<button onclick="history.back();"><%= it.__("common.goback") %></button>
+<p id="premidPageInfo" style="display: none;"><%= it.__("premid.error.critical") %></p>

@@ -1,0 +1,30 @@
+<% if (it.c.options) { %>
+    <% if (it.c.options[0].type < 3) { %>
+        <!-- iterate through subcommands/subcommand groups -->
+        <% it.c.options.map(sc => { %> <%~ include("/partials/command", {c: {...sc, name: `${it.c.name} ${sc.name}`}}) %> <% }) %>
+    <% } else { %>
+        <!-- expandable command with options -->
+        <details class="mb-4">
+            <summary class="command">
+                /<%= it.c.name %>
+                <%~ it.c.options?.filter(o => o.required).map(o => `<span class="tag option is-dark">${o.name}</span>`).join(' ') %>
+                <%~ it.c.options?.filter(o => !o.required).length > 0 ? `<span class="command-note"> | <span class="is-uppercase command-optional">${it.__("common.optional")}</span> </span>`+it.c.options?.filter(o => !o.required).map(o => `<span class="tag option is-dark">${o.name}</span>`).join(' ') : '' %>
+                <br>
+                <%= it.c.description %>
+            </summary>
+            <ul class="command-options">
+                <% it.c.options.map(o => { %>
+                    <li>
+                        <span class="tag option is-dark"><%= o.name %></span>: <%= o.description %>
+                    </li>
+                <% }) %>
+            </ul>
+        </details>
+    <% } %>
+<% } else { %>
+    <!-- simple command -->
+    <p class="mb-4">
+        /<%= it.c.name %><br>
+        <%= it.c.description %>
+    </p>
+<% } %>

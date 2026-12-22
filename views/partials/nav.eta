@@ -1,0 +1,434 @@
+<body>
+<noscript>
+    <div class="has-text-centered noscript-warning">
+        <span class="icon">
+            <i class="fas fa-exclamation-triangle"></i>
+        </span>
+        <span><%= it.__("common.jsDisabled") %></span>
+    </div>
+</noscript>
+<% if (it.announcement.active === true) { %>
+    <div id="announcementBody" <% if (it.announcement.colour === "preferred") { %>class="has-background-default has-text-centered"<% } else { %>style="background-color: <%= it.announcement.colour %>; color: <%= it.announcement.foreground %>" class="has-text-centered"<% } %>>
+        <%~ it.announcement.message %>
+    </div>
+<% } %>
+<nav class="navbar is-primary" role="navigation" aria-label="main navigation">
+    <div class="navbar-brand">
+        <% if (it.title !== it.__("common.home")) { %>
+            <a class="navbar-item" href="<%= it.linkPrefix %>" aria-hidden="true">
+                <img class="navbar-logo" width="28" height="28" alt="<% it.__("common.nav.logoAlt") %>" src="/img/logo-64px.webp" draggable="false">
+            </a>
+        <% } %>
+
+        <a role="button" class="navbar-burger burger has-text-default" aria-label="menu" aria-expanded="false" data-target="navbar">
+            <span aria-hidden="true"></span>
+            <span aria-hidden="true"></span>
+            <span aria-hidden="true"></span>
+        </a>
+    </div>
+
+    <div id="navbar" class="navbar-menu">
+        <div class="navbar-start">
+
+            <a class="navbar-item" href="<%= it.linkPrefix %>">
+                <span class="icon iconalign">
+                    <i class="fad fa-house fa-swap-opacity" aria-hidden="true"></i>
+                </span>
+                <span><%= it.__("common.home") %></span>
+            </a>
+
+            <a class="navbar-item" href="<%= it.linkPrefix %>/bots">
+                <span class="icon iconalign">
+                    <i class="fad fa-robot" aria-hidden="true"></i>
+                </span>
+                <span><%= it.__("common.bots") %></span>
+            </a>
+
+            <a class="navbar-item" href="<%= it.linkPrefix %>/servers">
+                <span class="icon iconalign">
+                    <i class="fad fa-comments-alt fa-swap-opacity" aria-hidden="true"></i>
+                </span>
+                <span><%= it.__("common.servers") %></span>
+            </a>
+
+            <a class="navbar-item" href="<%= it.linkPrefix %>/templates">
+                <span class="icon iconalign">
+                    <i class="fad fa-clone" aria-hidden="true"></i>
+                </span>
+                <span><%= it.__("common.templates") %></span>
+            </a>
+
+            <a class="navbar-item" href="<%= it.linkPrefix %>/search">
+                <span class="icon iconalign">
+                    <i class="fas fa-search" aria-hidden="true"></i>
+                </span>
+                <span><%= it.__("common.search") %></span>
+            </a>
+
+            <div class="navbar-item has-dropdown is-hoverable">
+                <div class="navbar-link" tabindex="0">
+                    <span class="icon iconalign">
+                        <i class="fad fa-sitemap" aria-hidden="true"></i>
+                    </span>
+                    <span><%= it.__("common.nav.more") %></span>
+                </div>
+
+                <div id="moreDropdown" class="navbar-dropdown is-hidden-touch">
+                    <a class="navbar-item" href="<%= it.discordServer %>" target="_blank" rel="noopener" tabindex="0">
+                        <span class="icon iconalign">
+                            <i class="fab fa-discord" aria-hidden="true"></i>
+                        </span>
+                        <span><%= it.__("common.discord") %></span>
+                    </a>
+                    <a class="navbar-item" href="https://github.com/discordextremelist/website" target="_blank" rel="noopener" tabindex="0">
+                        <span class="icon iconalign">
+                            <i class="fab fa-github" aria-hidden="true"></i>
+                        </span>
+                        <span><%= it.__("common.nav.more.siteRepo") %></span>
+                    </a>
+                    <a class="navbar-item" id="navAbout" href="<%= it.linkPrefix %>/about" tabindex="0">
+                        <span class="icon iconalign">
+                            <i class="fad fa-info-circle" aria-hidden="true"></i>
+                        </span>
+                        <span><%= it.__("common.nav.more.about") %></span>
+                    </a>
+                    <a class="navbar-item" href="https://status.discordextremelist.xyz" target="_blank" rel="noopener" tabindex="0">
+                        <span class="icon iconalign">
+                            <i class="fad fa-thermometer-three-quarters" aria-hidden="true"></i>
+                        </span>
+                        <span><%= it.__("common.nav.more.status") %></span>
+                    </a>
+                    <a class="navbar-item" href="<%= it.linkPrefix %>/docs" tabindex="0">
+                        <span class="icon iconalign">
+                            <i class="fad fa-books" aria-hidden="true"></i>
+                        </span>
+                        <span><%= it.__("common.nav.more.docs") %></span>
+                    </a>
+                    <hr class="navbar-divider">
+                    <a class="navbar-item" href="<%= it.linkPrefix %>/terms" tabindex="0">
+                        <span class="icon iconalign">
+                            <i class="fad fa-balance-scale" aria-hidden="true"></i>
+                        </span>
+                        <span><%= it.__("common.nav.more.terms") %></span>
+                    </a>
+                    <a class="navbar-item" href="<%= it.linkPrefix %>/privacy" tabindex="0">
+                        <span class="icon iconalign">
+                            <i class="fad fa-user-secret" aria-hidden="true"></i>
+                        </span>
+                        <span><%= it.__("common.nav.more.privacy") %></span>
+                    </a>
+                    <a class="navbar-item" href="<%= it.linkPrefix %>/guidelines" tabindex="0">
+                        <span class="icon iconalign">
+                            <i class="fad fa-book" aria-hidden="true"></i>
+                        </span>
+                        <span><%= it.__("common.nav.more.guidelines") %></span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="navbar-end">
+            <% if (it.req.user && it.req.user.db.rank.mod) { %>
+                <div class="navbar-item has-dropdown is-hoverable">
+                    <div class="navbar-link" tabindex="0">
+                        <span class="icon iconalign">
+                            <i class="fad fa-cogs" aria-hidden="true"></i>
+                        </span>
+                        <span id="staffPanelDropdownTitle"><%= it.__("common.nav.me.staffPanel") %></span>
+                    </div>
+
+                    <div id="moreDropdown" class="navbar-dropdown is-hidden-touch">
+                        <a class="navbar-item" href="<%= it.linkPrefix %>/staff">
+                            <span class="icon iconalign">
+                                <i class="fad fa-house" aria-hidden="true"></i>
+                            </span>
+                            <span><%= it.__("page.staff.home") %></span>
+                        </a>
+                        <a class="navbar-item" href="<%= it.linkPrefix %>/staff/bot_queue">
+                            <span class="icon iconalign">
+                                <i class="fad fa-list-ul" aria-hidden="true"></i>
+                            </span>
+                            <span><%= it.__("page.staff.queue") %></span>
+                        </a>
+                        <a class="navbar-item" href="<%= it.linkPrefix %>/staff/server_queue">
+                            <span class="icon iconalign">
+                                <i class="fad fa-list-ul" aria-hidden="true"></i>
+                            </span>
+                            <span><%= it.__("page.staff.server_queue") %></span>
+                        </a>
+                        <a class="navbar-item" href="<%= it.linkPrefix %>/staff/invite_queue">
+                                <span class="icon iconalign">
+                                    <i class="fad fa-list-ul" aria-hidden="true"></i>
+                                </span>
+                            <span><%= it.__("page.staff.invite_queue") %></span>
+                        </a>
+                        <% if (it.req.user.db.rank.assistant === true) { %>
+                            <a class="navbar-item" href="<%= it.linkPrefix %>/staff/staff-manager">
+                                <span class="icon iconalign">
+                                    <i class="fad fa-users-cog" aria-hidden="true"></i>
+                                </span>
+                                <span><%= it.__("page.staff.manager") %></span>
+                            </a>
+                            <a class="navbar-item" href="<%= it.linkPrefix %>/staff/audit">
+                                <span class="icon iconalign">
+                                    <i class="fad fa-archive" aria-hidden="true"></i>
+                                </span>
+                                <span><%= it.__("page.staff.audit") %></span>
+                            </a>
+                            <a class="navbar-item" href="<%= it.linkPrefix %>/staff/announce">
+                                <span class="icon iconalign">
+                                    <i class="fad fa-megaphone" aria-hidden="true"></i>
+                                </span>
+                                <span><%= it.__("page.staff.announcer") %></span>
+                            </a>
+                        <% } %>
+                        <% if (it.req.user.db.rank.admin === true) { %>
+                            <a class="navbar-item" href="<%= it.linkPrefix %>/staff/purge">
+                                <span class="icon iconalign">
+                                    <i class="fad fa-shredder  has-text-red" aria-hidden="true"></i>
+                                </span>
+                                <span class="has-text-red">Purge users</span>
+                            </a>
+                        <% } %>
+                    </div>
+                </div>
+            <% } %>
+            <div class="navbar-item has-dropdown is-hoverable">
+                <div class="navbar-link" tabindex="0">
+                    <span class="icon iconalign">
+                        <i class="fad fa-language" aria-hidden="true"></i>
+                    </span>
+                    <span id="localeDropdownTitle"><%= it.__("common.nav.language") %></span>
+                </div>
+
+                <div id="localeDropdown" class="navbar-dropdown is-hidden-touch">
+                    <<% if (it.req.locale !== "en-NZ") { %>a href="<%= it.req.originalUrl.replace(it.req.locale, "en-NZ") + (it.req.originalUrl.includes('?') ? '&' : '?') %>setLang=t"<% } else { %>div<% } %> class="navbar-item" rel="nofollow" tabindex="0">
+                        <% if (it.req.locale === "en-NZ") { %>
+                            <span title="Selected" class="icon has-text-success iconalign">
+                                <i class="fad fa-check-circle" aria-hidden="true"></i>
+                            </span>
+                        <% } %>
+                        <span><%= it.__({ phrase: "common.nav.language.en-NZ", locale: "en-NZ" }) %></span>
+                    </<%= it.req.locale !== "en-NZ" ? 'a' : 'div' %>>
+                    <<% if (it.req.locale !== "en-GB") { %>a href="<%= it.req.originalUrl.replace(it.req.locale, "en-GB") + (it.req.originalUrl.includes('?') ? '&' : '?') %>setLang=t"<% } else { %>div<% } %> class="navbar-item" rel="nofollow" tabindex="0">
+                        <% if (it.req.locale === "en-GB") { %>
+                            <span title="Selected" class="icon has-text-success iconalign">
+                                <i class="fad fa-check-circle" aria-hidden="true"></i>
+                            </span>
+                        <% } %>
+                        <span><%= it.__({ phrase: "common.nav.language.en-UK", locale: "en-GB" }) %></span>
+                    </<%= it.req.locale !== "en-GB" ? 'a' : 'div' %>>
+                    <<% if (it.req.locale !== "en-US") { %>a href="<%= it.req.originalUrl.replace(it.req.locale, "en-US") + (it.req.originalUrl.includes('?') ? '&' : '?') %>setLang=t"<% } else { %>div<% } %> class="navbar-item" rel="nofollow" tabindex="0">
+                        <% if (it.req.locale === "en-US") { %>
+                            <span title="Selected" class="icon has-text-success iconalign">
+                                <i class="fad fa-check-circle" aria-hidden="true"></i>
+                            </span>
+                        <% } %>
+                        <span><%= it.__({ phrase: "common.nav.language.en-US", locale: "en-US" }) %></span>
+                    </<%= it.req.locale !== "en-US" ? 'a' : 'div' %>>
+                    <hr class="navbar-divider">
+                    <<% if (it.req.locale !== "fr-FR") { %>a href="<%= it.req.originalUrl.replace(it.req.locale, "fr-FR") + (it.req.originalUrl.includes('?') ? '&' : '?') %>setLang=t"<% } else { %>div<% } %> class="navbar-item" rel="nofollow" tabindex="0">
+                        <% if (it.req.locale === "fr-FR") { %>
+                            <span title="Selected" class="icon has-text-success iconalign">
+                                <i class="fad fa-check-circle" aria-hidden="true"></i>
+                            </span>
+                        <% } %>
+                        <span><%= it.__({ phrase: "common.nav.language.fr", locale: "fr-FR" }) %></span>
+                    </<%= it.req.locale !== "fr-FR" ? 'a' : 'div' %>>
+                    <<% if (it.req.locale !== "de-DE") { %>a href="<%= it.req.originalUrl.replace(it.req.locale, "de-DE") + (it.req.originalUrl.includes('?') ? '&' : '?') %>setLang=t"<% } else { %>div<% } %> class="navbar-item" rel="nofollow" tabindex="0">
+                        <% if (it.req.locale === "de-DE") { %>
+                            <span title="Selected" class="icon has-text-success iconalign">
+                                <i class="fad fa-check-circle" aria-hidden="true"></i>
+                            </span>
+                        <% } %>
+                        <span><%= it.__({ phrase: "common.nav.language.de", locale: "de-DE" }) %></span>
+                    </<%= it.req.locale !== "de-DE" ? 'a' : 'div' %>>
+                    <<% if (it.req.locale !== "he-IL") { %>a href="<%= it.req.originalUrl.replace(it.req.locale, "he-IL") + (it.req.originalUrl.includes('?') ? '&' : '?') %>setLang=t"<% } else { %>div<% } %> class="navbar-item" rel="nofollow" tabindex="0">
+                        <% if (it.req.locale === "he-IL") { %>
+                            <span title="Selected" class="icon has-text-success iconalign">
+                                <i class="fad fa-check-circle" aria-hidden="true"></i>
+                            </span>
+                        <% } %>
+                        <span><%= it.__({ phrase: "common.nav.language.he", locale: "he-IL" }) %></span>
+                    </<%= it.req.locale !== "he-IL" ? 'a' : 'div' %>>
+                    <<% if (it.req.locale !== "hu-HU") { %>a href="<%= it.req.originalUrl.replace(it.req.locale, "hu-HU") + (it.req.originalUrl.includes('?') ? '&' : '?') %>setLang=t"<% } else { %>div<% } %> class="navbar-item" rel="nofollow" tabindex="0">
+                        <% if (it.req.locale === "hu-HU") { %>
+                            <span title="Selected" href="<%= it.req.originalUrl.replace(it.req.locale, "hu-HU") %>" class="icon has-text-success iconalign">
+                                <i class="fad fa-check-circle" aria-hidden="true"></i>
+                            </span>
+                        <% } %>
+                        <span><%= it.__({ phrase: "common.nav.language.hu", locale: "hu-HU" }) %></span>
+                    </<%= it.req.locale !== "hu-HU" ? 'a' : 'div' %>>
+                    <<% if (it.req.locale !== "it-IT") { %>a href="<%= it.req.originalUrl.replace(it.req.locale, "it-IT") + (it.req.originalUrl.includes('?') ? '&' : '?') %>setLang=t"<% } else { %>div<% } %> class="navbar-item" rel="nofollow" tabindex="0">
+                        <% if (it.req.locale === "it-IT") { %>
+                            <span title="Selected" href="<%= it.req.originalUrl.replace(it.req.locale, "it-IT") %>" class="icon has-text-success iconalign">
+                                <i class="fad fa-check-circle" aria-hidden="true"></i>
+                            </span>
+                        <% } %>
+                        <span><%= it.__({ phrase: "common.nav.language.it", locale: "it-IT" }) %></span>
+                    </<%= it.req.locale !== "it-IT" ? 'a' : 'div' %>>
+                    <<% if (it.req.locale !== "pt-PT") { %>a href="<%= it.req.originalUrl.replace(it.req.locale, "pt-PT") + (it.req.originalUrl.includes('?') ? '&' : '?') %>setLang=t"<% } else { %>div<% } %> class="navbar-item" rel="nofollow" tabindex="0">
+                        <% if (it.req.locale === "pt-PT") { %>
+                            <span title="Selected" href="<%= it.req.originalUrl.replace(it.req.locale, "pt-PT") %>" class="icon has-text-success iconalign">
+                                <i class="fad fa-check-circle" aria-hidden="true"></i>
+                            </span>
+                        <% } %>
+                        <span><%= it.__({ phrase: "common.nav.language.pt", locale: "pt-PT" }) %></span>
+                    </<%= it.req.locale !== "pt-PT" ? 'a' : 'div' %>>
+                    <<% if (it.req.locale !== "es-ES") { %>a href="<%= it.req.originalUrl.replace(it.req.locale, "es-ES") + (it.req.originalUrl.includes('?') ? '&' : '?') %>setLang=t"<% } else { %>div<% } %> class="navbar-item" rel="nofollow" tabindex="0">
+                        <% if (it.req.locale === "es-ES") { %>
+                            <span title="Selected" class="icon has-text-success iconalign">
+                                <i class="fad fa-check-circle" aria-hidden="true"></i>
+                            </span>
+                        <% } %>
+                        <span><%= it.__({ phrase: "common.nav.language.es-ES", locale: "es-ES" }) %></span>
+                    </<%= it.req.locale !== "es-ES" ? 'a' : 'div' %>>
+                    <<% if (it.req.locale !== "sv-SE") { %>a href="<%= it.req.originalUrl.replace(it.req.locale, "sv-SE") + (it.req.originalUrl.includes('?') ? '&' : '?') %>setLang=t"<% } else { %>div<% } %> class="navbar-item" rel="nofollow" tabindex="0">
+                        <% if (it.req.locale === "sv-SE") { %>
+                            <span title="Selected" class="icon has-text-success iconalign">
+                                <i class="fad fa-check-circle" aria-hidden="true"></i>
+                            </span>
+                        <% } %>
+                        <span><%= it.__({ phrase: "common.nav.language.sv-SE", locale: "sv-SE" }) %></span>
+                    </<%= it.req.locale !== "sv-SE" ? 'a' : 'div' %>>
+                    <<% if (it.req.locale !== "nl-NL") { %>a href="<%= it.req.originalUrl.replace(it.req.locale, "nl-NL") + (it.req.originalUrl.includes('?') ? '&' : '?') %>setLang=t"<% } else { %>div<% } %> class="navbar-item" rel="nofollow" tabindex="0">
+                        <% if (it.req.locale === "nl-NL") { %>
+                            <span title="Selected" class="icon has-text-success iconalign">
+                                <i class="fad fa-check-circle" aria-hidden="true"></i>
+                            </span>
+                        <% } %>
+                        <span><%= it.__({ phrase: "common.nav.language.nl-NL", locale: "nl-NL" }) %></span>
+                    </<%= it.req.locale !== "nl-NL" ? 'a' : 'div' %>>
+                    <<% if (it.req.locale !== "tr-TR") { %>a href="<%= it.req.originalUrl.replace(it.req.locale, "tr-TR") + (it.req.originalUrl.includes('?') ? '&' : '?') %>setLang=t"<% } else { %>div<% } %> class="navbar-item" rel="nofollow" tabindex="0">
+                        <% if (it.req.locale === "tr-TR") { %>
+                            <span title="Selected" class="icon has-text-success iconalign">
+                                <i class="fad fa-check-circle" aria-hidden="true"></i>
+                            </span>
+                        <% } %>
+                        <span><%= it.__({ phrase: "common.nav.language.tr-TR", locale: "tr-TR" }) %></span>
+                    </<%= it.req.locale !== "tr-TR" ? 'a' : 'div' %>>
+                    <hr class="navbar-divider">
+                    <a class="navbar-item" target="_blank" rel="noopener" href="https://github.com/discordextremelist/i18n/blob/master/help.md" tabindex="0">
+                        <span id="helpUsSpan">
+                            <%= it.__("common.nav.language.helpUs") %>
+                        </span>
+                    </a>
+                    <% if (it.req.session.disableRTL === true) { %>
+                        <a class="navbar-item" href="<%= it.req.originalUrl + (it.req.originalUrl.includes('?') ? '&' : '?') %>localeLayout=rtl" rel="nofollow" tabindex="0">
+                            <span title="Selected" class="icon has-text-success iconalign">
+                                <i class="fad fa-check-circle" aria-hidden="true"></i>
+                            </span>
+                            <span class="has-text-success">
+                                <%= it.__("common.nav.language.enableRTL") %>
+                            </span>
+                        </a>
+                    <% } else if (!it.req.session.disableRTL && it.req.session.rtlLanguage) { %>
+                        <a class="navbar-item" href="<%= it.req.originalUrl + (it.req.originalUrl.includes('?') ? '&' : '?') %>localeLayout=ltr" rel="nofollow" tabindex="0">
+                            <span title="Selected" class="icon has-text-danger iconalign">
+                                <i class="fad fa-times-circle" aria-hidden="true"></i>
+                            </span>
+                            <span class="has-text-danger">
+                                <%= it.__("common.nav.language.disableRTL") %>
+                            </span>
+                        </a>
+                    <% } %>
+                </div>
+            </div>
+
+            <% if (it.req.user) { %>
+                <div class="navbar-item has-dropdown is-hoverable">
+                    <div class="navbar-link" tabindex="0">
+                        <img class="navbar-avatar" width="28" height="28" src="<%= it.req.user.db.avatar.hash ? it.req.user.db.avatar.url : `${it.baseURL}/img/defaultavatar` %>.webp?size=64" alt="<%= it.req.user.db.fullUsername %>'s Discord Profile Picture" onerror=<%= "this.onerror=null,this.src=&quot;/img/defaultavatar.webp&quot;" %> type="image/webp" draggable="false">
+                        <span class="is-middle">&nbsp; <%= it.req.user.db.fullUsername %> </span>
+                    </div>
+
+                    <div id="userDropdown" class="navbar-dropdown is-hidden-touch is-right">
+                        <a class="navbar-item" href="<%= it.linkPrefix %>/users/@me" tabindex="0">
+                            <span class="icon iconalign">
+                                <i class="fad fa-user fa-swap-opacity" aria-hidden="true"></i>
+                            </span>
+                            <span><%= it.__("common.nav.me.profile") %></span>
+                        </a>
+                        <a class="navbar-item" href="<%= it.linkPrefix %>/users/account/preferences" tabindex="0">
+                            <span class="icon iconalign">
+                                <i class="fad fa-swatchbook" aria-hidden="true"></i>
+                            </span>
+                            <span><%= it.__("common.nav.me.preferences") %></span>
+                        </a>
+                        <a class="navbar-item" href="<%= it.linkPrefix %>/users/account/data" tabindex="0">
+                            <span class="icon iconalign">
+                                <i class="fad fa-database" aria-hidden="true"></i>
+                            </span>
+                            <span><%= it.__("common.nav.me.data") %></span>
+                        </a>
+                        <hr class="navbar-divider">
+                        <a class="navbar-item" href="<%= it.linkPrefix %>/bots/submit" tabindex="0">
+                            <span class="icon iconalign">
+                                <i class="fad fa-robot" aria-hidden="true"></i>
+                            </span>
+                            <span><%= it.__("common.nav.me.submitBot") %></span>
+                        </a>
+                        <a class="navbar-item" href="<%= it.linkPrefix %>/servers/submit" tabindex="0">
+                            <span class="icon iconalign">
+                                <i class="fad fa-comments-alt fa-swap-opacity" aria-hidden="true"></i>
+                            </span>
+                            <span><%= it.__("common.nav.me.submitServer") %></span>
+                        </a>
+                        <a class="navbar-item" id="navTemplate" href="<%= it.linkPrefix %>/templates/submit" tabindex="0">
+                            <span class="icon iconalign">
+                                <i class="fad fa-clone" aria-hidden="true"></i>
+                            </span>
+                            <span><%= it.__("common.nav.me.submitTemplate") %></span>
+                        </a>
+                        <% if (it.req.user.db.preferences.enableGames === true) { %>
+                            <hr class="navbar-divider">
+                            <a class="navbar-item" href="<%= it.linkPrefix %>/users/game/snake" tabindex="0">
+                                <span class="icon iconalign">
+                                    <i class="fad fa-snake" aria-hidden="true"></i>
+                                </span>
+                                <span><%= it.__("common.nav.me.playSnake") %></span>
+                            </a>
+                            <a class="navbar-item" id="navSnake" href="<%= it.linkPrefix %>/users/game/snake/leaderboard" tabindex="0">
+                                <span class="icon iconalign">
+                                    <i class="fad fa-podium-star" aria-hidden="true"></i>
+                                </span>
+                                <span><%= it.__("common.nav.me.snakeLB") %></span>
+                            </a>
+                        <% } %>
+                        <a id="logoutDropdown" class="navbar-item has-text-danger" href="/auth/logout" tabindex="0">
+                            <span class="icon iconalign">
+                                <i class="fad fa-sign-out" aria-hidden="true"></i>
+                            </span>
+                            <span><%= it.__("common.logout") %></span>
+                        </a>
+                </div>
+                </div>
+            <% } else { %>
+                <a class="navbar-item has-text-blurple is-hidden-desktop" href="/auth/login" tabindex="0">
+                    <span class="icon iconalign">
+                        <i class="fab fa-discord" aria-hidden="true"></i>
+                    </span>
+                    <span><%= it.__("common.login") %></span>
+                </a>
+            <% } %>
+            <div class="navbar-item buttons">
+                <% if (it.req.user) { %>
+                    <a id="logoutButton" class="button is-danger" href="/auth/logout">
+                        <span class="icon">
+                            <i class="fad fa-sign-out" aria-hidden="true"></i>
+                        </span>
+                        <span><%= it.__("common.logout") %></span>
+                        </a>
+                <% } else { %>
+                    <a class="button is-blurple <%= it.hideLogin ? "is-hidden" : "is-hidden-touch" %>" href="/auth/login">
+                        <span class="icon">
+                            <i class="fab fa-discord" aria-hidden="true"></i>
+                        </span>
+                        <span><%= it.__("common.login") %></span>
+                    </a>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</nav>
+<div id="siteContent">

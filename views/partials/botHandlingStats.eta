@@ -1,0 +1,11 @@
+<strong class="has-text-link"><%= it.__("page.staff.manager.botStat.total") %></strong> <span class="has-text-link"><%= it.user.staffTracking.handledBots[it.range].total %></span>
+<br>
+<strong class="has-text-info"><%= it.__("page.staff.manager.botStat.modHidden") %></strong> <span class="has-text-info"><%= it.user.staffTracking.handledBots[it.range].modHidden %></span>
+<br>
+<strong class="has-text-success"><%= it.__("page.staff.manager.botStat.approved") %></strong> <span class="has-text-success"><%= it.user.staffTracking.handledBots[it.range].approved %></span>
+<br>
+<strong class="has-text-warning"><%= it.__("page.staff.manager.botStat.declined") %></strong> <span class="has-text-warning"><%= it.user.staffTracking.handledBots[it.range].declined %></span>
+<br>
+<strong class="has-text-orange"><%= it.__("page.staff.manager.botStat.unapproved") %></strong> <span class="has-text-orange"><%= it.user.staffTracking.handledBots[it.range].unapprove %></span>
+<br>
+<strong class="has-text-danger"><%= it.__("page.staff.manager.botStat.removed") %></strong> <span class="has-text-danger"><%= it.user.staffTracking.handledBots[it.range].remove %></span>

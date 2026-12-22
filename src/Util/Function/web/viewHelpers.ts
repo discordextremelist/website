@@ -17,7 +17,7 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-// The helpers the EJS views call. Routes pass this module to res.render as
+// The helpers the views call. Routes pass this module to res.render as
 // `functions`, which is the name the templates use.
 
 import settings from "../../../../settings.json" with { type: "json" };

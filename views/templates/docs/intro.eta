@@ -1,0 +1,3 @@
+<div id="intro">
+    <h3 class="is-size-3"><%= it.__("docs.intro.header") %></h3>
+</div>

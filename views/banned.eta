@@ -1,0 +1,4 @@
+<style>body{background-color:black;color:white;}h1{color:red;}</style>
+<h1><%= it.__("page.banned") %></h1>
+<h2><%= it.__("page.banned.message") %></h2>
+<button onclick="window.location = 'mailto:mailroom@discordextremelist.xyz';"><%= it.__("page.banned.appeal") %></button>

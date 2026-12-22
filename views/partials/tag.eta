@@ -1,0 +1,131 @@
+<% if (it.type === "multi") { %>
+    <% if (it.htmlDir === "rtl") { %>
+        <div class="control">
+            <div class="tags has-addons">
+                <% if (it.content === "insOwner-bot") { %>
+                    <span class="tag <%= it.contentColour %>">
+                        <a class="has-text-inherit" href="<%= it.linkPrefix %>/users/<%= it.bot.owner.id %>"><%= it.botOwner ? it.botOwner.fullUsername : "Unknown#0000" %></a>
+                    </span>
+                <% } else if (it.content === "insEditor-bot") { %>
+                    <span class="tag <%= it.contentColour %>">
+                        <%~ it.editors %>
+                    </span>
+                <% } else if (it.content === "insOwner-server") { %>
+                    <span class="tag <%= it.contentColour %>">
+                        <a class="has-text-inherit" href="<%= it.linkPrefix %>/users/<%= it.server.owner.id %>"><%= it.serverOwner ? it.serverOwner.fullUsername : "Unknown#0000" %></a>
+                    </span>
+                <% } else if (it.content === "insOwner-template") { %>
+                    <span class="tag <%= it.contentColour %>">
+                        <a class="has-text-inherit" href="<%= it.linkPrefix %>/users/<%= it.template.owner.id %>"><%= it.templateOwner ? it.templateOwner.fullUsername : "Unknown#0000" %></a>
+                    </span>
+                <% } else if (it.content === "insCreator-template") { %>
+                    <span class="tag <%= it.contentColour %>">
+                        <a class="has-text-inherit" href="<%= it.linkPrefix %>/users/<%= it.template.creator.id %>"><%= it.template.creator ? `${it.template.creator.username}#${it.template.creator.discriminator}` : "Unknown#0000" %></a>
+                    </span>
+                <% } else { %>
+                    <span class="tag <%= it.contentColour %>" <% if (it.id) { %>id="<%= it.id %>"<% } %>><%= it.content %></span>
+                <% } %> 
+                <span class="tag is-dark"><%= it.title %></span>
+            </div>
+        </div>
+    <% } else { %>
+        <div class="control">
+            <div class="tags has-addons">
+                <span class="tag is-dark"><%= it.title %></span>
+                <% if (it.content === "insOwner-bot") { %>
+                    <span class="tag <%= it.contentColour %>">
+                        <a class="has-text-inherit" href="<%= it.linkPrefix %>/users/<%= it.bot.owner.id %>"><%= it.botOwner ? it.botOwner.fullUsername : "Unknown#0000" %></a>
+                    </span>
+                <% } else if (it.content === "insEditor-bot") { %>
+                    <span class="tag <%= it.contentColour %>">
+                        <%~ it.editors %>
+                    </span>
+                <% } else if (it.content === "insOwner-server") { %>
+                    <span class="tag <%= it.contentColour %>">
+                        <a class="has-text-inherit" href="<%= it.linkPrefix %>/users/<%= it.server.owner.id %>"><%= it.serverOwner ? it.serverOwner.fullUsername : "Unknown#0000" %></a>
+                    </span>
+                <% } else if (it.content === "insOwner-template") { %>
+                    <span class="tag <%= it.contentColour %>">
+                        <a class="has-text-inherit" href="<%= it.linkPrefix %>/users/<%= it.template.owner.id %>"><%= it.templateOwner ? it.templateOwner.fullUsername : "Unknown#0000" %></a>
+                    </span>
+                <% } else if (it.content === "insCreator-template") { %>
+                    <span class="tag <%= it.contentColour %>">
+                        <% if (it.template.creator) { %>
+                            <% if (it.creatorHasProfile) { %>
+                                <a class="has-text-inherit" href="<%= it.linkPrefix %>/users/<%= it.template.creator.id %>">
+                            <% } %>
+                            <%= it.template.creator.username %>#<%=it.template.creator.discriminator %>
+                            <% if (it.creatorHasProfile) { %>
+                                </a>
+                            <% } %>
+                        <% } else { %>
+                            Unknown#0000
+                        <% } %> 
+                    </span>
+                <% } else { %>
+                    <span class="tag <%= it.contentColour %>" <% if (it.id) { %>id="<%= it.id %>"<% } %>><%= it.content %></span>
+                <% } %> 
+            </div>
+        </div>
+    <% } %> 
+<% } else if (it.type === "botTag") { %>
+    <% if (it.htmlDir === "rtl") { %>
+        <div class="control">
+            <a class="tag hover <%= it.contentColour %>" href="<%= it.linkPrefix %>/bots?tag=<%= it.tag %>">
+                <span><%= it.content %></span>
+                <span class="icon">
+                    <i aria-hidden="true" class="fas fa-<%= it.icon %>"></i>
+                </span>
+            </a>
+        </div>
+    <% } else { %>
+        <div class="control">
+            <a class="tag hover <%= it.contentColour %>" href="<%= it.linkPrefix %>/bots?tag=<%= it.tag %>">
+                <span class="icon">
+                    <i aria-hidden="true" class="fas fa-<%= it.icon %>"></i>
+                </span>
+                <span><%= it.content %></span>
+            </a>
+        </div>
+    <% } %>
+<% } else if (it.type === "lgbtTag") { %>
+    <% if (it.htmlDir === "rtl") { %>
+        <div class="control">
+            <p class="tag <%= it.contentColour %> is-pride">
+                <span><%= it.content %></span>
+                <span class="icon">
+                    <i aria-hidden="true" class="fas fa-tag"></i>
+                </span>
+            </p>
+        </div>
+    <% } else { %>
+        <div class="control">
+            <p class="tag <%= it.contentColour %> is-pride-pastel">
+                <span class="icon">
+                    <i aria-hidden="true" class="fas fa-tag"></i>
+                </span>
+                <span><%= it.content %></span>
+            </p>
+        </div>
+    <% } %>
+<% } else if (it.type === "tag") { %>
+    <% if (it.htmlDir === "rtl") { %>
+        <div class="control">
+            <p class="tag <%= it.contentColour %>">
+                <span><%= it.content %></span>
+                <span class="icon">
+                    <i aria-hidden="true" class="fas fa-tag"></i>
+                </span>
+            </p>
+        </div>
+    <% } else { %>
+        <div class="control">
+            <p class="tag <%= it.contentColour %>">
+                <span class="icon">
+                    <i aria-hidden="true" class="fas fa-tag"></i>
+                </span>
+                <span><%= it.content %></span>
+            </p>
+        </div>
+    <% } %>
+<% } %>

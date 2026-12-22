@@ -1,0 +1,30 @@
+<%~ include("/partials/header") %>
+
+<%~ include("/partials/nav") %>
+<section class="hero is-primary">
+    <div class="hero-body">
+        <div class="container has-text-centered">
+            <br />
+            <h1 class="title">
+                <span class="icon is-medium iconalign">
+                    <i aria-hidden="true" class="fad fa-list-ul has-text-default fa-1x"></i>
+                </span>
+                <br />
+                <span><%= it.title %></span>
+            </h1>
+            <h2 class="subtitle"><%= it.subtitle %></h2>
+        </div>
+    </div>
+</section>
+<div class="container">
+    <div class="section">
+        <div class="columns is-multiline is-centered">
+            <% if (it.servers.length <= 0) { %>
+                <h2 class="is-size-3"><%= it.__("page.staff.queue.empty") %></h2>
+            <% } else { %>
+                <%~ it.servers.map(server => include("/partials/cards/serverCard", { server, search: false, queue: true, profile: false })).join("") %>
+            <% } %>
+        </div>
+    </div>
+</div>
+<%~ include("/partials/footer") %>

@@ -1,0 +1,70 @@
+<nav class="pagination is-centered" role="navigation" aria-label="pagination">
+    <a class="pagination-previous" <% if (Number(it.req.query.page) <= 1) { %>disabled<% } else { %>href="<%= it.linkPrefix %>/<%= it.linkLocation %><%= it.pageParam %><%= Number(it.req.query.page) - 1 %>"<% } %>><%= it.__("common.pagination.previous") %></a>
+    <a class="pagination-next" <% if (Number(it.req.query.page) >= it.pages) { %>disabled<% } else { %>href="<%= it.linkPrefix %>/<%= it.linkLocation %><%= it.pageParam %><%= Number(it.req.query.page) + 1 %>"<% } %>><%= it.__("common.pagination.next") %></a>
+    <ul class="pagination-list">
+        <% if (Number(it.req.query.page) <= 3) { %>
+            <li>
+                <% if (Number(it.req.query.page) === 1) { %>
+                    <a class="pagination-link is-current" aria-label="<%= it.__("common.pagination.page", "1") %>" aria-current="page">1</a>
+                <% } else { %>
+                    <a class="pagination-link" href="<%= it.linkPrefix %>/<%= it.linkLocation %><%= it.pageParam %>1" aria-label="<%= it.__("common.pagination.gotoPage", "1") %>">1</a>
+                <% } %>
+            </li>
+            <% if (2 <= it.pages) { %>
+                <% if (Number(it.req.query.page) === 2) { %>
+                    <a class="pagination-link is-current" aria-label="<%= it.__("common.pagination.page", "2") %>" aria-current="page">2</a>
+                <% } else { %>
+                    <a class="pagination-link" href="<%= it.linkPrefix %>/<%= it.linkLocation %><%= it.pageParam %>2" aria-label="<%= it.__("common.pagination.gotoPage", "2") %>">2</a>
+                <% } %>
+            <% } %>
+            <% if (3 <= it.pages) { %>
+                <li>
+                    <% if (Number(it.req.query.page) === 3) { %>
+                        <a class="pagination-link is-current" aria-label="<%= it.__("common.pagination.page", "3") %>" aria-current="page">3</a>
+                    <% } else { %>
+                        <a class="pagination-link" href="<%= it.linkPrefix %>/<%= it.linkLocation %><%= it.pageParam %>3" aria-label="<%= it.__("common.pagination.gotoPage", "3") %>">3</a>
+                    <% } %>
+                </li>
+            <% } %>
+            <% if (it.pages > 3) { %>
+                <li>
+                    <span class="pagination-ellipsis">&hellip;</span>
+                </li>
+                <li>
+                    <a class="pagination-link" href="<%= it.linkPrefix %>/<%= it.linkLocation %><%= it.pageParam %><%= it.pages %>" aria-label="<%= it.__("common.pagination.gotoPage", it.pages) %>"><%= it.pages %></a>
+                </li>
+            <% } %>
+        <% } else { %>
+            <li>
+                <a class="pagination-link" href="<%= it.linkPrefix %>/<%= it.linkLocation %><%= it.pageParam %>1" aria-label="<%= it.__("common.pagination.gotoPage", "1") %>">1</a>
+            </li>
+            <li>
+                <span class="pagination-ellipsis">&hellip;</span>
+            </li>
+            <% if (Number(it.req.query.page) === it.pages) { %>
+                <li>
+                    <a class="pagination-link" href="<%= it.linkPrefix %>/<%= it.linkLocation %><%= it.pageParam %><%= Number(it.req.query.page) - 2 %>" aria-label="<%= it.__("common.pagination.gotoPage", Number(it.req.query.page) - 2) %>"><%= Number(it.req.query.page) - 2 %></a>
+                </li>
+            <% } %>
+            <li>
+                <a class="pagination-link" href="<%= it.linkPrefix %>/<%= it.linkLocation %><%= it.pageParam %><%= Number(it.req.query.page) - 1 %>" aria-label="<%= it.__("common.pagination.gotoPage", Number(it.req.query.page) - 1) %>"><%= Number(it.req.query.page) - 1 %></a>
+            </li>
+            <li>
+                <a class="pagination-link is-current" aria-label="<%= it.__("common.pagination.page", it.req.query.page) %>" aria-current="page"><%= it.req.query.page %></a>
+            </li>
+            <% if (Number(it.req.query.page) !== it.pages) { %>
+                <li>
+                    <a class="pagination-link" href="<%= it.linkPrefix %>/<%= it.linkLocation %><%= it.pageParam %><%= Number(it.req.query.page) + 1 %>" aria-label="<%= it.__("common.pagination.gotoPage", Number(it.req.query.page) + 1) %>"><%= Number(it.req.query.page) + 1 %></a>
+                </li>
+            <% } %>
+            <% if (Number(it.req.query.page <= (it.pages - 2))) { %>
+                <li>
+                    <span class="pagination-ellipsis">&hellip;</span>
+                </li>
+                <li>
+                    <a class="pagination-link" href="<%= it.linkPrefix %>/<%= it.linkLocation %><%= it.pageParam %><%= it.pages %>" aria-label="<%= it.__("common.pagination.gotoPage", it.pages) %>"><%= it.pages %></a>
+                </li>
+            <% } %>
+        <% } %>
+    </ul>
+</nav>

@@ -1,0 +1,74 @@
+<%~ include("/partials/header") %>
+<%~ include("/partials/nav") %>
+<section class="hero is-primary">
+    <div class="hero-body">
+        <br />
+        <div class="container has-text-centered">
+            <h1 class="title">
+                <span class="icon is-medium iconalign">
+                    <i aria-hidden="true" class="fad fa-<%= it.icon %> has-text-default"></i>
+                </span>
+                <br />
+                <span><%= it.title %></span>
+            </h1>
+            <h2 class="subtitle">
+                <%= it.subtitle %>
+            </h2>
+        </div>
+    </div>
+</section>
+<div class="container">
+    <div class="section">
+        <form method="POST">
+            <div class="field">
+                <label class="label has-text-default"><%= it.__("page.remove.reasonType") %> <span class="has-text-danger">*</span></label>
+                <div class="buttons" id="typeButtons">
+                    <% for (const reason of it.reasons) { %>
+                        <button type="button" id="<%= reason.id %>" data-type="<%= reason.type %>"<% if (reason.text) { %> data-reason="<%= reason.text %>"<% } %> onclick="premadeReason(this);" class="button is-dark">
+                            <span><%= it.__(reason.label) %></span>
+                        </button>
+                    <% } %>
+                </div>
+            </div>
+            <br class="starts-hidden" id="reasonInputBR" />
+            <div id="reasonInput" class="field starts-hidden">
+                <label class="label has-text-default"><%= it.__("common.reason") %> <span class="has-text-danger">*</span></label>
+                <p class="control has-icons-left has-icons-right">
+                    <input class="input is-rounded" type="text" id="reason" name="reason" placeholder="<%= it.placeholder %>">
+                    <span class="icon is-small is-left">
+                        <i aria-hidden="true" class="fas fa-comment-dots"></i>
+                    </span>
+                </p>
+            </div>
+            <br />
+            <input id="type" name="type" hidden>
+            <div class="field is-grouped">
+                <div class="buttons">
+                    <button class="button is-success">
+                        <span class="icon"><i aria-hidden="true" class="fas fa-check-circle"></i></span>
+                        <span><%= it.__("common.submit") %></span>
+                    </button>
+                    <a class="button is-danger" href="<%= it.cancelURL %>">
+                        <span class="icon"><i aria-hidden="true" class="fas fa-times-circle"></i></span>
+                        <span><%= it.__("common.cancel") %></span>
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+    function premadeReason(chosen) {
+        for (const button of document.getElementById("typeButtons").getElementsByTagName("button")) {
+            button.classList.remove("is-default");
+        }
+
+        document.getElementById("reasonInputBR").style.display = "block";
+        document.getElementById("reasonInput").style.display = "block";
+
+        if (chosen.dataset.reason) document.getElementById("reason").value = chosen.dataset.reason;
+        document.getElementById("type").value = chosen.dataset.type;
+        chosen.classList.add("is-default");
+    }
+</script>
+<%~ include("/partials/footer") %>

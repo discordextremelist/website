@@ -19,6 +19,37 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import moment from "moment";
 
+/**
+ * What starting a new week changes on a staff member's record: this week's
+ * counts become last week's, and go back to zero. For servers it's the
+ * all-time counts that go back to zero.
+ */
+function newWeek({ staffTracking }: delUser) {
+    const { handledBots, handledServers } = staffTracking;
+    const fields: Record<string, number> = {};
+
+    for (const count of [
+        "total",
+        "approved",
+        "unapprove",
+        "declined",
+        "remove",
+        "modHidden"
+    ] as const) {
+        const path = "staffTracking.handledBots";
+        fields[`${path}.thisWeek.${count}`] = 0;
+        fields[`${path}.prevWeek.${count}`] = handledBots.thisWeek[count];
+    }
+
+    for (const count of ["declined", "approved"] as const) {
+        const path = "staffTracking.handledServers";
+        fields[`${path}.allTime.${count}`] = 0;
+        fields[`${path}.prevWeek.${count}`] = handledServers.thisWeek[count];
+    }
+
+    return fields;
+}
+
 export async function botStatsUpdate() {
     const botStats: botStats | null = await global.db
         .collection<botStats>("webOptions")
@@ -39,43 +70,9 @@ export async function botStatsUpdate() {
             .toArray();
         for (const user of users) {
             if (user.rank.mod === true) {
-                await global.db.collection("users").updateOne(
-                    { _id: user._id },
-                    {
-                        $set: {
-                            "staffTracking.handledBots.thisWeek.total": 0,
-                            "staffTracking.handledBots.thisWeek.approved": 0,
-                            "staffTracking.handledBots.thisWeek.unapprove": 0,
-                            "staffTracking.handledBots.thisWeek.declined": 0,
-                            "staffTracking.handledBots.thisWeek.remove": 0,
-                            "staffTracking.handledBots.thisWeek.modHidden": 0,
-                            "staffTracking.handledServers.allTime.declined": 0,
-                            "staffTracking.handledServers.allTime.approved": 0,
-                            "staffTracking.handledBots.prevWeek.total":
-                                user.staffTracking.handledBots.thisWeek.total,
-                            "staffTracking.handledBots.prevWeek.approved":
-                                user.staffTracking.handledBots.thisWeek
-                                    .approved,
-                            "staffTracking.handledBots.prevWeek.unapprove":
-                                user.staffTracking.handledBots.thisWeek
-                                    .unapprove,
-                            "staffTracking.handledBots.prevWeek.declined":
-                                user.staffTracking.handledBots.thisWeek
-                                    .declined,
-                            "staffTracking.handledBots.prevWeek.remove":
-                                user.staffTracking.handledBots.thisWeek.remove,
-                            "staffTracking.handledBots.prevWeek.modHidden":
-                                user.staffTracking.handledBots.thisWeek
-                                    .modHidden,
-                            "staffTracking.handledServers.prevWeek.declined":
-                                user.staffTracking.handledServers.thisWeek
-                                    .declined,
-                            "staffTracking.handledServers.prevWeek.approved":
-                                user.staffTracking.handledServers.thisWeek
-                                    .approved
-                        }
-                    }
-                );
+                await global.db
+                    .collection("users")
+                    .updateOne({ _id: user._id }, { $set: newWeek(user) });
             }
         }
 

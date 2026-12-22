@@ -138,6 +138,11 @@ export function discordErrorPage(
     );
 }
 
+/** The 200 or 202 JSON reply of the endpoints that send a `message`. */
+export function jsonMessage(res: Response, status: number, message: string) {
+    return res.status(status).json({ error: false, status, message });
+}
+
 /**
  * jsonError for the endpoints that send a single `message` instead of an
  * `errors` array (the report routes and search).

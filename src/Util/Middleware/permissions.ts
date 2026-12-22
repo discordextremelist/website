@@ -23,6 +23,8 @@ import settings from "../../../settings.json" with { type: "json" };
 import * as discord from "../Services/discord/index.ts";
 import * as tokenManager from "../Services/access/adminTokenManager.ts";
 import { checkRoleHierarchyStaff } from "../Function/staff/staff.ts";
+import type { ListingKind } from "../Services/cache/caches.ts";
+import type { MessageKey } from "../Function/common/types.ts";
 import { ownsOrAssistant } from "../Function/listings/listing.ts";
 import { jsonError, renderStatus } from "../Function/web/responses.ts";
 /**
@@ -84,10 +86,7 @@ export const member = async (req: Request, res: Response, next: () => void) => {
  * login redirect; logged-in users without the rank get a 403 page.
  */
 const requireRank =
-    (
-        rank: "mod" | "assistant" | "admin",
-        denied: Parameters<Response["__"]>[0]
-    ) =>
+    (rank: "mod" | "assistant" | "admin", denied: MessageKey) =>
     (req: Request, res: Response, next: () => void) => {
         if (justLoggedOut(req, res)) return;
 
@@ -162,8 +161,8 @@ export const staffHierarchy = (
  */
 export const ownerOrAssistant =
     (
-        kind: "bot" | "server" | "template",
-        denied: Parameters<Response["__"]>[0],
+        kind: ListingKind,
+        denied: MessageKey,
         {
             editors = false,
             json = false,
@@ -194,10 +193,7 @@ export const ownerOrAssistant =
  * `kind`. Otherwise render the 403 page with `denied`.
  */
 export const ownerOnly =
-    (
-        kind: "bot" | "server" | "template",
-        denied: Parameters<Response["__"]>[0]
-    ) =>
+    (kind: ListingKind, denied: MessageKey) =>
     (req: Request, res: Response, next: () => void) => {
         // The *Exists check attached the listing, and auth set req.user.
         if (req.user!.id === req.attached[kind]!.owner.id) return next();
@@ -211,8 +207,7 @@ export const ownerOnly =
  * before, a record with no assistant field counts as an assistant.
  */
 export const selfOrAssistant =
-    (denied: Parameters<Response["__"]>[0]) =>
-    (req: Request, res: Response, next: () => void) => {
+    (denied: MessageKey) => (req: Request, res: Response, next: () => void) => {
         // userExists attached the target, and auth set req.user.
         if (
             req.attached.user!._id === req.user!.id ||

@@ -17,8 +17,8 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-// Changing and deleting stored records. Each change goes to the database, the
-// audit log and the cache, always in that order.
+// Changing and deleting stored records: in the database, the cache and, for
+// changes people make, the audit log.
 
 import { caches, type RecordKind } from "../../Services/cache/caches.ts";
 import { type AuditEntry, recordAudit } from "../staff/recordAudit.ts";
@@ -40,30 +40,36 @@ const auditChange = (by: Actor, id: string, entry: ChangeEntry) =>
         executor: typeof by === "string" ? by : by.user.id
     });
 
-/** $set `fields` on the record `id`, without auditing it or caching it. */
-const setFields = (
+/**
+ * $set `fields` on the record `id`, and refresh the cached copy unless
+ * `refreshCache` is off. Not audited: syncs that run by themselves use this.
+ */
+export async function saveRecord(
     kind: RecordKind,
     id: string,
-    fields: Record<string, unknown>
-) =>
-    global.db
-        .collection(caches[kind].name)
-        .updateOne({ _id: id }, { $set: fields });
-
-/** Save what a sync got from Discord. Unlike updateRecord, it's not audited. */
-export async function saveSync(
-    kind: RecordKind,
-    id: string,
-    fields: Record<string, unknown>
+    fields: Record<string, unknown>,
+    { refreshCache = true } = {}
 ) {
-    await setFields(kind, id, fields);
-    await caches[kind].update(id);
+    const cache = caches[kind];
+
+    await global.db
+        .collection(cache.name)
+        .updateOne({ _id: id }, { $set: fields });
+    if (refreshCache) await cache.update(id);
+}
+
+/** Delete the record `id` and its cached copy. Not audited. */
+export async function dropRecord(kind: RecordKind, id: string) {
+    const cache = caches[kind];
+
+    await global.db.collection(cache.name).deleteOne({ _id: id });
+    await cache.delete(id);
 }
 
 /**
- * $set `fields` on the record `id`, add `entry` to the audit log, and refresh
- * the cached copy. `staffAction` also counts the change on the staff member's
- * record (see recordStaffAction).
+ * saveRecord, plus `entry` in the audit log before the cache is refreshed.
+ * `staffAction` also counts the change on the staff member's record (see
+ * recordStaffAction).
  */
 export async function updateRecord(
     by: AuthedRequest,
@@ -71,20 +77,21 @@ export async function updateRecord(
     id: string,
     fields: Record<string, unknown>,
     entry: ChangeEntry,
-    { staffAction }: { staffAction?: StaffAction } = {}
+    {
+        staffAction,
+        refreshCache = true
+    }: { staffAction?: StaffAction; refreshCache?: boolean } = {}
 ) {
-    await setFields(kind, id, fields);
+    await saveRecord(kind, id, fields, { refreshCache: false });
+
     if (staffAction && kind !== "user")
         await recordStaffAction(by.user.id, kind, staffAction);
 
     await auditChange(by, id, entry);
-    await caches[kind].update(id);
+    if (refreshCache) await caches[kind].update(id);
 }
 
-/**
- * Delete the record `id` from the database and the cache, and add `entry` to
- * the audit log.
- */
+/** Delete the record `id` and its cached copy, with `entry` in the audit log. */
 export async function deleteRecord(
     by: Actor,
     kind: RecordKind,

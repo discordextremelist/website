@@ -34,6 +34,10 @@ export function isURL(string: string) {
     }
 }
 
+/** Whether a bot is approved, and neither it nor staff have hidden it. */
+export const isListed = ({ status }: Pick<delBot, "status">): boolean =>
+    status.approved && !status.archived && !status.hidden && !status.modHidden;
+
 export function parseScopes(
     scopes: delBot["scopes"]
 ): OAuth2Scopes | `${OAuth2Scopes}+${OAuth2Scopes}` {

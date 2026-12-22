@@ -22,11 +22,34 @@ import type { Response } from "express";
 import { variables } from "../../Util/Middleware/variables.ts";
 import * as permission from "../../Util/Middleware/permissions.ts";
 import { userCache } from "../../Util/Services/cache/caches.ts";
-import { renderStatus } from "../../Util/Function/web/responses.ts";
+import { dropRecord } from "../../Util/Function/common/records.ts";
+import {
+    refuseIf,
+    renderStatus,
+    renderSuccess
+} from "../../Util/Function/web/responses.ts";
 import {
     deleteListings,
     ownedListings
 } from "../../Util/Function/users/ownedListings.ts";
+
+/** Whether they already asked for their data in the last 24 hours. */
+const requestedRecently = ({ user }: AuthedRequest) =>
+    !!user.db.lastDataRequest &&
+    (Date.now() - user.db.lastDataRequest) / (1000 * 60 * 60) < 24;
+
+/** Deleting an account needs its username typed out to confirm. */
+const confirmationWrong = (
+    req: AuthedRequest,
+    res: Response,
+    user: delUser | null
+) =>
+    refuseIf(
+        !!user && user.fullUsername !== req.body.typedUsername,
+        req,
+        res,
+        "common.error.account.data.confirmationUsernameIncorrect"
+    );
 
 export class GetAccountData extends AuthedPathRoute<"get"> {
     constructor() {
@@ -34,20 +57,11 @@ export class GetAccountData extends AuthedPathRoute<"get"> {
     }
 
     async handle(req: AuthedRequest, res: Response) {
-        let dataRequestTimeout = false;
-
-        // Checks if req.user.db.lastDataRequest is not null; if it is not, checks whether lastDataRequest occurred less than 24 hours ago. If so, returns true.
-        if (
-            req.user.db.lastDataRequest &&
-            (Date.now() - req.user.db.lastDataRequest) / (1000 * 60 * 60) < 24
-        )
-            dataRequestTimeout = true;
-
         res.render("templates/users/data", {
             title: res.__("common.nav.me.data"),
             subtitle: res.__("common.nav.me.data.subtitle"),
             req,
-            dataRequestTimeout
+            dataRequestTimeout: requestedRecently(req)
         });
     }
 }
@@ -58,11 +72,7 @@ export class RequestAccountData extends AuthedPathRoute<"get"> {
     }
 
     async handle(req: AuthedRequest, res: Response) {
-        // Checks if req.user.db.lastDataRequest is not null; if it is not, checks whether lastDataRequest occurred less than 24 hours ago. If so, returns true.
-        if (
-            req.user.db.lastDataRequest &&
-            (Date.now() - req.user.db.lastDataRequest) / (1000 * 60 * 60) < 24
-        )
+        if (requestedRecently(req))
             return renderStatus(
                 req,
                 res,
@@ -136,24 +146,13 @@ export class DeleteOwnAccountData extends AuthedPathRoute<"post"> {
     }
 
     async handle(req: AuthedRequest, res: Response) {
-        // Checks if the user's username is equal to the username they provided in the deletion form
-        if (req.user.db.fullUsername !== req.body.typedUsername)
-            return renderStatus(
-                req,
-                res,
-                400,
-                res.__(
-                    "common.error.account.data.confirmationUsernameIncorrect"
-                )
-            );
+        if (confirmationWrong(req, res, req.user.db)) return;
 
         // Deletes the user's bots, servers and templates.
         await deleteListings(req, await ownedListings(req.user.id));
 
         // Deletes the user's account from the database and cache.
-        await global.db.collection("users").deleteOne({ _id: req.user.id });
-
-        await userCache.delete(req.user.id);
+        await dropRecord("user", req.user.id);
 
         // Terminates the user's session.
         req.logout((err) => {
@@ -163,14 +162,7 @@ export class DeleteOwnAccountData extends AuthedPathRoute<"post"> {
             }
 
             // Returns success status page if session terminates successfully.
-            return res.status(200).render("status", {
-                res,
-                title: res.__("common.success"),
-                subtitle: res.__("common.success.account.delete"),
-                status: 200,
-                type: "Success",
-                req
-            });
+            return renderSuccess(req, res, "common.success.account.delete");
         });
     }
 }
@@ -186,16 +178,9 @@ export class DeleteUserAccountData extends AuthedPathRoute<"post"> {
 
     async handle(req: AuthedRequest, res: Response) {
         if (!req.params.id) return res.sendStatus(400);
-        let user = await userCache.get(req.params.id);
-        if (user && user.fullUsername !== req.body.typedUsername)
-            return renderStatus(
-                req,
-                res,
-                400,
-                res.__(
-                    "common.error.account.data.confirmationUsernameIncorrect"
-                )
-            );
+        if (confirmationWrong(req, res, await userCache.get(req.params.id)))
+            return;
+
         const listings = await ownedListings(req.params.id);
         console.log(listings.bots, listings.servers, listings.templates);
 
@@ -203,8 +188,7 @@ export class DeleteUserAccountData extends AuthedPathRoute<"post"> {
         await deleteListings(req, listings);
 
         // Deletes the user's account from the database and cache.
-        await global.db.collection("users").deleteOne({ _id: req.params.id });
-        await userCache.delete(req.params.id);
+        await dropRecord("user", req.params.id);
         return res.redirect("/");
     }
 }

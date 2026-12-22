@@ -27,19 +27,21 @@ import { bot } from "./client.ts";
 // Using .fetch() will by default cache the channel on success, and then from there it shouldn't need to again
 // (So on a cold cache these return the fetch's promise, cast to the type the
 // caller expects: ISSUES I-23.)
-const cachedChannel = (id: string) =>
-    (bot.channels.cache.has(id)
-        ? bot.channels.cache.get(id)
-        : (async () => {
-              await bot.channels.fetch(id);
-          })()) as Discord.TextChannel;
+const cached = <T>(
+    manager: {
+        cache: { get(id: string): unknown };
+        fetch(id: string): Promise<unknown>;
+    },
+    id: string
+) =>
+    (manager.cache.get(id) ??
+        (async () => {
+            await manager.fetch(id);
+        })()) as T;
 
-const cachedGuild = (id: string) =>
-    (bot.guilds.cache.has(id)
-        ? bot.guilds.cache.get(id)
-        : (async () => {
-              await bot.guilds.fetch(id);
-          })()) as Discord.Guild;
+const cachedChannel = (id: string) =>
+    cached<Discord.TextChannel>(bot.channels, id);
+const cachedGuild = (id: string) => cached<Discord.Guild>(bot.guilds, id);
 
 export const channels = {
     get logs() {

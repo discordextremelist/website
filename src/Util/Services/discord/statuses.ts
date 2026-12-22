@@ -19,41 +19,31 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 // Presence statuses, cached in Redis under "statuses".
 
-import { PresenceUpdateStatus } from "discord.js";
+import { type PresenceStatus, PresenceUpdateStatus } from "discord.js";
 import settings from "../../../../settings.json" with { type: "json" };
 import { bot } from "./client.ts";
 import { postMetric } from "./metrics.ts";
 
 const prefix = "statuses";
 
+/** Cache a member's status. Having none, or no presence, is offline. */
+const setStatus = (id: string, status?: PresenceStatus | null) =>
+    global.redis?.hmset(prefix, id, status || PresenceUpdateStatus.Offline);
+
 bot.on("presenceUpdate", async (_oldPresence, newPresence) => {
     if (newPresence.member)
-        await global.redis?.hmset(
-            prefix,
-            newPresence.member.id,
-            newPresence.status || PresenceUpdateStatus.Offline
-        );
+        await setStatus(newPresence.member.id, newPresence.status);
 });
 
 bot.on("guildMemberAdd", async (member) => {
-    await global.redis?.hmset(
-        prefix,
-        member.id,
-        member.presence
-            ? member.presence.status || PresenceUpdateStatus.Offline
-            : PresenceUpdateStatus.Offline
-    );
+    await setStatus(member.id, member.presence?.status);
 
     if (member.guild.id === settings.guild.main) await postMetric();
 });
 
 bot.on("guildMemberRemove", async (member) => {
     if (member.guild.id === settings.guild.main) {
-        await global.redis?.hmset(
-            prefix,
-            member.id,
-            PresenceUpdateStatus.Offline
-        );
+        await setStatus(member.id);
         await postMetric();
     }
 });

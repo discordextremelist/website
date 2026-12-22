@@ -51,17 +51,16 @@ import { discordErrorJson, jsonError } from "../web/responses.ts";
 // Helpers shared by the bot submit, edit and resubmit handlers, which all read
 // the same listing form, and by bot sync and AutoSync.
 
-/** Display names of the tag checkboxes ticked on the bot listing form. */
-export const botTags = (body: Record<string, unknown>): string[] =>
-    tickedNames(body, {
-        fun: "Fun",
-        social: "Social",
-        economy: "Economy",
-        utility: "Utility",
-        moderation: "Moderation",
-        multipurpose: "Multipurpose",
-        music: "Music"
-    });
+/** The tag checkboxes on the bot listing form, and their display names. */
+export const BOT_TAGS = {
+    fun: "Fun",
+    social: "Social",
+    economy: "Economy",
+    utility: "Utility",
+    moderation: "Moderation",
+    multipurpose: "Multipurpose",
+    music: "Music"
+};
 
 /** The social links with a pattern to match, in the order they're checked. */
 const SOCIALS = ["mastodon", "bluesky", "gitlab", "forgejo"] as const;
@@ -436,7 +435,7 @@ export async function validateBotListing(
     errors.push(...privacyPolicyErrors(body, res));
 
     const library = libraryCache.hasLib(body.library) ? body.library : "Other";
-    const tags: string[] = botTags(body);
+    const tags: string[] = tickedNames(body, BOT_TAGS);
     const editors: any[] = parseEditors(body.editors);
     // Only the owner can be told to take themselves off; on submit, that's
     // whoever is submitting.

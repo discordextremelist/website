@@ -21,10 +21,9 @@ import { AuthedPathRoute } from "../../route.ts";
 import type { Response } from "express";
 import { variables } from "../../../Util/Middleware/variables.ts";
 import * as permission from "../../../Util/Middleware/permissions.ts";
-import { userCache } from "../../../Util/Services/cache/caches.ts";
 import { renderStatus } from "../../../Util/Function/web/responses.ts";
 import { userExists } from "../../../Util/Middleware/checks.ts";
-import { recordAudit } from "../../../Util/Function/staff/recordAudit.ts";
+import { updateRecord } from "../../../Util/Function/common/records.ts";
 
 export class GetUserRank extends AuthedPathRoute<"get"> {
     constructor() {
@@ -72,92 +71,41 @@ export class PostUserRank extends AuthedPathRoute<"post"> {
     async handle(req: AuthedRequest, res: Response) {
         const targetUser: delUser = req.attached.user!;
 
-        let premium = false;
-        let tester = false;
-        let translator = false;
-        let covid = false;
-        let mod = false;
-        let assistant = false;
-        let admin = false;
-
-        if (req.body.tester === "on") tester = true;
-        if (req.body.translator === "on") translator = true;
-        if (req.body.premium === "on") premium = true;
-        if (req.body.covid === "on") covid = true;
-
-        if (req.body.rank === "mod") mod = true;
+        const { body } = req;
 
         if (
-            (req.user.db.rank.admin === false &&
-                req.body.rank === "assistant") ||
-            (req.user.db.rank.admin === false && req.body.rank === "admin")
-        ) {
+            req.user.db.rank.admin === false &&
+            ["assistant", "admin"].includes(body.rank)
+        )
             return renderStatus(
                 req,
                 res,
                 403,
                 res.__("page.users.modifyRank.assistantHierachyBlock.1")
             );
-        } else {
-            if (req.body.rank === "assistant") {
-                mod = true;
-                assistant = true;
-            } else if (req.body.rank === "admin") {
-                mod = true;
-                assistant = true;
-                admin = true;
-            }
-        }
 
-        await global.db.collection("users").updateOne(
-            { _id: targetUser._id },
+        // Each staff rank includes the ones below it.
+        const rank = {
+            admin: body.rank === "admin",
+            assistant: ["assistant", "admin"].includes(body.rank),
+            mod: ["mod", "assistant", "admin"].includes(body.rank),
+            translator: body.translator === "on",
+            tester: body.tester === "on",
+            premium: body.premium === "on",
+            covid: body.covid === "on"
+        };
+
+        await updateRecord(
+            req,
+            "user",
+            targetUser._id,
+            { rank },
             {
-                $set: {
-                    rank: {
-                        admin: admin,
-                        assistant: assistant,
-                        mod: mod,
-                        translator: translator,
-                        tester: tester,
-                        premium: premium,
-                        covid: covid
-                    }
-                }
+                type: "MODIFY_RANK",
+                reason: body.reason,
+                details: { old: { rank: targetUser.rank }, new: { rank } }
             }
         );
-
-        await userCache.update(targetUser._id);
-
-        await recordAudit({
-            type: "MODIFY_RANK",
-            executor: req.user.id,
-            target: targetUser._id,
-            reason: req.body.reason || "None specified.",
-            details: {
-                old: {
-                    rank: {
-                        admin: targetUser.rank.admin,
-                        assistant: targetUser.rank.assistant,
-                        mod: targetUser.rank.mod,
-                        translator: targetUser.rank.translator,
-                        tester: targetUser.rank.tester,
-                        premium: targetUser.rank.premium,
-                        covid: targetUser.rank.covid
-                    }
-                },
-                new: {
-                    rank: {
-                        admin: admin,
-                        assistant: assistant,
-                        mod: mod,
-                        translator: translator,
-                        tester: tester,
-                        premium: premium,
-                        covid: covid
-                    }
-                }
-            }
-        });
 
         res.redirect(`/users/${targetUser._id}`);
     }

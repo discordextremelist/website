@@ -112,24 +112,15 @@ new Promise<void>((resolve, reject) => {
     .then(async () => {
         await setup();
 
-        let redisConfig: Redis.RedisOptions;
-
-        if (settings.secrets.redis.sentinels.length > 0) {
-            redisConfig = {
-                sentinels: settings.secrets.redis.sentinels,
-                name: settings.secrets.redis.name,
-                db: settings.secrets.redis.db,
-                password: settings.secrets.redis.passwd,
-                sentinelPassword: settings.secrets.redis.passwd
-            };
-        } else {
-            redisConfig = {
-                port: settings.secrets.redis.port,
-                host: settings.secrets.redis.host,
-                db: settings.secrets.redis.db,
-                password: settings.secrets.redis.passwd
-            };
-        }
+        const { sentinels, name, host, port, db, passwd } =
+            settings.secrets.redis;
+        const redisConfig: Redis.RedisOptions = {
+            db,
+            password: passwd,
+            ...(sentinels.length > 0
+                ? { sentinels, name, sentinelPassword: passwd }
+                : { port, host })
+        };
 
         global.redis = new Redis(redisConfig);
         const s = new Redis(redisConfig);

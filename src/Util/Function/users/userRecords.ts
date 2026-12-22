@@ -17,6 +17,28 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import type { APIUser } from "discord.js";
+import { userAvatar } from "../../Services/discord/cdn.ts";
+import { grabFullUser } from "../common/format.ts";
+
+/** Who `user` is on Discord, as their record under `id` stores it. */
+export const discordIdentity = (id: string, user: authUser | APIUser) => ({
+    name: user.username,
+    discrim: user.discriminator,
+    fullUsername: grabFullUser(user),
+    avatar: userAvatar(id, user.avatar)
+});
+
+/** What a new user's preferences are, and what resetting them restores. */
+export const DEFAULT_PREFERENCES = {
+    customGlobalCss: "",
+    defaultColour: "#BA2EFF",
+    defaultForegroundColour: "#ffffff",
+    enableGames: true,
+    experiments: false,
+    theme: 0
+};
+
 /** Who a new user is: everything newUserRecord doesn't default. */
 type Identity = Pick<
     delUser,
@@ -58,15 +80,7 @@ export function newUserRecord<F extends Flags>(
         flags: identity.flags,
         lastDataRequest: null,
         avatar: identity.avatar,
-        preferences: {
-            customGlobalCss: "",
-            defaultColour: "#BA2EFF",
-            defaultForegroundColour: "#ffffff",
-            enableGames: true,
-            experiments: false,
-            theme: 0,
-            hideNSFW: false
-        },
+        preferences: { ...DEFAULT_PREFERENCES, hideNSFW: false },
         profile: {
             bio: "",
             css: "",

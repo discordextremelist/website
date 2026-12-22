@@ -22,10 +22,12 @@ import type { Response } from "express";
 import * as permission from "../../Util/Middleware/permissions.ts";
 import * as functions from "../../Util/Function/web/viewHelpers.ts";
 import { variables } from "../../Util/Middleware/variables.ts";
-import type { Nullable } from "../../Util/Function/common/types.ts";
 import { userExists } from "../../Util/Middleware/checks.ts";
 import { STANDINGS } from "../../Util/Function/staff/staff.ts";
-import { recordAudit } from "../../Util/Function/staff/recordAudit.ts";
+import {
+    renderMemberForm,
+    updateMember
+} from "../../Util/Function/staff/manageMember.ts";
 
 export class GetStanding extends AuthedPathRoute<"get"> {
     constructor() {
@@ -38,27 +40,23 @@ export class GetStanding extends AuthedPathRoute<"get"> {
     }
 
     async handle(req: AuthedRequest, res: Response) {
-        const user: Nullable<delUser> = req.attached.user!;
-
-        res.locals.premidPageInfo = res.__(
-            "premid.staff.staffManager.modifyStanding",
-            user.fullUsername
-        );
-
-        res.render("templates/staff/staffManagement/standing", {
-            title: res.__("page.staff.manager.setStanding"),
-            subtitle: res.__(
-                "page.staff.manager.setStanding.subtitle",
-                user.fullUsername
-            ),
+        renderMemberForm(
             req,
-            user,
-            standings: Object.entries(STANDINGS).map(([_id, emoji]) => ({
-                _id,
-                display: res.__(emoji)
-            })),
-            functions
-        });
+            res,
+            "standing",
+            {
+                premid: "premid.staff.staffManager.modifyStanding",
+                title: "page.staff.manager.setStanding",
+                subtitle: "page.staff.manager.setStanding.subtitle"
+            },
+            {
+                standings: Object.entries(STANDINGS).map(([_id, emoji]) => ({
+                    _id,
+                    display: res.__(emoji)
+                })),
+                functions
+            }
+        );
     }
 }
 
@@ -73,39 +71,17 @@ export class PostStanding extends AuthedPathRoute<"post"> {
     }
 
     async handle(req: AuthedRequest, res: Response) {
-        const user: Nullable<delUser> = req.attached.user!;
+        const standing = Object.keys(STANDINGS).includes(req.body.standing)
+            ? req.body.standing
+            : "Unmeasured";
+        const { details } = req.attached.user!.staffTracking;
 
-        let allowedStandings = Object.keys(STANDINGS);
-        let standing = req.body.standing;
-
-        if (!allowedStandings.includes(standing)) {
-            standing = "Unmeasured";
-        }
-
-        await global.db.collection("users").updateOne(
-            { _id: req.params.id },
-            {
-                $set: {
-                    "staffTracking.details.standing": standing
-                }
-            }
+        await updateMember(
+            req,
+            res,
+            { "staffTracking.details.standing": standing },
+            "MODIFY_STANDING",
+            { old: { standing: details.standing }, new: { standing } }
         );
-
-        await recordAudit({
-            type: "MODIFY_STANDING",
-            executor: req.user.id,
-            target: req.params.id,
-            reason: req.body.reason || "None specified.",
-            details: {
-                old: {
-                    standing: user.staffTracking.details.standing
-                },
-                new: {
-                    standing: standing
-                }
-            }
-        });
-
-        res.redirect("/staff/staff-manager");
     }
 }

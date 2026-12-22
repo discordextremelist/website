@@ -39,7 +39,7 @@ import {
 import { syncedBotFields } from "../Util/Function/bots/botRecords.ts";
 import { syncedServerFields } from "../Util/Function/servers/serverRecords.ts";
 import { syncedTemplateFields } from "../Util/Function/templates/templateRecords.ts";
-import { deleteRecord, saveSync } from "../Util/Function/common/records.ts";
+import { deleteRecord, saveRecord } from "../Util/Function/common/records.ts";
 import { messageListingOwner } from "../Util/Function/listings/ownerMessage.ts";
 
 const router = express.Router();
@@ -138,7 +138,7 @@ async function syncBot(bot: delBot, id: string) {
 
         const userFlags = await fetchUserFlags(bot.scopes?.bot, id);
 
-        await saveSync("bot", id, {
+        await saveRecord("bot", id, {
             ...syncedBotFields(app, commands),
             userFlags
         });
@@ -162,7 +162,11 @@ async function syncServer(server: delServer, id: string) {
         if (invite.guild.id !== server._id) throw 3350001; // Invite points to a different server
         if (invite.expires_at) throw 3350002; // This invite is set to expire
 
-        await saveSync("server", id, syncedServerFields(invite, invite.guild));
+        await saveRecord(
+            "server",
+            id,
+            syncedServerFields(invite, invite.guild)
+        );
     } catch (e) {
         if (
             e != 3350001 &&
@@ -191,7 +195,7 @@ async function syncTemplate(stored: delTemplate, id: string) {
             Routes.template(id)
         )) as APITemplate;
 
-        await saveSync("template", id, syncedTemplateFields(template));
+        await saveRecord("template", id, syncedTemplateFields(template));
     } catch (e) {
         if ((e as { code?: unknown }).code == 10057)
             // https://discord.com/developers/docs/topics/opcodes-and-status-codes#json

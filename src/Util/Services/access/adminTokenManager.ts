@@ -25,6 +25,27 @@ function newAdminToken(id: string) {
     return "DELadminKey_" + crypto.randomBytes(16).toString("hex") + `-${id}`;
 }
 
+/**
+ * Give the admin `id` a new token, with the fields in `extra`. `newId` makes
+ * the _id for an admin who has no token yet.
+ */
+async function saveNewToken(
+    id: string,
+    extra: { validUntil?: number } = {},
+    newId: () => unknown = () => id
+) {
+    const tokens = global.db.collection<any>("adminTokens");
+    const current = await tokens.findOne({ _id: id });
+    const fields = {
+        token: newAdminToken(id),
+        lastUpdate: Date.now(),
+        ...extra
+    };
+
+    if (current) await tokens.updateOne({ _id: id }, { $set: fields });
+    else await tokens.insertOne({ _id: newId(), ...fields });
+}
+
 export async function tokenResetAll() {
     const users: delUser[] = await global.db
         .collection<delUser>("users")
@@ -35,54 +56,26 @@ export async function tokenResetAll() {
         .collection<any>("webOptions")
         .findOne({ _id: "tokenRefreshing" });
 
-    if (!tokenRefreshing) {
-        const validUntil = Date.now() + 300000;
+    const refresh = {
+        lastUpdate: Date.now(),
+        validUntil: Date.now() + 300000
+    };
 
-        return await global.db.collection<any>("webOptions").insertOne({
-            _id: "tokenRefreshing",
-            lastUpdate: Date.now(),
-            validUntil: validUntil
-        });
-    }
+    if (!tokenRefreshing)
+        return await global.db
+            .collection<any>("webOptions")
+            .insertOne({ _id: "tokenRefreshing", ...refresh });
 
     if (tokenRefreshing.validUntil <= Date.now()) {
-        const validUntil = Date.now() + 300000;
-
-        await global.db.collection("webOptions").updateOne(
-            { _id: "tokenRefreshing" },
-            {
-                $set: {
-                    lastUpdate: Date.now(),
-                    validUntil: validUntil
-                }
-            }
-        );
+        await global.db
+            .collection("webOptions")
+            .updateOne({ _id: "tokenRefreshing" }, { $set: refresh });
 
         for (const user of users) {
             if (user.rank.admin === true) {
-                const token = await global.db
-                    .collection("adminTokens")
-                    .findOne({ _id: user._id });
-
-                if (!token) {
-                    await global.db.collection<any>("adminTokens").insertOne({
-                        _id: user._id,
-                        token: newAdminToken(user._id),
-                        lastUpdate: Date.now(),
-                        validUntil: validUntil
-                    });
-                } else {
-                    await global.db.collection("adminTokens").updateOne(
-                        { _id: user._id },
-                        {
-                            $set: {
-                                token: newAdminToken(user._id),
-                                lastUpdate: Date.now(),
-                                validUntil: validUntil
-                            }
-                        }
-                    );
-                }
+                await saveNewToken(user._id, {
+                    validUntil: refresh.validUntil
+                });
             } else {
                 // Handle demotions
                 const token = await global.db
@@ -98,29 +91,8 @@ export async function tokenResetAll() {
     }
 }
 
-export async function tokenReset(id: string) {
-    const token = await global.db
-        .collection("adminTokens")
-        .findOne({ _id: id });
-
-    if (!token) {
-        return await global.db.collection("adminTokens").insertOne({
-            _id: new ObjectId(id),
-            token: newAdminToken(id),
-            lastUpdate: Date.now()
-        });
-    } else {
-        return await global.db.collection("adminTokens").updateOne(
-            { _id: id },
-            {
-                $set: {
-                    token: newAdminToken(id),
-                    lastUpdate: Date.now()
-                }
-            }
-        );
-    }
-}
+export const tokenReset = (id: string) =>
+    saveNewToken(id, {}, () => new ObjectId(id));
 
 export async function verifyToken(id: string, token: string) {
     const adminToken = await global.db

@@ -23,6 +23,7 @@ import { variables } from "../../Util/Middleware/variables.ts";
 import * as permission from "../../Util/Middleware/permissions.ts";
 import { userCache } from "../../Util/Services/cache/caches.ts";
 import { recordAudit } from "../../Util/Function/staff/recordAudit.ts";
+import { jsonMessage } from "../../Util/Function/web/responses.ts";
 
 export class GetSnake extends AuthedPathRoute<"get"> {
     constructor() {
@@ -88,51 +89,34 @@ export class PostProfileSnakes extends AuthedPathRoute<"post"> {
 
     async handle(req: AuthedRequest, res: Response) {
         if (req.body.score <= req.user.db.game.snakes.maxScore)
-            return res.status(202).json({
-                error: false,
-                status: 202,
-                message:
-                    "Posted score is lower or equal to the user's current high score - no changes were made"
-            });
+            return jsonMessage(
+                res,
+                202,
+                "Posted score is lower or equal to the user's current high score - no changes were made"
+            );
 
-        await global.db.collection("users").updateOne(
-            { _id: req.user.id },
-            {
-                $inc: {
-                    "game.snakes.maxScore": 1
-                }
-            }
-        );
+        await global.db
+            .collection("users")
+            .updateOne(
+                { _id: req.user.id },
+                { $inc: { "game.snakes.maxScore": 1 } }
+            );
+
+        const { maxScore } = req.user.db.game.snakes;
+        const game = (score: number) => ({
+            game: { snakes: { maxScore: score } }
+        });
 
         await recordAudit({
             type: "GAME_HIGHSCORE_UPDATE",
             executor: req.user.id,
             target: req.user.id,
-            reason: req.body.reason || "None specified.",
-            details: {
-                old: {
-                    game: {
-                        snakes: {
-                            maxScore: req.user.db.game.snakes.maxScore
-                        }
-                    }
-                },
-                new: {
-                    game: {
-                        snakes: {
-                            maxScore: req.user.db.game.snakes.maxScore + 1
-                        }
-                    }
-                }
-            }
+            reason: req.body.reason,
+            details: { old: game(maxScore), new: game(maxScore + 1) }
         });
 
         await userCache.update(req.user.id);
 
-        res.status(200).json({
-            error: false,
-            status: 200,
-            message: "Updated high score"
-        });
+        jsonMessage(res, 200, "Updated high score");
     }
 }

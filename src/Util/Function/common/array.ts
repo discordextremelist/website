@@ -17,6 +17,8 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import type { Request } from "express";
+
 export function shuffleArray<T>(array: T[]) {
     let currentIndex = array.length,
         temporaryValue,
@@ -34,10 +36,10 @@ export function shuffleArray<T>(array: T[]) {
 }
 
 /** Listings and the audit log show this many entries a page. */
-export const PAGE_SIZE = 15;
+const PAGE_SIZE = 15;
 
 /** The entries on page `page` (counted from 1, as ?page= sends it). */
-export function pageOf<T>(items: T[], page: unknown): T[] {
+function pageOf<T>(items: T[], page: unknown): T[] {
     return items.slice(
         PAGE_SIZE * Number(page) - PAGE_SIZE,
         PAGE_SIZE * Number(page)
@@ -45,6 +47,21 @@ export function pageOf<T>(items: T[], page: unknown): T[] {
 }
 
 /** How many pages `count` entries fill. */
-export function pageCount(count: number) {
+function pageCount(count: number) {
     return Math.ceil(count / PAGE_SIZE);
+}
+
+/**
+ * The entries of `items` on the page ?page= asks for (the first by default),
+ * and what partials/pagination needs. `pageParam` is what its links put before
+ * the page number.
+ */
+export function paginate<T>(req: Request, items: T[], pageParam = "?page=") {
+    if (!req.query.page) req.query.page = "1";
+    const { page } = req.query;
+
+    return {
+        shown: pageOf(items, page),
+        pagination: { page, pages: pageCount(items.length), pageParam }
+    };
 }

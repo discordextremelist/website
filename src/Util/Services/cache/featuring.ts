@@ -18,6 +18,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import { PresenceUpdateStatus, UserFlags } from "discord.js";
+import { isListed } from "../../Function/listings/listing.ts";
 import { shuffleArray } from "../../Function/common/array.ts";
 
 /**
@@ -52,33 +53,63 @@ export const getFeaturedServers = () =>
 export const getFeaturedTemplates = () =>
     readFeatured<featuredTemplate>("featured_templates");
 
-/** Drop the fields a featured bot is cached without. */
-function stripBot(bot: strippableBot) {
-    delete bot.clientID;
-    delete bot.prefix;
-    delete bot.library;
-    delete bot.tags;
-    delete bot.serverCount;
-    delete bot.shardCount;
-    delete bot.token;
-    delete bot.longDesc;
-    delete bot.modNotes;
-    delete bot.editors;
-    delete bot.owner;
-    delete bot.votes;
-    delete bot.links.support;
-    delete bot.links.website;
-    delete bot.links.donation;
-    delete bot.links.repo;
-    delete bot.links.privacyPolicy;
-    delete bot.social;
-    delete bot.theme;
-    delete bot.widgetbot;
+/** Every document in `collection`. */
+const allFrom = <T>(collection: string) =>
+    global.db.collection(collection).find().toArray() as unknown as Promise<
+        T[]
+    >;
+
+/** Delete `fields` from `record`. */
+function drop<T extends object>(record: T, fields: (keyof T)[]) {
+    for (const field of fields) delete record[field];
 }
 
 /**
- * Pick up to six listed bots at random for the home page and cache them under
- * `key`: approved and visible, and online, or with nothing to be online with
+ * Pick up to six of `records` at random for the home page, and cache them under
+ * `key` without the fields `strip` deletes.
+ */
+async function feature<T>(
+    key: string,
+    records: T[],
+    strip: (record: T) => void
+) {
+    const featured = shuffleArray(records).slice(0, 6);
+    featured.forEach(strip);
+
+    await global.redis?.set(key, JSON.stringify(featured));
+}
+
+/** Drop the fields a featured bot is cached without. */
+function stripBot(bot: strippableBot) {
+    drop(bot, [
+        "clientID",
+        "prefix",
+        "library",
+        "tags",
+        "serverCount",
+        "shardCount",
+        "token",
+        "longDesc",
+        "modNotes",
+        "editors",
+        "owner",
+        "votes",
+        "social",
+        "theme",
+        "widgetbot"
+    ]);
+    drop(bot.links, [
+        "support",
+        "website",
+        "donation",
+        "repo",
+        "privacyPolicy"
+    ]);
+}
+
+/**
+ * Feature listed bots under `key`: approved and visible, and online, or with
+ * nothing to be online with
  * (no bot scope, unknown flags, or HTTP interactions). `sfwOnly` leaves out
  * bots labelled NSFW.
  *
@@ -90,31 +121,19 @@ async function refreshFeaturedBots(key: string, sfwOnly: boolean) {
         string,
         PresenceUpdateStatus
     >;
-    const bots: strippableBot[] = shuffleArray(
-        (
-            (await global.db
-                .collection<delBot>("bots")
-                .find()
-                .toArray()) as delBot[]
-        ).filter(
-            ({ _id, status, scopes, userFlags, labels }) =>
-                status.approved &&
-                !status.siteBot &&
-                !status.archived &&
-                !status.hidden &&
-                !status.modHidden &&
-                (!sfwOnly || !labels?.nsfw) &&
-                ((statuses[_id] &&
-                    statuses[_id] !== PresenceUpdateStatus.Offline) ||
-                    !scopes?.bot ||
-                    userFlags === undefined ||
-                    (userFlags && UserFlags.BotHTTPInteractions))
-        )
-    ).slice(0, 6);
+    const bots = (await allFrom<delBot>("bots")).filter(
+        (bot) =>
+            isListed(bot) &&
+            !bot.status.siteBot &&
+            (!sfwOnly || !bot.labels?.nsfw) &&
+            ((statuses[bot._id] &&
+                statuses[bot._id] !== PresenceUpdateStatus.Offline) ||
+                !bot.scopes?.bot ||
+                bot.userFlags === undefined ||
+                (bot.userFlags && UserFlags.BotHTTPInteractions))
+    );
 
-    for (const bot of bots) stripBot(bot);
-
-    await global.redis?.set(key, JSON.stringify(bots));
+    await feature<strippableBot>(key, bots, stripBot);
 }
 
 export const updateFeaturedBots = () =>
@@ -123,52 +142,43 @@ export const updateFeaturedSFWBots = () =>
     refreshFeaturedBots("featured_sfw_bots", true);
 
 export async function updateFeaturedServers() {
-    const servers: strippableServer[] = shuffleArray(
-        (
-            (await global.db
-                .collection<delServer>("servers")
-                .find()
-                .toArray()) as delServer[]
-        ).filter(({ status }) => status && !status.reviewRequired)
-    ).slice(0, 6);
+    const servers = (await allFrom<delServer>("servers")).filter(
+        ({ status }) => status && !status.reviewRequired
+    );
 
-    for (const server of servers) {
-        delete server.inviteCode;
-        delete server.longDesc;
-        delete server.previewChannel;
-        delete server.owner;
-        delete server.links.website;
-        delete server.links.donation;
-        delete server.status;
-    }
-
-    await global.redis?.set("featured_servers", JSON.stringify(servers));
+    await feature<strippableServer>("featured_servers", servers, (server) => {
+        drop(server, [
+            "inviteCode",
+            "longDesc",
+            "previewChannel",
+            "owner",
+            "status"
+        ]);
+        drop(server.links, ["website", "donation"]);
+    });
 }
 
 export async function updateFeaturedTemplates() {
-    const templates: strippableTemplate[] = shuffleArray(
-        (await global.db
-            .collection<delTemplate>("templates")
-            .find()
-            .toArray()) as delTemplate[]
-    ).slice(0, 6);
-
-    for (const template of templates) {
-        delete template.region;
-        delete template.locale;
-        delete template.afkTimeout;
-        delete template.verificationLevel;
-        delete template.defaultMessageNotifications;
-        delete template.explicitContent;
-        delete template.roles;
-        delete template.channels;
-        delete template.usageCount;
-        delete template.longDesc;
-        delete template.tags;
-        delete template.fromGuild;
-        delete template.owner;
-        delete template.links.linkToServerPage;
-    }
-
-    await global.redis?.set("featured_templates", JSON.stringify(templates));
+    await feature<strippableTemplate>(
+        "featured_templates",
+        await allFrom<delTemplate>("templates"),
+        (template) => {
+            drop(template, [
+                "region",
+                "locale",
+                "afkTimeout",
+                "verificationLevel",
+                "defaultMessageNotifications",
+                "explicitContent",
+                "roles",
+                "channels",
+                "usageCount",
+                "longDesc",
+                "tags",
+                "fromGuild",
+                "owner"
+            ]);
+            drop(template.links, ["linkToServerPage"]);
+        }
+    );
 }

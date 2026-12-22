@@ -42,30 +42,15 @@ export class StaffManager extends AuthedPathRoute<"get"> {
             .toArray();
 
         res.locals.premidPageInfo = res.__("premid.staff.staffManager");
-        for (const user of users) {
-            for (const warning of user.staffTracking.punishments.warnings) {
-                let executor = await userCache.get(warning.executor);
-                if (!executor) {
-                    executor = await global.db
-                        .collection<delUser>("users")
-                        .findOne({ _id: warning.executor });
-                }
+        for (const { staffTracking } of users) {
+            const { warnings, strikes } = staffTracking.punishments;
+
+            for (const punishment of [...warnings, ...strikes]) {
+                const executor = await userCache.find(punishment.executor);
 
                 // The issuer's record may be gone; show their ID instead.
-                warning.executorName =
-                    executor?.fullUsername ?? warning.executor;
-            }
-
-            for (const strike of user.staffTracking.punishments.strikes) {
-                let executor = await userCache.get(strike.executor);
-                if (!executor) {
-                    executor = await global.db
-                        .collection<delUser>("users")
-                        .findOne({ _id: strike.executor });
-                }
-
-                // The issuer's record may be gone; show their ID instead.
-                strike.executorName = executor?.fullUsername ?? strike.executor;
+                punishment.executorName =
+                    executor?.fullUsername ?? punishment.executor;
             }
         }
 
@@ -80,8 +65,7 @@ export class StaffManager extends AuthedPathRoute<"get"> {
             mod: users.filter(
                 ({ rank }) => rank.mod && !rank.assistant && !rank.admin
             ),
-            functions,
-            userCache
+            functions
         });
     }
 }

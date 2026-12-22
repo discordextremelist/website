@@ -21,9 +21,8 @@ import { AuthedPathRoute } from "../../route.ts";
 import type { Response } from "express";
 import { variables } from "../../../Util/Middleware/variables.ts";
 import * as permission from "../../../Util/Middleware/permissions.ts";
-import { userCache } from "../../../Util/Services/cache/caches.ts";
 import { resolveMe, userExists } from "../../../Util/Middleware/checks.ts";
-import { recordAudit } from "../../../Util/Function/staff/recordAudit.ts";
+import { updateRecord } from "../../../Util/Function/common/records.ts";
 
 export class GetEditProfile extends AuthedPathRoute<"get"> {
     constructor() {
@@ -80,59 +79,31 @@ export class PostEditProfile extends AuthedPathRoute<"post"> {
             customCss = req.body.profileCss;
         }
 
-        await global.db.collection("users").updateOne(
-            { _id: req.params.id },
+        const profile = {
+            bio: req.body.bio,
+            css: customCss,
+            links: {
+                website: req.body.website,
+                github: req.body.github,
+                gitlab: req.body.gitlab,
+                twitter: req.body.twitter,
+                instagram: req.body.instagram,
+                snapchat: req.body.snapchat
+            }
+        };
+        const { bio, css, links } = userProfile.profile;
+
+        await updateRecord(
+            req,
+            "user",
+            req.params.id,
+            { profile },
             {
-                $set: {
-                    profile: {
-                        bio: req.body.bio,
-                        css: customCss,
-                        links: {
-                            website: req.body.website,
-                            github: req.body.github,
-                            gitlab: req.body.gitlab,
-                            twitter: req.body.twitter,
-                            instagram: req.body.instagram,
-                            snapchat: req.body.snapchat
-                        }
-                    }
-                }
+                type: "MODIFY_PROFILE",
+                reason: req.body.reason,
+                details: { old: { bio, css, links }, new: profile }
             }
         );
-
-        await recordAudit({
-            type: "MODIFY_PROFILE",
-            executor: req.user.id,
-            target: userProfile._id,
-            reason: req.body.reason || "None specified.",
-            details: {
-                old: {
-                    bio: userProfile.profile.bio,
-                    css: userProfile.profile.css,
-                    links: {
-                        website: userProfile.profile.links.website,
-                        github: userProfile.profile.links.github,
-                        gitlab: userProfile.profile.links.gitlab,
-                        twitter: userProfile.profile.links.twitter,
-                        instagram: userProfile.profile.links.instagram,
-                        snapchat: userProfile.profile.links.snapchat
-                    }
-                },
-                new: {
-                    bio: req.body.bio,
-                    css: customCss,
-                    links: {
-                        website: req.body.website,
-                        github: req.body.github,
-                        gitlab: req.body.gitlab,
-                        twitter: req.body.twitter,
-                        instagram: req.body.instagram,
-                        snapchat: req.body.snapchat
-                    }
-                }
-            }
-        });
-        await userCache.update(req.params.id);
 
         res.redirect(`/users/${req.params.id}`);
     }

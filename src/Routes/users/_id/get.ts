@@ -50,69 +50,21 @@ export class GetUser extends PathRoute<"get"> {
             req.params.id = req.user.id;
         }
 
-        let delUser: delUser | null = await userCache.get(req.params.id);
-        if (!delUser) {
-            delUser = await global.db
-                .collection<delUser>("users")
-                .findOne({ _id: req.params.id });
-            if (!delUser)
-                return renderStatus(
-                    req,
-                    res,
-                    404,
-                    res.__("common.error.user.404")
-                );
-        }
+        const delUser = await userCache.find(req.params.id);
+        if (!delUser)
+            return renderStatus(req, res, 404, res.__("common.error.user.404"));
 
         res.locals.premidPageInfo = res.__("premid.user", delUser.fullUsername);
 
+        const owned = ({ owner }: { owner: { id: string } }) =>
+            owner.id === req.params.id;
+        const archived = ({ status }: delBot) => status.archived === true;
+        const hidden = ({ status }: delBot) =>
+            status.hidden || status.modHidden;
+
         const bots = await botCache.getAll();
-
-        const botsOwner: delBot[] = [];
-        const botsEditor: delBot[] = [];
-        const archivedBots: delBot[] = [];
-        const hiddenBots: delBot[] = [];
-
-        for (const bot of bots) {
-            if (
-                bot.status.archived === true &&
-                bot.owner.id === req.params.id
-            ) {
-                archivedBots.push(bot);
-            } else if (
-                (bot.status.hidden || bot.status.modHidden) &&
-                bot.owner.id === req.params.id
-            ) {
-                hiddenBots.push(bot);
-            } else if (bot.owner.id === req.params.id) {
-                botsOwner.push(bot);
-            } else if (
-                bot.editors.includes(req.params.id) &&
-                !bot.status.archived
-            ) {
-                botsEditor.push(bot);
-            }
-        }
-
-        const servers = await serverCache.getAll();
-
-        const serversOwner: delServer[] = [];
-
-        for (const server of servers) {
-            if (req.params.id === server.owner.id) {
-                serversOwner.push(server);
-            }
-        }
-
-        const templates = await templateCache.getAll();
-
-        const templatesOwner: delTemplate[] = [];
-
-        for (const template of templates) {
-            if (req.params.id === template.owner.id) {
-                templatesOwner.push(template);
-            }
-        }
+        const ownBots = bots.filter(owned);
+        const currentBots = ownBots.filter((bot) => !archived(bot));
 
         res.locals.pageType.user = true;
 
@@ -123,12 +75,17 @@ export class GetUser extends PathRoute<"get"> {
             req,
             userStatus: await discord.getStatus(delUser._id),
             userProfileIsBanned: await banned.check(delUser._id),
-            botsOwner,
-            botsEditor,
-            archivedBots,
-            hiddenBots,
-            serversOwner,
-            templatesOwner
+            botsOwner: currentBots.filter((bot) => !hidden(bot)),
+            botsEditor: bots.filter(
+                (bot) =>
+                    !owned(bot) &&
+                    bot.editors.includes(req.params.id) &&
+                    !bot.status.archived
+            ),
+            archivedBots: ownBots.filter(archived),
+            hiddenBots: currentBots.filter(hidden),
+            serversOwner: (await serverCache.getAll()).filter(owned),
+            templatesOwner: (await templateCache.getAll()).filter(owned)
         });
     }
 }

@@ -20,6 +20,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // Client events that aren't about presence: bans, and startup caching.
 
 import settings from "../../../../settings.json" with { type: "json" };
+import type { Guild } from "discord.js";
 import { hostname } from "os";
 import chunk from "chunk";
 import { botCache } from "../cache/caches.ts";
@@ -32,6 +33,23 @@ bot.on("guildBanRemove", async (ban) => {
         await global.redis?.hdel("bans", ban.user.id);
     }
 });
+
+/**
+ * Fetch the bots `ids` so they're cached, and log how many `server` has and how
+ * big `guild`'s member cache is now. Both servers' fetches go to the main one,
+ * as they always have.
+ */
+async function fetchMembers(ids: string[], server: string, guild: Guild) {
+    const fetched = await guilds.main.members
+        .fetch({ user: ids })
+        .catch(console.error);
+    if (fetched) {
+        console.log(
+            `Successfully fetched ${fetched.size} bots in ${server} server!`
+        );
+        console.log(`Cache size after fetching: ${guild.members.cache.size}`);
+    }
+}
 
 bot.on("ready", async (client) => {
     console.log(`Discord: Connected as ${client.user.tag} (${client.user.id})`);
@@ -57,38 +75,18 @@ bot.on("ready", async (client) => {
             `Total cache entries: main=${guilds.main.members.cache.size}, bots=${guilds.bot.members.cache.size}`
         );
         bots.forEach((bot) => {
-            if (!guilds.main.members.cache.has(bot._id)) {
+            if (
+                !guilds.main.members.cache.has(bot._id) ||
+                !guilds.bot.members.cache.has(bot._id)
+            )
                 botsToFetch.push(bot._id);
-            } else if (!guilds.bot.members.cache.has(bot._id)) {
-                botsToFetch.push(bot._id);
-            }
         });
         const beforePrimary = guilds.main.members.cache.size;
         const beforeSecondary = guilds.bot.members.cache.size;
         let chunks = chunk<string>(botsToFetch, 750);
         for (const chunk of chunks) {
-            let botsMain = await guilds.main.members
-                .fetch({ user: chunk })
-                .catch(console.error);
-            if (botsMain) {
-                console.log(
-                    `Successfully fetched ${botsMain.size} bots in main server!`
-                );
-                console.log(
-                    `Cache size after fetching: ${guilds.main.members.cache.size}`
-                );
-            }
-            let botsSecondary = await guilds.main.members
-                .fetch({ user: chunk })
-                .catch(console.error);
-            if (botsSecondary) {
-                console.log(
-                    `Successfully fetched ${botsSecondary.size} bots in bots server!`
-                );
-                console.log(
-                    `Cache size after fetching: ${guilds.bot.members.cache.size}`
-                );
-            }
+            await fetchMembers(chunk, "main", guilds.main);
+            await fetchMembers(chunk, "bots", guilds.bot);
         }
         const afterPrimary = guilds.main.members.cache.size;
         const afterSecondary = guilds.bot.members.cache.size;

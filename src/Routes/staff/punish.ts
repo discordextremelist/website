@@ -22,48 +22,34 @@ import type { Response } from "express";
 import * as permission from "../../Util/Middleware/permissions.ts";
 import { variables } from "../../Util/Middleware/variables.ts";
 import { userExists } from "../../Util/Middleware/checks.ts";
-import { recordAudit } from "../../Util/Function/staff/recordAudit.ts";
+import {
+    renderMemberForm,
+    updateMember
+} from "../../Util/Function/staff/manageMember.ts";
 
 // What differs between a warning and a strike.
 const PUNISHMENTS = {
     warn: {
         list: "warnings",
         audit: "ADD_WARNING",
-        template: "templates/staff/staffManagement/warn",
-        premid: "premid.staff.staffManager.warn",
-        title: "page.staff.manager.warn",
-        subtitle: "page.staff.manager.warn.subtitle"
+        text: {
+            premid: "premid.staff.staffManager.warn",
+            title: "page.staff.manager.warn",
+            subtitle: "page.staff.manager.warn.subtitle"
+        }
     },
     strike: {
         list: "strikes",
         audit: "ADD_STRIKE",
-        template: "templates/staff/staffManagement/strike",
-        premid: "premid.staff.staffManager.strike",
-        title: "page.staff.manager.strike",
-        subtitle: "page.staff.manager.strike.subtitle"
+        text: {
+            premid: "premid.staff.staffManager.strike",
+            title: "page.staff.manager.strike",
+            subtitle: "page.staff.manager.strike.subtitle"
+        }
     }
 } as const;
 
 type Punishment = keyof typeof PUNISHMENTS;
-
-/** The warn or strike form for the staff member userExists attached. */
-function renderPunishmentForm(
-    req: AuthedRequest,
-    res: Response,
-    kind: Punishment
-) {
-    const user = req.attached.user!;
-    const punishment = PUNISHMENTS[kind];
-
-    res.locals.premidPageInfo = res.__(punishment.premid, user.fullUsername);
-
-    res.render(punishment.template, {
-        title: res.__(punishment.title),
-        subtitle: res.__(punishment.subtitle, user.fullUsername),
-        req,
-        user
-    });
-}
 
 /**
  * Add the posted warning or strike to the staff member's record, audit it,
@@ -74,40 +60,25 @@ async function addPunishment(
     res: Response,
     kind: Punishment
 ) {
-    const user = req.attached.user!;
-    const punishment = PUNISHMENTS[kind];
-
-    const list = user.staffTracking.punishments[punishment.list];
-    list.push({
+    const { list, audit } = PUNISHMENTS[kind];
+    const punishment = {
         executor: req.user.id,
         reason: req.body.reason,
         date: Date.now()
-    });
+    };
 
-    await global.db.collection("users").updateOne(
-        { _id: req.params.id },
+    await updateMember(
+        req,
+        res,
         {
-            $set: {
-                [`staffTracking.punishments.${punishment.list}`]: list
-            }
-        }
+            [`staffTracking.punishments.${list}`]: [
+                ...req.attached.user!.staffTracking.punishments[list],
+                punishment
+            ]
+        },
+        audit,
+        { new: punishment }
     );
-
-    await recordAudit({
-        type: punishment.audit,
-        executor: req.user.id,
-        target: req.params.id,
-        reason: req.body.reason || "None specified.",
-        details: {
-            new: {
-                executor: req.user.id,
-                reason: req.body.reason,
-                date: Date.now()
-            }
-        }
-    });
-
-    res.redirect("/staff/staff-manager");
 }
 
 export class GetWarn extends AuthedPathRoute<"get"> {
@@ -121,7 +92,7 @@ export class GetWarn extends AuthedPathRoute<"get"> {
     }
 
     async handle(req: AuthedRequest, res: Response) {
-        renderPunishmentForm(req, res, "warn");
+        renderMemberForm(req, res, "warn", PUNISHMENTS.warn.text);
     }
 }
 
@@ -151,7 +122,7 @@ export class GetStrike extends AuthedPathRoute<"get"> {
     }
 
     async handle(req: AuthedRequest, res: Response) {
-        renderPunishmentForm(req, res, "strike");
+        renderMemberForm(req, res, "strike", PUNISHMENTS.strike.text);
     }
 }
 

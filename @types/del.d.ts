@@ -42,6 +42,17 @@ declare global {
         icon: string;
     }
 
+    /** How many listings a staff member has handled, and how. */
+    interface handledListings {
+        total: number;
+        approved: number;
+        declined: number;
+        remove: number;
+    }
+
+    /** A staff member's counts for each period they're kept for. */
+    type handledCounts<Counts> = Record<'allTime' | 'prevWeek' | 'thisWeek', Counts>;
+
     interface delUser {
         _id: Snowflake;
         auth: {
@@ -117,72 +128,9 @@ declare global {
                 strikes: staffStrike[];
                 warnings: staffWarning[];
             };
-            handledBots: {
-                allTime: {
-                    total: number;
-                    approved: number;
-                    unapprove: number;
-                    declined: number;
-                    remove: number;
-                    modHidden: number;
-                };
-                prevWeek: {
-                    total: number;
-                    approved: number;
-                    unapprove: number;
-                    declined: number;
-                    remove: number;
-                    modHidden: number;
-                };
-                thisWeek: {
-                    total: number;
-                    approved: number;
-                    unapprove: number;
-                    declined: number;
-                    remove: number;
-                    modHidden: number;
-                };
-            };
-            handledServers: {
-                allTime: {
-                    total: number;
-                    approved: number;
-                    declined: number;
-                    remove: number;
-                };
-                prevWeek: {
-                    total: number;
-                    approved: number;
-                    declined: number;
-                    remove: number;
-                };
-                thisWeek: {
-                    total: number;
-                    approved: number;
-                    declined: number;
-                    remove: number;
-                };
-            };
-            handledTemplates: {
-                allTime: {
-                    total: number;
-                    approved: number;
-                    declined: number;
-                    remove: number;
-                };
-                prevWeek: {
-                    total: number;
-                    approved: number;
-                    declined: number;
-                    remove: number;
-                };
-                thisWeek: {
-                    total: number;
-                    approved: number;
-                    declined: number;
-                    remove: number;
-                };
-            };
+            handledBots: handledCounts<handledListings & { unapprove: number; modHidden: number }>;
+            handledServers: handledCounts<handledListings>;
+            handledTemplates: handledCounts<handledListings>;
         };
     }
 

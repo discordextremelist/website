@@ -27,7 +27,7 @@
 </script>
 <%- include("../../partials/nav.ejs") %>
 <link href="<%= asset("/css/listing.css") %>" media="screen, print" rel="stylesheet" />
-<section class="hero is-primary" <% if (bot.theme && bot.theme.banner) { %>style="background-image: url(<%= bot.theme.banner %>); background-size: cover; background-position: center"<% } %>>
+<section class="hero is-primary <% if (bot.theme?.banner) { %>has-banner<% } %>" <% if (bot.theme?.banner) { %>style="background-image: url(<%= bot.theme.banner %>)"<% } %>>
     <div class="hero-body">
         <br>
         <div class="container">

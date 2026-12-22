@@ -5,7 +5,7 @@
     <!-- This is a license notice, removing or modifying this is a breach of the DEL Open Source license. -->
     <a onclick="showLicense()" title="<%= __("common.footer.copyright.title.0") %>" id="licenseNotice" class="has-text-default has-padding-below" target="_blank" rel="noopener"><%- __("common.footer.copyright", { currentYear: new Date().getFullYear(), names: "Carolina Mitchell, John Burke, Advaith Jagathesan;" }) %></a>
     <!-- END -->
-    <div id="generalLicenseInfo" style="display: none;">
+    <div class="starts-hidden" id="generalLicenseInfo">
         <%= __("common.footer.trademark", { name: "Carolina Mitchell" }) %>
     <br />
         <%= __("common.footer.discordDisclaimer") %>
@@ -21,7 +21,7 @@
         <i class="fab fa-patreon fa-del-social" aria-hidden="true"></i>
     </a>
     <br />
-    <span id="premidPageInfo" style="display: none;"><%= premidPageInfo || __("common.page") %></span>
+    <span class="is-hidden" id="premidPageInfo"><%= premidPageInfo || __("common.page") %></span>
 </div>
 <script>
     function showLicense(){document.getElementById("licenseNotice").setAttribute("onclick",""),document.getElementById("licenseNotice").setAttribute("title",'<%= __("common.footer.copyright.title.1") %>'),document.getElementById("generalLicenseInfo").style.display="block",document.getElementById("footerBreak").style.display="none",setTimeout(()=>{document.getElementById("licenseNotice").setAttribute("href","https://github.com/discordextremelist/website/blob/main/LICENSE")},500)};

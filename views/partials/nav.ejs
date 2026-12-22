@@ -420,7 +420,7 @@
                         <span><%= __("common.logout") %></span>
                         </a>
                 <% } else { %>
-                    <a class="button is-blurple is-hidden-touch" <% if (hideLogin && hideLogin === true) { %>style="display: none;"<% } %> href="/auth/login">
+                    <a class="button is-blurple <%= hideLogin ? "is-hidden" : "is-hidden-touch" %>" href="/auth/login">
                         <span class="icon">
                             <i class="fab fa-discord" aria-hidden="true"></i>
                         </span>

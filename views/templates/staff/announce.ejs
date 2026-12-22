@@ -59,7 +59,7 @@
                     <input onclick="showCustom();" class="is-checkradio is-circle has-background-color is-light" id="custom" type="radio" value="custom" name="colour" <% if (!announcement.default.includes(announcement.colour)) { %>checked="checked"<% } %>>
                     <label for="custom"><%= __("page.staff.announcer.colours.custom") %></label>
                 </div>
-                <div style="display: <% if (!announcement.default.includes(announcement.colour)) { %>block<% } else { %>none<% } %>;" id="colourPicker">
+                <div class="<% if (announcement.default.includes(announcement.colour)) { %>starts-hidden<% } %>" id="colourPicker">
                     <br />
                     <div class="field">
                         <label class="label has-text-default"><%= __("page.staff.announcer.colours.customPicker") %></label>

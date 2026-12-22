@@ -87,7 +87,7 @@
 <script>
     function toggleShowRaw(log) {
         const logDocument = document.getElementById(`rawLOG-${log}`);
-        document.getElementById(`rawLOG-${log}`).style.display === "none" ? logDocument.style.display = "block" : logDocument.style.display = "none";
+        logDocument.style.display = logDocument.style.display === "block" ? "none" : "block";
     }
     const select_elem = document.getElementById("form_auditType");
     select_elem.addEventListener("change", e => {

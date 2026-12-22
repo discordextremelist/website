@@ -115,3 +115,16 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     );
     border: none;
 }
+
+// Hidden until a script sets the element's style.display. For anything that
+// stays hidden, use Bulma's is-hidden. The class is doubled to override Bulma's
+// .columns:not(.is-desktop).
+.starts-hidden.starts-hidden {
+    display: none;
+}
+
+// A bot's page with a banner, which the view sets as the background image
+.hero.has-banner {
+    background-position: center;
+    background-size: cover;
+}

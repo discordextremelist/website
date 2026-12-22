@@ -1,53 +1,53 @@
 <div class="column <% if (queue) { %>is-half<% } else { %>is-one-third<% } %>" is-bot-card>
-    <div class="box has-background-primary" style="overflow: hidden; height: 100%;">
+    <div class="box has-background-primary is-clipped is-full-height">
         <article class="media">
             <div class="media-left">
                 <figure class="image is-64x64">
                     <img width="64" height="64" class="is-rounded <% if (bot.labels?.nsfw) { %>nsfw<% } %>" loading="lazy" src="<%= bot.icon?.url || bot.avatar?.url || `${baseURL}/img/defaultavatar` %>.webp?size=128" alt="<%= __("common.img.avatar", bot.name) %>" onerror="this.onerror = null;this.src = '/img/defaultavatar.webp';console.log('<%= __("common.img.loadFail", bot._id) %>');" >
                 </figure>
             </div>
-            <div style="overflow: hidden;" class="media-content">
+            <div class="media-content is-clipped">
                 <div class="content">
                     <p>
                     <span class="is-size-4 title has-text-default is-mobile">
                         <span><%= bot.name %></span>
                         <% if (bot.status.premium) { %>
-                            <span style="vertical-align: middle;" title="<%= __("common.rank.premium.bot") %>" class="icon iconalign">
+                            <span title="<%= __("common.rank.premium.bot") %>" class="icon iconalign is-middle">
                                 <i aria-hidden="true" class="fas fa-star has-text-warning fa-1x"></i>
                             </span>
                         <% } %>
                         <% if (bot.labels?.ai) { %>
-                            <span style="vertical-align: middle;" title="<%= __("common.labels.ai") %>" class="icon iconalign">
+                            <span title="<%= __("common.labels.ai") %>" class="icon iconalign is-middle">
                                 <i aria-hidden="true" class="fad fa-microchip-ai has-text-shadow-blue fa-1x"></i>
                             </span>
                         <% } %>
                         <% if (bot.labels?.nsfw) { %>
-                            <span style="vertical-align: middle;" title="<%= __("common.labels.nsfw") %>" class="icon iconalign">
+                            <span title="<%= __("common.labels.nsfw") %>" class="icon iconalign is-middle">
                                 <i aria-hidden="true" class="fad fa-square-heart has-text-pink-05-invert fa-1x"></i>
                             </span>
                         <% } %>
                         <% if (bot.status.siteBot) { %>
-                            <span style="vertical-align: middle;" title="<%= __("common.rank.siteBot") %>" class="icon iconalign">
+                            <span title="<%= __("common.rank.siteBot") %>" class="icon iconalign is-middle">
                                 <i aria-hidden="true" class="fad fa-cogs has-text-grey-lighter fa-1x"></i>
                             </span>
                         <% } %>
                         <% if (!bot.status.approved && !bot.status.archived) { %>
-                            <span style="vertical-align: middle;" title="<%= __("common.rank.unapproved") %>" class="icon iconalign">
+                            <span title="<%= __("common.rank.unapproved") %>" class="icon iconalign is-middle">
                                 <i aria-hidden="true" class="fad fa-exclamation-triangle has-text-danger fa-1x"></i>
                             </span>
                         <% } %>
                         <% if (bot.status.archived) { %>
-                            <span style="vertical-align: middle;" title="<%= __("common.rank.archived") %>" class="icon iconalign">
+                            <span title="<%= __("common.rank.archived") %>" class="icon iconalign is-middle">
                                 <i aria-hidden="true" class="fad fa-archive has-text-warning fa-1x"></i>
                             </span>
                         <% } %>
                         <% if (bot.status.hidden) { %>
-                            <span style="vertical-align: middle;" title="<%= __("common.rank.hidden") %>" class="icon iconalign">
-                                <i aria-hidden="true" class="fad fa-eye-slash has-text-white fa-1x"></i>
+                            <span title="<%= __("common.rank.hidden") %>" class="icon iconalign is-middle">
+                                <i aria-hidden="true" class="fad fa-eye-slash has-text-inherit fa-1x"></i>
                             </span>
                         <% } %>
                         <% if (queue && bot.status.pendingTicket) { %>
-                            <span style="vertical-align: middle;" title="<%= __("page.staff.queue.pendingTicket") %>" class="icon iconalign">
+                            <span title="<%= __("page.staff.queue.pendingTicket") %>" class="icon iconalign is-middle">
                                 <i aria-hidden="true" class="fad fa-ticket has-text-pink fa-1x"></i>
                             </span>
                         <% } %>
@@ -74,7 +74,7 @@
                         }
     
                     %>
-                        <div class="control" style="padding-bottom: 1em;">
+                        <div class="control pb-4">
                             <div class="tags has-addons">
                               <span class="tag is-dark"><%= __("page.staff.queue.addedAtTime") %></span>
                               <span class="tag <%= statusClass %>"><%= timeString %> (UTC), <%= dateString %></span>

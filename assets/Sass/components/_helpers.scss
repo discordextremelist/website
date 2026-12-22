@@ -1,0 +1,115 @@
+/*
+Discord Extreme List - Discord's unbiased list.
+
+Copyright (C) 2020-2025 Carolina Mitchell, John Burke, Advaith Jagathesan
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published
+by the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+// Bulma's has-text-* and has-background-* helpers and their hover states,
+// without the 21 numbered shades of each (has-text-info-45 and so on) or
+// is-palette-*. If a view needs a shade, add it to $shades-used. The shades'
+// custom properties are all there, as var(--del-info-45).
+
+@charset "UTF-8";
+
+@use "sass:map";
+
+@use "bulma/sass/utilities/derived-variables" as dv;
+
+$shades-used: ("pink-05-invert");
+
+@function shade($name, $lightness) {
+    @return hsl(var(--del-#{$name}-h), var(--del-#{$name}-s), $lightness);
+}
+
+.has-background {
+    background-color: var(--del-background);
+}
+
+@each $name in map.keys(dv.$colors) {
+    $lightnesses: (
+        "": var(--del-#{$name}-l),
+        "-invert": var(--del-#{$name}-invert-l),
+        "-on-scheme": var(--del-#{$name}-on-scheme-l),
+        "-light": var(--del-#{$name}-light-l),
+        "-light-invert": var(--del-#{$name}-light-invert-l),
+        "-dark": var(--del-#{$name}-dark-l),
+        "-dark-invert": var(--del-#{$name}-dark-invert-l),
+        "-soft": var(--del-soft-l),
+        "-bold": var(--del-bold-l),
+        "-soft-invert": var(--del-soft-invert-l),
+        "-bold-invert": var(--del-bold-invert-l)
+    );
+
+    @each $variant, $lightness in $lightnesses {
+        .has-text-#{$name}#{$variant} {
+            color: shade($name, $lightness) !important;
+        }
+
+        .has-background-#{$name}#{$variant} {
+            background-color: shade($name, $lightness) !important;
+        }
+    }
+
+    @each $helper, $property, $delta in (text, color, color),
+        (background, background-color, background)
+    {
+        a.has-#{$helper}-#{$name},
+        button.has-#{$helper}-#{$name} {
+            &:hover,
+            &:focus-visible {
+                #{$property}: shade(
+                    $name,
+                    calc(var(--del-#{$name}-l) + var(--del-hover-#{$delta}-l-delta))
+                ) !important;
+            }
+
+            &:active {
+                #{$property}: shade(
+                    $name,
+                    calc(var(--del-#{$name}-l) + var(--del-active-#{$delta}-l-delta))
+                ) !important;
+            }
+        }
+    }
+}
+
+@each $shade in $shades-used {
+    .has-text-#{$shade} {
+        color: var(--del-#{$shade}) !important;
+    }
+}
+
+@each $name, $shade in dv.$shades {
+    .has-text-#{$name} {
+        color: $shade !important;
+    }
+
+    .has-background-#{$name} {
+        background-color: $shade !important;
+    }
+}
+
+@each $value in current, inherit {
+    $colour: if($value == current, currentColor, inherit);
+
+    .has-text-#{$value} {
+        color: $colour !important;
+    }
+
+    .has-background-#{$value} {
+        background-color: $colour !important;
+    }
+}

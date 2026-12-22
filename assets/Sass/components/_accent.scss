@@ -1,0 +1,203 @@
+/*
+Discord Extreme List - Discord's unbiased list.
+
+Copyright (C) 2020-2025 Carolina Mitchell, John Burke, Advaith Jagathesan
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published
+by the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+// Everything in an accent colour: the is-default and *-default classes.
+//
+// There are two accents. --delovr-accent is the one the visitor picked in
+// their preferences. --delovr-page-accent is the same, except on the page of a
+// bot with a custom colour, where it's the bot's. Pages set them in <head>
+// when they aren't the defaults (see accentStyle in accent.ts).
+
+@charset "UTF-8";
+
+@use "colours" as cc;
+
+:root {
+    --delovr-accent: #{cc.$magenta};
+    --delovr-accent-invert: #{cc.$magenta-invert};
+    --delovr-accent-hover: #b010ff;
+    --delovr-page-accent: var(--delovr-accent);
+    --delovr-page-accent-invert: var(--delovr-accent-invert);
+}
+
+// The page's accent
+
+.has-text-default {
+    color: var(--delovr-page-accent) !important;
+}
+
+.has-background-default {
+    background-color: var(--delovr-page-accent);
+    color: var(--delovr-page-accent-invert);
+}
+
+.select:not(.is-multiple):not(.is-loading)::after {
+    border-color: var(--delovr-page-accent) !important;
+}
+
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--delovr-primary-colour);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--delovr-page-accent);
+}
+
+.message.is-default {
+    background-color: var(--delovr-page-accent);
+
+    .message-header {
+        background-color: var(--delovr-page-accent);
+        color: var(--delovr-page-accent-invert);
+    }
+
+    .message-body {
+        border-color: #fff;
+        color: var(--delovr-page-accent);
+    }
+}
+
+// The visitor's accent
+
+.editorBackdrop {
+    filter: drop-shadow(0 1px 2px var(--delovr-accent));
+}
+
+.tag:not(body).is-default,
+.is-accent-tags .tag:not(body) {
+    background-color: var(--delovr-accent);
+    color: var(--delovr-accent-invert);
+}
+
+.notification.is-default.animated {
+    background-color: var(--delovr-accent);
+    border-radius: 3%;
+    color: var(--delovr-accent-invert);
+}
+
+.pagination-previous,
+.pagination-next,
+.pagination-link {
+    background: var(--delovr-primary-colour);
+
+    &:hover {
+        background-color: var(--delovr-accent);
+        border-color: transparent;
+        color: var(--delovr-accent-invert);
+    }
+
+    &[disabled],
+    &[disabled]:hover {
+        background-color: var(--delovr-recessed-colour);
+        border-color: var(--delovr-primary-colour);
+        box-shadow: none;
+        color: #7a7a7a;
+        opacity: 0.5;
+    }
+}
+
+.pagination-link.is-current {
+    background-color: var(--delovr-accent);
+    border-color: transparent;
+    color: var(--delovr-accent-invert);
+}
+
+.button.is-default {
+    background-color: var(--delovr-accent);
+    border-color: transparent;
+    color: var(--delovr-accent-invert);
+
+    &:hover,
+    &.is-hovered,
+    &:active,
+    &.is-active {
+        background-color: var(--delovr-accent-hover);
+    }
+
+    &:focus:not(:active),
+    &.is-focused:not(:active) {
+        box-shadow: 0 0 0 0.125em
+            color-mix(in srgb, var(--delovr-accent) 25%, transparent);
+    }
+
+    &[disabled],
+    fieldset[disabled] & {
+        background-color: var(--delovr-accent);
+        box-shadow: none;
+    }
+
+    &.is-loading::after {
+        border-color: transparent transparent var(--delovr-accent-invert)
+            var(--delovr-accent-invert) !important;
+    }
+
+    &.is-inverted {
+        background-color: var(--delovr-accent-invert);
+        color: var(--delovr-accent);
+
+        &:hover,
+        &.is-hovered {
+            background-color: #f2f2f2;
+        }
+    }
+
+    // is-inverted.is-outlined is the same button with the colours swapped
+    &.is-outlined {
+        --colour: var(--delovr-accent);
+        --invert: var(--delovr-accent-invert);
+
+        &.is-inverted {
+            --colour: var(--delovr-accent-invert);
+            --invert: var(--delovr-accent);
+        }
+
+        background-color: transparent;
+        border-color: var(--colour);
+        color: var(--colour);
+
+        &:hover,
+        &.is-hovered,
+        &:focus,
+        &.is-focused {
+            background-color: var(--colour);
+            border-color: var(--colour);
+            color: var(--invert);
+        }
+
+        &.is-loading::after {
+            border-color: transparent transparent var(--colour) var(--colour) !important;
+        }
+
+        &.is-loading:is(:hover, .is-hovered, :focus, .is-focused)::after {
+            border-color: transparent transparent var(--invert) var(--invert) !important;
+        }
+
+        &[disabled],
+        fieldset[disabled] & {
+            background-color: transparent;
+            border-color: var(--colour);
+            box-shadow: none;
+            color: var(--colour);
+        }
+    }
+}

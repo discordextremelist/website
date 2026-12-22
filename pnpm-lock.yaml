@@ -43,8 +43,8 @@ dependencies:
     specifier: ^0.7.39
     version: 0.7.39
   bulma:
-    specifier: ^1.0.0
-    version: 1.0.3
+    specifier: ^1.0.4
+    version: 1.0.4
   chunk:
     specifier: 0.0.3
     version: 0.0.3
@@ -3679,8 +3679,8 @@ packages:
     resolution: {integrity: sha512-86FlT5+1GrsgKbPLRRY7cGDg8fsJiP/jzTqXXVqiUZZ2aZT8uemEOHlU1CDU+TxklPEZ11HZNNWclRBBecP4CQ==}
     dev: false
 
-  /bulma@1.0.3:
-    resolution: {integrity: sha512-9eVXBrXwlU337XUXBjIIq7i88A+tRbJYAjXQjT/21lwam+5tpvKF0R7dCesre9N+HV9c6pzCNEPKrtgvBBes2g==}
+  /bulma@1.0.4:
+    resolution: {integrity: sha512-Ffb6YGXDiZYX3cqvSbHWqQ8+LkX6tVoTcZuVB3lm93sbAVXlO0D6QlOTMnV6g18gILpAXqkG2z9hf9z4hCjz2g==}
     dev: false
 
   /bytes@3.1.2:

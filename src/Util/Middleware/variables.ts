@@ -19,7 +19,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import type { Request, Response } from "express";
 
-import color from "color";
 import settings from "../../../settings.json" with { type: "json" };
 import pkg from "../../../package.json" with { type: "json" };
 import * as announcementCache from "../Services/cache/announcementCaching.ts";
@@ -28,28 +27,6 @@ import * as banList from "../Services/access/banned.ts";
 import { URLSearchParams } from "url";
 import { themes } from "../../../@types/enums.ts";
 import { UAParser } from "ua-parser-js";
-
-/** What each theme sets for the views. */
-const THEME_LOCALS: Record<themes, Record<string, string>> = {
-    [themes.black]: {
-        preferredTheme: "black",
-        siteThemeColour: "#0e0e0e",
-        siteThemeColourDarker: "#000000",
-        monacoTheme: "vs-dark"
-    },
-    [themes.dark]: {
-        preferredTheme: "dark",
-        siteThemeColour: "#131313",
-        siteThemeColourDarker: "#131313",
-        monacoTheme: "vs-dark"
-    },
-    [themes.light]: {
-        preferredTheme: "light",
-        siteThemeColour: "#ECECEC",
-        siteThemeColourDarker: "#ECECEC",
-        monacoTheme: "vs-light"
-    }
-};
 
 /** URLs that aren't pages, so logging in never goes back to them. */
 const NOT_PAGES = [
@@ -82,7 +59,6 @@ export const variables = async (
     }
 
     res.locals.requestedAt = Date.now();
-    res.locals.cssVersion = pkg.version;
 
     res.locals.linkPrefix = `/${
         req.locale || settings.website.locales.default
@@ -110,7 +86,6 @@ export const variables = async (
         node: "Unavailable"
     };
 
-    res.locals.colour = color;
     res.locals.premidPageInfo = "";
     res.locals.hideLogin = false;
 
@@ -161,10 +136,11 @@ export const variables = async (
 
     if (req.query.theme) theme = themes[req.query.theme as keyof typeof themes];
 
-    Object.assign(
-        res.locals,
-        THEME_LOCALS[theme as themes] ?? THEME_LOCALS[themes.black]
-    );
+    // An unknown theme is black. Its colours are in assets/Sass/themes.
+    res.locals.preferredTheme =
+        typeof theme === "number" ? (themes[theme] ?? "black") : "black";
+    res.locals.monacoTheme =
+        res.locals.preferredTheme === "light" ? "vs-light" : "vs-dark";
 
     if (req.user) {
         const user = await userCache.find(req.user.id);
@@ -213,10 +189,6 @@ export const variables = async (
         ? (req.session.logoutJustCont = true)
         : (req.session.logoutJustCont = false);
     req.session.logoutJust = false;
-
-    const preferences = req.user?.db.preferences;
-    res.locals.defaultColour = preferences?.defaultColour || "#BA2EFF";
-    res.locals.foreground = preferences?.defaultForegroundColour || "#ffffff";
 
     res.setHeader(
         "Content-Security-Policy",

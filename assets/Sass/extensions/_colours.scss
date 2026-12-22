@@ -1,0 +1,63 @@
+/*
+Discord Extreme List - Discord's unbiased list.
+
+Copyright (C) 2020-2025 Carolina Mitchell, John Burke, Advaith Jagathesan
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published
+by the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+// The colours checkradios and switches come in.
+
+@charset "UTF-8";
+
+@use "sass:list";
+@use "sass:map";
+@use "../components/colours" as cc;
+
+$light: (var(--delovr-text-colour), var(--delovr-primary-colour));
+$accent: (var(--delovr-accent), var(--delovr-accent-invert));
+
+$colours: map.merge(
+    cc.$custom-colors,
+    (
+        "danger": (cc.$danger, #fff),
+        "success": (cc.$success, #fff),
+        "warning": (cc.$warning, #fff),
+        "info": (cc.$info, #000),
+        "link": (cc.$link, #fff),
+        "shadow-blue": (#7697a4, #fff),
+        "light": $light,
+        "default": $accent
+    )
+);
+
+// What a checkradio or switch without a colour class uses
+.is-checkradio + label,
+.switch + label {
+    --colour: var(--delovr-primary-colour);
+    --invert: var(--delovr-text-colour);
+    --unchecked-colour: #b4b4b4;
+}
+
+@each $name, $pair in $colours {
+    .is-checkradio.is-#{$name} + label,
+    .switch.is-#{$name} + label {
+        --colour: #{list.nth($pair, 1)};
+        --invert: #{list.nth($pair, 2)};
+    }
+
+    .switch.is-unchecked-#{$name} + label {
+        --unchecked-colour: #{list.nth($pair, 1)};
+    }
+}

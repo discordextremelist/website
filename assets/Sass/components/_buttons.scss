@@ -1,0 +1,57 @@
+/*
+Discord Extreme List - Discord's unbiased list.
+
+Copyright (C) 2020-2025 Carolina Mitchell, John Burke, Advaith Jagathesan
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published
+by the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+// Outlined buttons fill with their colour on hover, as they did before Bulma
+// 1, instead of getting a thicker border.
+
+@charset "UTF-8";
+
+@use "sass:list";
+@use "sass:map";
+@use "colours" as cc;
+@use "bulma/sass/utilities/derived-variables" as dv;
+@use "bulma/sass/utilities/functions" as fn;
+
+.button.is-outlined:hover {
+    --del-button-border-width: max(1px, 0.0625em);
+}
+
+@each $name, $value in dv.$colors {
+    // These change with the theme, so their text does too
+    $invert: var(--del-#{$name}-invert);
+    @if map.has-key(cc.$custom-colors, $name) {
+        $invert: list.nth($value, 2);
+    } @else if
+        not list.index(
+            ("white", "black", "light", "dark", "text", "primary"),
+            $name
+        )
+    {
+        $invert: fn.bulmaFindColorInvert($value);
+    }
+
+    .button.is-outlined.is-#{$name}:not(.is-loading) {
+        &:hover,
+        &:focus {
+            background-color: var(--del-#{$name});
+            border-color: var(--del-#{$name});
+            color: $invert;
+        }
+    }
+}

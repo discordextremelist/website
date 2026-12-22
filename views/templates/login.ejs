@@ -1,7 +1,6 @@
 <%- include("../partials/header.ejs") %>
 <%- include("../partials/nav.ejs") %>
 
-<%- include("../partials/isDefaultCSS/button.ejs") %>
 <script type="application/ld+json">
     {
         "@context": "http://schema.org",
@@ -47,7 +46,7 @@
                     <%= __("common.login.continue") %>
                 </span>
             </a>
-            <p style="padding-top: 15px; padding-bottom: 10px" class="has-text-default"><%- __("common.login.notice", { 
+            <p class="has-text-default pt-4 has-padding-below"><%- __("common.login.notice", { 
                     TOpen: "<a href='/terms', >",
                     TClose: "</a>",
                     POpen: "<a href='/privacy', >",

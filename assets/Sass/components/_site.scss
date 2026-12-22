@@ -1,0 +1,207 @@
+/*
+Discord Extreme List - Discord's unbiased list.
+
+Copyright (C) 2020-2025 Carolina Mitchell, John Burke, Advaith Jagathesan
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published
+by the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+// The page itself, the navbar and footer, and small pieces used all over.
+
+@charset "UTF-8";
+
+html,
+body {
+    height: 100%;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+}
+
+#siteContent {
+    flex: 1 0 auto;
+}
+
+#siteFooter {
+    border-radius: 40px 40px 0 0;
+    flex-shrink: 0;
+    padding: 1.25rem;
+}
+
+#licenseNotice {
+    padding-bottom: 10px;
+}
+
+#announcementBody {
+    padding: 5px;
+}
+
+.navbar-item {
+    color: var(--delovr-navbar-colour) !important;
+}
+
+.navbar-item,
+.navbar-link {
+    gap: unset !important;
+}
+
+.navbar-logo {
+    height: 48px !important;
+    width: auto !important;
+}
+
+.navbar-avatar {
+    border-radius: 50%;
+    vertical-align: middle;
+}
+
+.dropdown-arrow {
+    align-items: center;
+    display: flex;
+    float: right;
+    height: 1.5rem;
+    justify-content: center;
+    width: 1.5rem;
+}
+
+.transform > .emoji {
+    transform: rotate(180deg);
+}
+
+#logoutDropdown {
+    display: none;
+}
+
+@media only screen and (max-width: 1311px) {
+    #logoutButton {
+        display: none;
+    }
+
+    #logoutDropdown {
+        display: block;
+    }
+}
+
+@media only screen and (min-width: 1024px) and (max-width: 1311px) {
+    #staffPanelDropdownTitle,
+    #localeDropdownTitle {
+        display: none;
+    }
+}
+
+.modal-card-head {
+    background-color: var(--del-modal-card-foot-background-color);
+    box-shadow: none;
+}
+
+.message {
+    border-radius: 10px;
+}
+
+.circular {
+    border-radius: 6px;
+}
+
+.iconalign {
+    margin-right: 6px;
+}
+
+.has-text-shadow-blue {
+    color: #a8b9bf;
+
+    [data-theme="light"] & {
+        color: #55676e;
+    }
+}
+
+img.emoji {
+    height: 1em;
+    margin: 0 0.05em 0 0.1em;
+    vertical-align: -0.229em;
+    width: 1em;
+}
+
+img.nsfw {
+    backdrop-filter: blur(5px);
+    filter: blur(5px);
+
+    &:hover {
+        backdrop-filter: unset;
+        filter: unset;
+    }
+}
+
+iframe {
+    border-radius: 5px;
+}
+
+.backdrop {
+    filter: drop-shadow(0 1px 2px #566574);
+}
+
+// The big avatar at the top of a listing or profile. With an is-<status>
+// class, a ring in the status's colour pulses out from it.
+
+.listing-avatar {
+    border-radius: 50%;
+    margin: auto;
+    width: 128px;
+
+    &:is(.is-online, .is-idle, .is-dnd, .is-offline) {
+        animation: pulse 2s infinite !important;
+    }
+
+    &.is-online {
+        --status-colour: 13 191 4;
+    }
+
+    &.is-idle {
+        --status-colour: 255 221 87;
+    }
+
+    &.is-dnd {
+        --status-colour: 205 9 48;
+    }
+
+    &.is-offline {
+        --status-colour: 181 181 181;
+    }
+}
+
+@keyframes pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgb(var(--status-colour) / 0.4);
+    }
+
+    70%,
+    100% {
+        box-shadow: 0 0 0 20px rgb(var(--status-colour) / 0);
+    }
+}
+
+// Shown when JavaScript is off: a yellow notice, with a yellow border around
+// the page.
+
+.noscript-warning {
+    background-color: yellow;
+    color: black;
+    padding: 25px;
+}
+
+body:has(> noscript > .noscript-warning) {
+    border: solid yellow;
+    border-width: 0 10px 10px;
+}

@@ -1,10 +1,9 @@
 <%- include("../../partials/header.ejs") %>
 
 <link rel="stylesheet" data-name="vs/editor/editor.main" href="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.20.0/min/vs/editor/editor.main.min.css" integrity="sha512-XjO5XYWl8u7tYF3CItEHgoWh8rtQmDeSzPJq4+4PIrbak7TiqeKbWv/4ZwHZ1HAf5dIWHXoguA/jobn2psKZ7w==" crossorigin="anonymous">
-<link href="/css/monaco.css" rel="stylesheet">
+<link href="<%= asset("/css/monaco.css") %>" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.slim.min.js" integrity="sha512-/DXTXr6nQodMUiq+IUJYCt2PPOUjrHJ9wFrqpJ3XkgPNOZVfMok7cRw6CSxyCQxXn6ozlESsSh1/sMCTF1rL/g==" crossorigin="anonymous" async></script>
 <script src="https://cdn.jsdelivr.net/gh/jitbit/HtmlSanitizer@master/HtmlSanitizer.js"></script>
-<style>.is-checkradio[type="checkbox"].is-default.has-background-color+label::before,.is-checkradio[type="checkbox"].is-default.has-background-color+label:before{border-color:transparent !important;background-color:<%= defaultColour %> !important}.is-checkradio[type="checkbox"].is-default:hover:not([disabled])+label::before,.is-checkradio[type="checkbox"].is-default:hover:not([disabled])+label:before{border-color:<%= defaultColour %> !important}.is-checkradio[type="checkbox"].is-default:checked+label::after,.is-checkradio[type="checkbox"].is-default:checked+label:after{border-color:<%= defaultColour %> !important}.is-checkradio[type="checkbox"].is-default:checked.has-background-color+label::before,.is-checkradio[type="checkbox"].is-default:checked.has-background-color+label:before{border-color:transparent !important;background-color:<%= defaultColour %> !important}.is-checkradio[type="checkbox"].is-default:checked.has-background-color+label::after,.is-checkradio[type="checkbox"].is-default:checked.has-background-color+label:after{border-color:<%= foreground %> !important;background-color:<%= defaultColour %> !important}.is-checkradio[type="checkbox"].is-default.is-block:hover:not([disabled])+label::after,.is-checkradio[type="checkbox"].is-default.is-block:hover:not([disabled])+label:after,.is-checkradio[type="checkbox"].is-default.is-block:hover:not([disabled])+label::before,.is-checkradio[type="checkbox"].is-default.is-block:hover:not([disabled])+label:before{border-color:<%= defaultColour %> !important}.is-checkradio[type="checkbox"].is-default.is-block:checked+label{color:<%= foreground %>;border-color:<%= defaultColour %> !important;background:<%= defaultColour %>}.is-checkradio[type="checkbox"].is-default.is-block:checked+label::after,.is-checkradio[type="checkbox"].is-default.is-block:checked+label:after{border-color:<%= foreground %> !important}.is-checkradio[type="checkbox"].is-default.is-block:checked:hover:not([disabled])+label{background:#5e78d5}.is-checkradio[type="checkbox"].is-default.is-block:checked:hover:not([disabled])+label::after,.is-checkradio[type="checkbox"].is-default.is-block:checked:hover:not([disabled])+label:after,.is-checkradio[type="checkbox"].is-default.is-block:checked:hover:not([disabled])+label::before,.is-checkradio[type="checkbox"].is-default.is-block:checked:hover:not([disabled])+label:before{border-color:#f2f2f2 !important}</style>
 <%- include("../../partials/nav.ejs") %>
 <section class="hero is-primary">
     <div class="hero-body">
@@ -27,7 +26,7 @@
         <div class="section">
             <article id="errors" style="display: none;" class="message is-danger">
                 <div class="message-body content has-background-primary">
-                    <ul id="errorList" style="margin-top: unset;">
+                    <ul class="mt-0" id="errorList">
                         
                     </ul>
                 </div>
@@ -39,7 +38,7 @@
                 <div class="field">
                     <label class="label has-text-default"><%= __("page.servers.code") %> <span class="has-text-danger">*</span></label>
                     <div class="control">
-                        <div class="field has-addons <% if (htmlDir === "rtl") { %>has-addons-right<% } %>" style="direction: ltr;">
+                        <div class="field has-addons <% if (htmlDir === "rtl") { %>has-addons-right<% } %> is-ltr">
                             <p class="control" aria-hidden="true">
                                 <a class="button is-rounded is-static">
                                     https://discord.gg/
@@ -115,7 +114,7 @@
                         </div>
                     </div>
                 </div>
-                <p style="padding-bottom: 10px;" class="is-size-7 has-text-default">
+                <p class="is-size-7 has-text-default has-padding-below">
                     <%= __("page.servers.lgbtTagNotice") %>
                 </p>
                 <br>
@@ -145,8 +144,8 @@
                 <br>
                 <% if (req.user.db.preferences.experiments === true) { %>
                     <h3 class="is-size-3 has-text-default"><%= __("page.servers.preview") %></h3>
-                    <p style="margin-bottom: .5em;"><%= __("page.servers.preview.details") %></span>
-                    <h4 class="is-size-6" style="margin-bottom: .75em;"><a class="has-text-info" rel="noopener" target="_blank" onclick="inviteWB(window, 350, 600);"><%= __("common.widgetbot.invite") %></a></h4>
+                    <p class="mb-2"><%= __("page.servers.preview.details") %></span>
+                    <h4 class="is-size-6 mb-3"><a class="has-text-info" rel="noopener" target="_blank" onclick="inviteWB(window, 350, 600);"><%= __("common.widgetbot.invite") %></a></h4>
                     <div class="field">
                         <label class="label has-text-default"><%= __("page.servers.preview.id") %> <span class="has-text-orange">* (<%= __("common.widgetbot.form.require") %>)</span></label>
                         <p class="control has-icons-left">
@@ -173,7 +172,7 @@
                 <br>
                 <div class="field">
                     <label class="label has-text-default"><%= __("page.servers.longDesc") %> (<%= __("common.form.basicHtmlMarkdown") %>) <span class="has-text-danger">*</span></label>
-                    <div onkeyup="monacoToField();" id="longDescEditor" class="editorBackdrop" style="width:99%;height:500px;"></div>
+                    <div onkeyup="monacoToField();" id="longDescEditor" class="editorBackdrop code-editor"></div>
                     <textarea hidden name="longDescription" id="longDesc" required><%- longDesc %></textarea>
                 </div>
                 <br>

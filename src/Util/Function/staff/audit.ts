@@ -37,10 +37,10 @@ const AUDIT_ICONS = {
     DECLINE_BOT: "far fa-times has-text-danger",
     DELETE_BOT: "far fa-trash has-text-danger",
     ARCHIVE_BOT: "far fa-archive has-text-warning",
-    HIDE_BOT: "far fa-eye-slash has-text-white",
-    UNHIDE_BOT: "far fa-eye has-text-white",
-    MOD_HIDE_BOT: "far fa-eye-slash has-text-white",
-    MOD_UNHIDE_BOT: "far fa-eye has-text-white",
+    HIDE_BOT: "far fa-eye-slash has-text-inherit",
+    UNHIDE_BOT: "far fa-eye has-text-inherit",
+    MOD_HIDE_BOT: "far fa-eye-slash has-text-inherit",
+    MOD_UNHIDE_BOT: "far fa-eye has-text-inherit",
     REMOVE_BOT: "far fa-trash has-text-danger",
     RESUBMIT_BOT: "far fa-redo has-text-warning",
     EDIT_BOT: "far fa-pen has-text-warning",
@@ -76,7 +76,7 @@ export function parseAudit(__: Response["__"], auditType: string): auditType {
     if (!Object.prototype.hasOwnProperty.call(AUDIT_ICONS, auditType))
         return {
             name: `${__("page.staff.audit.type.UNKNOWN")}: ${auditType}`,
-            icon: "far fa-question has-text-white"
+            icon: "far fa-question has-text-inherit"
         };
 
     const type = auditType as keyof typeof AUDIT_ICONS;

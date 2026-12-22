@@ -1,5 +1,4 @@
 <%- include("../../partials/header.ejs") %>
-<style>.stats{padding:15px;border-radius:5px;}p.heading.main{margin-top:5px}.stats-header{background-color:<%= siteThemeColourDarker %>bd !important;padding:3px;filter: drop-shadow(0px 0px 1px black)}</style>
 <%- include("../../partials/nav.ejs") %>
 <section class="hero is-primary">
     <div class="hero-body">
@@ -19,30 +18,30 @@
 <div class="container">
     <div class="section">
         <p>
-            <img style="border-radius: 50%; vertical-align: middle; height: 32px; width: auto; margin-left: 6px;" src="<%= req.user.db.avatar.hash ? req.user.db.avatar.url : `${baseURL}/img/defaultavatar` %>.webp" alt="<%= __("common.img.avatar", req.user.db.fullUsername) %>" onerror="this.onerror=null;this.src='/img/defaultavatar.webp';" draggable="false">
+            <img class="staff-avatar" src="<%= req.user.db.avatar.hash ? req.user.db.avatar.url : `${baseURL}/img/defaultavatar` %>.webp" alt="<%= __("common.img.avatar", req.user.db.fullUsername) %>" onerror="this.onerror=null;this.src='/img/defaultavatar.webp';" draggable="false">
             &nbsp;
-            <span style="vertical-align: middle;"><%= user.db.fullUsername %></span>
-            <span style="vertical-align: middle; color: #354146;">&nbsp;|&nbsp;</span>
+            <span class="is-middle"><%= user.db.fullUsername %></span>
+            <span class="staff-separator">&nbsp;|&nbsp;</span>
             <% if (user.db.rank.mod === true) { %>
                 <% if (req.user.db.rank.admin === false && req.user.db.rank.assistant === false) { %>
-                    <span style="vertical-align: middle;" title="<%= __("common.rank.mod") %>" class="icon is-small iconalign">
+                    <span title="<%= __("common.rank.mod") %>" class="icon is-small iconalign is-middle">
                         <i aria-hidden="true" class="fad fa-hammer-war has-text-success fa-1x"></i>
                     </span>
-                    <span style="vertical-align: middle;" class="has-text-success">
+                    <span class="has-text-success is-middle">
                         <%= __("common.rank.mod") %>
                     </span>
                 <% } else if (req.user.db.rank.admin === false && req.user.db.rank.assistant === true) { %>
-                    <span style="vertical-align: middle;" title="<%= __("common.rank.assistant") %>" class="icon is-small iconalign">
+                    <span title="<%= __("common.rank.assistant") %>" class="icon is-small iconalign is-middle">
                         <i aria-hidden="true" class="fad fa-swords has-text-orange fa-1x"></i>
                     </span>
-                    <span style="vertical-align: middle;" class="has-text-orange">
+                    <span class="has-text-orange is-middle">
                         <%= __("common.rank.assistant") %>
                     </span>
                 <% } else { %>
-                    <span style="vertical-align: middle;" title="<%= __("common.rank.admin") %>" class="icon is-small iconalign">
+                    <span title="<%= __("common.rank.admin") %>" class="icon is-small iconalign is-middle">
                         <i aria-hidden="true" class="fad fa-crown has-text-danger fa-1x"></i>
                     </span>
-                    <span style="vertical-align: middle;" class="has-text-danger">
+                    <span class="has-text-danger is-middle">
                         <%= __("common.rank.admin") %>
                     </span>
                 <% } %>

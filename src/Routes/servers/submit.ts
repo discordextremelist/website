@@ -19,29 +19,17 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import { AuthedPathRoute } from "../route.ts";
 import type { Response } from "express";
-import type { APIInvite, DiscordAPIError } from "discord.js";
-import { RESTJSONErrorCodes } from "discord.js";
-import * as discord from "../../Util/Services/discord/index.ts";
 import * as permission from "../../Util/Middleware/permissions.ts";
-import { listingCodeError } from "../../Util/Function/listings/listingCode.ts";
-import * as serverCache from "../../Util/Services/cache/serverCaching.ts";
 import { variables } from "../../Util/Middleware/variables.ts";
-import { logListingEvent } from "../../Util/Function/listings/websiteLog.ts";
+import { addListing } from "../../Util/Function/listings/addListing.ts";
 import {
     reviewRequired,
     serverListingErrors,
-    tagHandler
+    tagHandler,
+    withServerInvite
 } from "../../Util/Function/servers/serverListing.ts";
-import {
-    discordErrorJson,
-    jsonError,
-    jsonOk
-} from "../../Util/Function/web/responses.ts";
-import {
-    submittedServer,
-    submittedServerAudit
-} from "../../Util/Function/servers/serverRecords.ts";
-import { recordAudit } from "../../Util/Function/staff/recordAudit.ts";
+import { jsonError } from "../../Util/Function/web/responses.ts";
+import { submittedServer } from "../../Util/Function/servers/serverRecords.ts";
 
 export class GetSubmitServer extends AuthedPathRoute<"get"> {
     constructor() {
@@ -67,96 +55,31 @@ export class PostSubmitServer extends AuthedPathRoute<"post"> {
     async handle(req: AuthedRequest, res: Response) {
         res.locals.premidPageInfo = res.__("premid.servers.submit");
 
-        let error = false;
-        let errors: string[] = [];
+        const errors = await serverListingErrors(req.body, res, 2000);
+        const tags = tagHandler(req, false);
 
-        const codeError = listingCodeError(
-            req.body.invite,
+        if (errors.length > 0) return jsonError(res, 400, errors);
+
+        withServerInvite(
+            req,
             res,
-            "invite",
-            2000
-        );
-        if (codeError) {
-            error = true;
-            errors.push(codeError);
-        }
-
-        for (const message of await serverListingErrors(req.body, res)) {
-            error = true;
-            errors.push(message);
-        }
-
-        let tags: string[] = tagHandler(req, false);
-
-        if (error === true) return jsonError(res, 400, errors);
-
-        discord
-            .fetchInvite(req.body.invite)
-            .then(async (invite: APIInvite) => {
-                // A group-DM invite has no guild, so there's no server to list.
-                if (!invite.guild)
-                    return jsonError(res, 400, [
-                        res.__("common.error.listing.arr.invite.invalid")
-                    ]);
-
-                const serverExists: delServer | null = await global.db
+            async (guild) => {
+                const listed = await global.db
                     .collection<delServer>("servers")
-                    .findOne({ _id: invite.guild.id });
-                if (serverExists)
-                    return jsonError(res, 409, [
+                    .findOne({ _id: guild.id });
+                if (listed)
+                    jsonError(res, 409, [
                         res.__("common.error.server.conflict")
                     ]);
-
-                if (invite.expires_at)
-                    return jsonError(res, 400, [
-                        res.__("common.error.server.invite.expires")
-                    ]);
-
-                await global.db
-                    .collection<delServer>("servers")
-                    .insertOne(
-                        submittedServer(
-                            req,
-                            invite,
-                            invite.guild,
-                            tags,
-                            reviewRequired
-                        )
-                    );
-
-                await logListingEvent(req, "server", "added", {
-                    _id: invite.guild.id,
-                    name: invite.guild.name
-                });
-
-                await recordAudit({
-                    type: "SUBMIT_SERVER",
-                    executor: req.user.id,
-                    reason: "None specified.",
-                    details: {
-                        new: submittedServerAudit(
-                            req,
-                            invite,
-                            invite.guild,
-                            tags,
-                            reviewRequired
-                        )
-                    }
-                });
-
-                await serverCache.updateServer(invite.guild.id);
-
-                await discord.postWebMetric("server");
-
-                return jsonOk(res, { id: invite.guild.id });
-            })
-            .catch((error: DiscordAPIError) =>
-                discordErrorJson(
+                return !!listed;
+            },
+            (invite, guild) =>
+                addListing(
+                    req,
                     res,
-                    error,
-                    RESTJSONErrorCodes.UnknownInvite,
-                    res.__("common.error.listing.arr.invite.invalid")
+                    "server",
+                    submittedServer(req, invite, guild, tags, reviewRequired)
                 )
-            );
+        );
     }
 }

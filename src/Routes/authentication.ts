@@ -29,7 +29,7 @@ import type {
 } from "discord.js";
 import { OAuth2Scopes, Routes, DiscordAPIError } from "discord.js";
 import fetch from "node-fetch";
-import * as userCache from "../Util/Services/cache/userCaching.ts";
+import { userCache } from "../Util/Services/cache/caches.ts";
 import { DAPI } from "../Util/Services/discord/index.ts";
 
 import settings from "../../settings.json" with { type: "json" };
@@ -157,7 +157,7 @@ router.get(
             );
         }
 
-        await userCache.updateUser(req.user.id);
+        await userCache.update(req.user.id);
 
         if (req.session.joinGuild && req.session.joinGuild === true) {
             req.session.joinGuild = false;

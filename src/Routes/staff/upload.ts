@@ -20,9 +20,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import { AuthedPathRoute } from "../route.ts";
 import type { Response } from "express";
 import * as permission from "../../Util/Middleware/permissions.ts";
-import * as botCache from "../../Util/Services/cache/botCaching.ts";
-import * as serverCache from "../../Util/Services/cache/serverCaching.ts";
-import * as templateCache from "../../Util/Services/cache/templateCaching.ts";
+import {
+    botCache,
+    serverCache,
+    templateCache
+} from "../../Util/Services/cache/caches.ts";
 import { variables } from "../../Util/Middleware/variables.ts";
 
 export class UploadBots extends AuthedPathRoute<"get"> {
@@ -36,7 +38,7 @@ export class UploadBots extends AuthedPathRoute<"get"> {
     }
 
     async handle(req: AuthedRequest, res: Response) {
-        await botCache.uploadBots();
+        await botCache.upload();
 
         return res.sendStatus(200);
     }
@@ -53,7 +55,7 @@ export class UploadServers extends AuthedPathRoute<"get"> {
     }
 
     async handle(req: AuthedRequest, res: Response) {
-        await serverCache.uploadServers();
+        await serverCache.upload();
 
         return res.sendStatus(200);
     }
@@ -70,7 +72,7 @@ export class UploadTemplates extends AuthedPathRoute<"get"> {
     }
 
     async handle(req: AuthedRequest, res: Response) {
-        await templateCache.uploadTemplates();
+        await templateCache.upload();
 
         return res.sendStatus(200);
     }

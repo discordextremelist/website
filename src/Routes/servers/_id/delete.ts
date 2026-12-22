@@ -19,13 +19,10 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import { AuthedPathRoute } from "../../route.ts";
 import type { Response } from "express";
-import * as discord from "../../../Util/Services/discord/index.ts";
 import * as permission from "../../../Util/Middleware/permissions.ts";
-import * as serverCache from "../../../Util/Services/cache/serverCaching.ts";
 import { variables } from "../../../Util/Middleware/variables.ts";
 import { serverExists } from "../../../Util/Middleware/checks.ts";
-import { logListingEvent } from "../../../Util/Function/listings/websiteLog.ts";
-import { recordAudit } from "../../../Util/Function/staff/recordAudit.ts";
+import { deleteOwnListing } from "../../../Util/Function/users/ownedListings.ts";
 
 export class DeleteServer extends AuthedPathRoute<"get"> {
     constructor() {
@@ -38,23 +35,6 @@ export class DeleteServer extends AuthedPathRoute<"get"> {
     }
 
     async handle(req: AuthedRequest, res: Response) {
-        const server: delServer | undefined = req.attached.server!;
-
-        await logListingEvent(req, "server", "deleted", server);
-
-        await global.db.collection("servers").deleteOne({ _id: req.params.id });
-
-        await recordAudit({
-            type: "DELETE_SERVER",
-            executor: req.user.id,
-            target: req.params.id,
-            reason: "None specified."
-        });
-
-        await serverCache.deleteServer(req.params.id);
-
-        await discord.postWebMetric("server");
-
-        res.redirect("/users/@me");
+        await deleteOwnListing(req, res, "server", req.attached.server!);
     }
 }

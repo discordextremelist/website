@@ -3,18 +3,24 @@ import { variables } from "../../../Util/Middleware/variables.ts";
 import { auth, mod } from "../../../Util/Middleware/permissions.ts";
 import { botExists } from "../../../Util/Middleware/checks.ts";
 import e from "express";
-import * as botCache from "../../../Util/Services/cache/botCaching.ts";
-import settings from "../../../../settings.json" with { type: "json" };
 import * as discord from "../../../Util/Services/discord/index.ts";
-import { renderStatus } from "../../../Util/Function/web/responses.ts";
-import { botType } from "../../../Util/Function/staff/audit.ts";
-import { logListingEvent } from "../../../Util/Function/listings/websiteLog.ts";
+import { refuseIf } from "../../../Util/Function/web/responses.ts";
+import { postedReason } from "../../../Util/Function/staff/audit.ts";
 import {
+    announceStaffAction,
     reasonMissing,
-    recordStaffAction
+    renderStaffForm
 } from "../../../Util/Function/staff/staffActions.ts";
-import { recordAudit } from "../../../Util/Function/staff/recordAudit.ts";
-import { messageListingOwner } from "../../../Util/Function/listings/ownerMessage.ts";
+import { updateRecord } from "../../../Util/Function/common/records.ts";
+
+/** Bots still in the queue are declined, not removed. */
+const inQueue = (req: AuthedRequest, res: e.Response) =>
+    refuseIf(
+        req.attached.bot!.status.approved === false,
+        req,
+        res,
+        "common.error.bot.inQueue"
+    );
 
 export class GetRemoveBot extends AuthedPathRoute<"get"> {
     constructor() {
@@ -22,24 +28,9 @@ export class GetRemoveBot extends AuthedPathRoute<"get"> {
     }
 
     async handle(req: AuthedRequest, res: e.Response, next: e.NextFunction) {
-        const bot: delBot = req.attached.bot!;
-        if (bot.status.approved === false)
-            return renderStatus(
-                req,
-                res,
-                400,
-                res.__("common.error.bot.inQueue")
-            );
+        if (inQueue(req, res)) return;
 
-        res.locals.premidPageInfo = res.__("premid.bots.remove", bot.name);
-
-        res.render("templates/bots/staffActions/remove", {
-            title: res.__("page.bots.remove.title"),
-            icon: "trash",
-            subtitle: res.__("page.bots.remove.subtitle", bot.name),
-            req,
-            redirect: `/bots/${bot._id}`
-        });
+        renderStaffForm(req, res, "bot", "remove", "trash", req.attached.bot!);
     }
 }
 
@@ -50,58 +41,31 @@ export class PostRemoveBot extends AuthedPathRoute<"post"> {
 
     async handle(req: AuthedRequest, res: e.Response, next: e.NextFunction) {
         const bot = req.attached.bot!;
-        if (bot.status.approved === false)
-            return renderStatus(
-                req,
-                res,
-                400,
-                res.__("common.error.bot.inQueue")
-            );
 
-        if (reasonMissing(req, res)) return;
+        if (inQueue(req, res) || reasonMissing(req, res)) return;
 
-        await global.db.collection("bots").updateOne(
-            { _id: req.params.id },
+        await updateRecord(
+            req,
+            "bot",
+            req.params.id,
             {
-                $set: {
-                    vanityUrl: "",
-                    "status.archived": true,
-                    "status.approved": false
-                }
-            }
+                vanityUrl: "",
+                "status.archived": true,
+                "status.approved": false
+            },
+            {
+                type: "REMOVE_BOT",
+                ...postedReason(req, "bot")
+            },
+            { staffAction: "remove" }
         );
 
-        await recordStaffAction(req.user.id, "Bots", "remove");
-
-        const type = botType(req.body.type);
-
-        await recordAudit({
-            type: "REMOVE_BOT",
-            executor: req.user.id,
-            target: req.params.id,
-            reason: req.body.reason || "None specified.",
-            reasonType: type
-        });
-
-        await botCache.updateBot(req.params.id);
-
-        await logListingEvent(req, "bot", "removed", bot, {
-            reason: req.body.reason
-        });
-
-        const member = await discord.getMember(req.params.id);
-
-        if (member && !settings.website.dev) {
-            await member
-                .kick("Bot has been removed from the website.")
-                .catch((e) => {
-                    console.error(e);
-                });
-        }
-
-        await messageListingOwner(bot.owner.id, "bot", "removed", bot, {
-            reason: req.body.reason
-        });
+        await announceStaffAction(req, "bot", "removed", bot, () =>
+            discord.kickFromMain(
+                req.params.id,
+                "Bot has been removed from the website."
+            )
+        );
 
         res.redirect(`/bots/${bot._id}`);
     }

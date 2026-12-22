@@ -21,7 +21,7 @@ import { AuthedPathRoute } from "../../route.ts";
 import type { Response } from "express";
 import { variables } from "../../../Util/Middleware/variables.ts";
 import * as permission from "../../../Util/Middleware/permissions.ts";
-import * as userCache from "../../../Util/Services/cache/userCaching.ts";
+import { userCache } from "../../../Util/Services/cache/caches.ts";
 import { resolveMe, userExists } from "../../../Util/Middleware/checks.ts";
 import { recordAudit } from "../../../Util/Function/staff/recordAudit.ts";
 
@@ -132,7 +132,7 @@ export class PostEditProfile extends AuthedPathRoute<"post"> {
                 }
             }
         });
-        await userCache.updateUser(req.params.id);
+        await userCache.update(req.params.id);
 
         res.redirect(`/users/${req.params.id}`);
     }

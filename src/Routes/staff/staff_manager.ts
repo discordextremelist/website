@@ -21,7 +21,7 @@ import { AuthedPathRoute } from "../route.ts";
 import type { Response } from "express";
 import * as permission from "../../Util/Middleware/permissions.ts";
 import * as functions from "../../Util/Function/web/viewHelpers.ts";
-import * as userCache from "../../Util/Services/cache/userCaching.ts";
+import { userCache } from "../../Util/Services/cache/caches.ts";
 import { variables } from "../../Util/Middleware/variables.ts";
 
 export class StaffManager extends AuthedPathRoute<"get"> {
@@ -44,7 +44,7 @@ export class StaffManager extends AuthedPathRoute<"get"> {
         res.locals.premidPageInfo = res.__("premid.staff.staffManager");
         for (const user of users) {
             for (const warning of user.staffTracking.punishments.warnings) {
-                let executor = await userCache.getUser(warning.executor);
+                let executor = await userCache.get(warning.executor);
                 if (!executor) {
                     executor = await global.db
                         .collection<delUser>("users")
@@ -57,7 +57,7 @@ export class StaffManager extends AuthedPathRoute<"get"> {
             }
 
             for (const strike of user.staffTracking.punishments.strikes) {
-                let executor = await userCache.getUser(strike.executor);
+                let executor = await userCache.get(strike.executor);
                 if (!executor) {
                     executor = await global.db
                         .collection<delUser>("users")

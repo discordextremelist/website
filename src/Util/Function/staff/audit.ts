@@ -19,8 +19,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 // Audit log display and the reason types posted by staff forms.
 
-import * as botCache from "../../Services/cache/botCaching.ts";
-import * as userCache from "../../Services/cache/userCaching.ts";
+import { botCache, userCache } from "../../Services/cache/caches.ts";
 import type { Response } from "express";
 
 // The icon for each audit type the log knows how to show. Its name is the
@@ -88,42 +87,34 @@ export function parseAudit(__: Response["__"], auditType: string): auditType {
 }
 
 export async function auditUserIDParse(id: string) {
-    const user: delUser | null = await userCache.getUser(id);
+    const user: delUser | null = await userCache.get(id);
     if (user) return `${user.fullUsername} (${id})`;
 
-    const bot: delBot | undefined = await botCache.getBot(id);
+    const bot: delBot | undefined = await botCache.get(id);
     if (bot) return `${bot.name} (${id})`;
 
     return id;
 }
 
 /**
- * Parse the reason type posted by a staff removal/decline form, clamping
- * anything above `max` to 0 ("other").
- *
- * Kept exactly as the three per-resource copies behaved (ISSUES I-11): the bot
- * bound of 15 is one short of the last botReasons value, and a missing type
- * comes back as NaN.
+ * The highest reason type each kind's staff forms can post. Kept exactly as
+ * they were (ISSUES I-11): the bots' 15 and the templates' 3 are both one
+ * short of the last reason in staffReasons.ts.
  */
-export function reasonType(bodyType: string, max: number): number {
-    let type = parseInt(bodyType);
+const MAX_REASON_TYPE = { bot: 15, server: 5, template: 3 };
 
-    if (type > max) type = 0;
+/**
+ * The reason and reason type posted by a staff form, for its audit entry. A
+ * type above the maximum becomes 0 ("other"), and a missing one is NaN.
+ */
+export function postedReason(
+    req: AuthedRequest,
+    kind: keyof typeof MAX_REASON_TYPE
+): { reason?: string; reasonType: number } {
+    const type = parseInt(req.body.type);
 
-    return type;
-}
-
-/** reasonType for the bot staff forms. */
-export function botType(bodyType: string): number {
-    return reasonType(bodyType, 15);
-}
-
-/** reasonType for the server staff forms. */
-export function serverType(bodyType: string): number {
-    return reasonType(bodyType, 5);
-}
-
-/** reasonType for the template staff forms. */
-export function templateType(bodyType: string): number {
-    return reasonType(bodyType, 3);
+    return {
+        reason: req.body.reason,
+        reasonType: type > MAX_REASON_TYPE[kind] ? 0 : type
+    };
 }

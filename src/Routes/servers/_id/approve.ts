@@ -20,14 +20,12 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import { AuthedPathRoute } from "../../route.ts";
 import type { Response } from "express";
 import * as permission from "../../../Util/Middleware/permissions.ts";
-import { renderStatus } from "../../../Util/Function/web/responses.ts";
-import * as serverCache from "../../../Util/Services/cache/serverCaching.ts";
 import { variables } from "../../../Util/Middleware/variables.ts";
 import { serverExists } from "../../../Util/Middleware/checks.ts";
 import { logListingEvent } from "../../../Util/Function/listings/websiteLog.ts";
-import { recordStaffAction } from "../../../Util/Function/staff/staffActions.ts";
-import { recordAudit } from "../../../Util/Function/staff/recordAudit.ts";
+import { updateRecord } from "../../../Util/Function/common/records.ts";
 import { messageListingOwner } from "../../../Util/Function/listings/ownerMessage.ts";
+import { notInReview } from "../../../Util/Function/servers/serverListing.ts";
 
 export class ApproveServer extends AuthedPathRoute<"get"> {
     constructor() {
@@ -40,35 +38,18 @@ export class ApproveServer extends AuthedPathRoute<"get"> {
     }
 
     async handle(req: AuthedRequest, res: Response) {
-        const server: delServer | undefined = req.attached.server!;
+        const server = req.attached.server!;
 
-        if (!server.status || !server.status.reviewRequired)
-            return renderStatus(
-                req,
-                res,
-                400,
-                res.__("common.error.server.notInQueue")
-            );
+        if (notInReview(req, res)) return;
 
-        await global.db.collection("servers").updateOne(
-            { _id: req.params.id },
-            {
-                $set: {
-                    "status.reviewRequired": false
-                }
-            }
+        await updateRecord(
+            req,
+            "server",
+            req.params.id,
+            { "status.reviewRequired": false },
+            { type: "APPROVE_SERVER", reason: req.body.reason },
+            { staffAction: "approved" }
         );
-
-        await recordStaffAction(req.user.id, "Servers", "approved");
-
-        await recordAudit({
-            type: "APPROVE_SERVER",
-            executor: req.user.id,
-            target: req.params.id,
-            reason: req.body.reason || "None specified."
-        });
-
-        await serverCache.updateServer(req.params.id);
 
         logListingEvent(req, "server", "approved", server).catch((e) => {
             console.error(e);

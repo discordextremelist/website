@@ -1,25 +1,20 @@
 import { AuthedPathRoute } from "../../route.ts";
-import {
-    type APIApplication,
-    type APIApplicationCommand,
-    type DiscordAPIError,
-    RESTJSONErrorCodes
-} from "discord.js";
-import * as discord from "../../../Util/Services/discord/index.ts";
-import * as botCache from "../../../Util/Services/cache/botCaching.ts";
+import type { APIApplicationCommand } from "discord.js";
 import * as e from "express";
 import { variables } from "../../../Util/Middleware/variables.ts";
 import { auth } from "../../../Util/Middleware/permissions.ts";
 import { botExists } from "../../../Util/Middleware/checks.ts";
-import {
-    discordErrorJson,
-    jsonError
-} from "../../../Util/Function/web/responses.ts";
+import { jsonError } from "../../../Util/Function/web/responses.ts";
 import {
     fetchSlashCommands,
-    fetchUserFlags
+    fetchUserFlags,
+    withPublicApp
 } from "../../../Util/Function/bots/botListing.ts";
-import { recordAudit } from "../../../Util/Function/staff/recordAudit.ts";
+import {
+    botIcon,
+    syncedBotFields
+} from "../../../Util/Function/bots/botRecords.ts";
+import { updateRecord } from "../../../Util/Function/common/records.ts";
 
 export class SyncBot extends AuthedPathRoute<"get"> {
     constructor() {
@@ -43,68 +38,28 @@ export class SyncBot extends AuthedPathRoute<"get"> {
 
         const userFlags = await fetchUserFlags(bot.scopes?.bot, bot._id);
 
-        discord
-            .restGet<APIApplication>(
-                `/applications/${bot.clientID || req.params.id}/rpc`
-            )
-            .then(async (app: APIApplication) => {
-                if (app.bot_public === false)
-                    // not !app.bot_public; should not trigger when undefined
-                    return jsonError(res, 400, [
-                        res.__("common.error.bot.arr.notPublic")
-                    ]);
+        withPublicApp(res, bot.clientID || req.params.id, async (app) => {
+            const fields = syncedBotFields(app, commands);
 
-                await global.db.collection("bots").updateOne(
-                    { _id: req.params.id },
-                    {
-                        $set: {
-                            name: app.name,
-                            icon: {
-                                hash: app.icon,
-                                url: `https://cdn.discordapp.com/app-icons/${app.id}/${app.icon}`
-                            },
-                            commands,
-                            userFlags
-                        } satisfies Partial<delBot>
-                    }
-                );
-
-                await recordAudit({
+            await updateRecord(
+                req,
+                "bot",
+                req.params.id,
+                { ...fields, userFlags },
+                {
                     type: "SYNC_BOT",
-                    executor: req.user.id,
-                    target: req.params.id,
-                    reason: "None specified.",
                     details: {
                         old: {
                             name: bot.name,
-                            // Older bots only have the deprecated avatar; the
-                            // bot page falls back to it, so record that.
-                            icon: bot.icon ?? bot.avatar,
+                            icon: botIcon(bot),
                             commands: bot.commands
                         } satisfies Partial<delBot>,
-                        new: {
-                            name: app.name,
-                            icon: {
-                                hash: app.icon,
-                                url: `https://cdn.discordapp.com/app-icons/${app.id}/${app.icon}`
-                            },
-                            commands
-                        } satisfies Partial<delBot>
+                        new: fields
                     }
-                });
-
-                await botCache.updateBot(req.params.id);
-
-                res.redirect(`/bots/${bot._id}`);
-            })
-            .catch((error: DiscordAPIError) =>
-                discordErrorJson(
-                    res,
-                    error,
-                    RESTJSONErrorCodes.UnknownApplication,
-                    res.__("common.error.bot.arr.notFound"),
-                    res.__("common.error.bot.arr.fetchError")
-                )
+                }
             );
+
+            res.redirect(`/bots/${bot._id}`);
+        });
     }
 }

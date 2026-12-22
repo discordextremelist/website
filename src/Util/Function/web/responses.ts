@@ -19,6 +19,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import type { Request, Response } from "express";
 import type { DiscordAPIError, RESTJSONErrorCodes } from "discord.js";
+import type { MessageKey } from "../common/types.ts";
 
 /**
  * Render the standard error page. Equivalent to
@@ -46,6 +47,32 @@ export function renderStatus(
         req,
         type: "Error",
         ...extra
+    });
+}
+
+/**
+ * If `refused`, answer with the 400 error page showing `message`. Returns
+ * `refused`, so the handler can stop.
+ */
+export function refuseIf(
+    refused: boolean,
+    req: Request,
+    res: Response,
+    message: MessageKey
+): boolean {
+    if (refused) renderStatus(req, res, 400, res.__(message));
+    return refused;
+}
+
+/** The status page for something that worked, showing `message`. */
+export function renderSuccess(
+    req: Request,
+    res: Response,
+    message: MessageKey
+) {
+    return renderStatus(req, res, 200, res.__(message), {
+        title: res.__("common.success"),
+        type: "Success"
     });
 }
 

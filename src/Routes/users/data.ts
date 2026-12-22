@@ -21,7 +21,7 @@ import { AuthedPathRoute } from "../route.ts";
 import type { Response } from "express";
 import { variables } from "../../Util/Middleware/variables.ts";
 import * as permission from "../../Util/Middleware/permissions.ts";
-import * as userCache from "../../Util/Services/cache/userCaching.ts";
+import { userCache } from "../../Util/Services/cache/caches.ts";
 import { renderStatus } from "../../Util/Function/web/responses.ts";
 import {
     deleteListings,
@@ -109,7 +109,7 @@ export class RequestAccountData extends AuthedPathRoute<"get"> {
             }
         );
 
-        userCache.updateUser(req.user.id);
+        userCache.update(req.user.id);
 
         res.setHeader(
             "Content-disposition",
@@ -153,7 +153,7 @@ export class DeleteOwnAccountData extends AuthedPathRoute<"post"> {
         // Deletes the user's account from the database and cache.
         await global.db.collection("users").deleteOne({ _id: req.user.id });
 
-        await userCache.deleteUser(req.user.id);
+        await userCache.delete(req.user.id);
 
         // Terminates the user's session.
         req.logout((err) => {
@@ -186,7 +186,7 @@ export class DeleteUserAccountData extends AuthedPathRoute<"post"> {
 
     async handle(req: AuthedRequest, res: Response) {
         if (!req.params.id) return res.sendStatus(400);
-        let user = await userCache.getUser(req.params.id);
+        let user = await userCache.get(req.params.id);
         if (user && user.fullUsername !== req.body.typedUsername)
             return renderStatus(
                 req,
@@ -204,7 +204,7 @@ export class DeleteUserAccountData extends AuthedPathRoute<"post"> {
 
         // Deletes the user's account from the database and cache.
         await global.db.collection("users").deleteOne({ _id: req.params.id });
-        await userCache.deleteUser(req.params.id);
+        await userCache.delete(req.params.id);
         return res.redirect("/");
     }
 }

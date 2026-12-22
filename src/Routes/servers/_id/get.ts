@@ -22,8 +22,7 @@ import type { Request, Response } from "express";
 
 import settings from "../../../../settings.json" with { type: "json" };
 
-import * as userCache from "../../../Util/Services/cache/userCaching.ts";
-import * as serverCache from "../../../Util/Services/cache/serverCaching.ts";
+import { userCache, serverCache } from "../../../Util/Services/cache/caches.ts";
 import { variables } from "../../../Util/Middleware/variables.ts";
 import { renderStatus } from "../../../Util/Function/web/responses.ts";
 import { sanitizeMinimalHtml } from "../../../Util/Function/web/sanitize.ts";
@@ -40,43 +39,27 @@ export class GetServer extends PathRoute<"get"> {
             bot: false
         };
 
-        let server: delServer | null = await serverCache.getServer(
-            req.params.id
-        );
-        if (!server) {
-            server = await global.db
-                .collection<delServer>("servers")
-                .findOne({ _id: req.params.id });
-            if (!server)
-                return renderStatus(
-                    req,
-                    res,
-                    404,
-                    res.__("common.error.server.404"),
-                    { pageType: { server: false, bot: false } }
-                );
-        }
+        const server = await serverCache.find(req.params.id);
+        if (!server)
+            return renderStatus(
+                req,
+                res,
+                404,
+                res.__("common.error.server.404"),
+                { pageType: { server: false, bot: false } }
+            );
 
-        let serverOwner: delUser | null = await userCache.getUser(
-            server.owner.id
-        );
-        if (!serverOwner) {
-            serverOwner = await global.db
-                .collection<delUser>("users")
-                .findOne({ _id: server.owner.id });
-        }
+        const serverOwner = await userCache.find(server.owner.id);
 
         res.locals.premidPageInfo = res.__("premid.servers.view", server.name);
-
-        const dirty = renderLongDescription(server.longDesc);
-        let clean: string;
-        clean = sanitizeMinimalHtml(dirty);
 
         res.render("templates/servers/view", {
             title: `${server.name} | ${res.__("common.servers.discord")}`,
             subtitle: server.shortDesc,
             server,
-            longDesc: clean,
+            longDesc: sanitizeMinimalHtml(
+                renderLongDescription(server.longDesc)
+            ),
             serverOwner,
             webUrl: settings.website.url,
             req

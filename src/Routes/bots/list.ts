@@ -19,7 +19,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import type { Request, Response } from "express";
 import { PathRoute } from "../route.ts";
-import * as botCache from "../../Util/Services/cache/botCaching.ts";
+import { botCache } from "../../Util/Services/cache/caches.ts";
 import { variables } from "../../Util/Middleware/variables.ts";
 import type {
     BotTags,
@@ -105,7 +105,7 @@ export class GetBots extends PathRoute<"get"> {
         let title = res.__("common.bots.discord");
         let subtitle = res.__("common.bots.subtitle");
         let pageParam = "?page=";
-        let bots = (await botCache.getAllBots()).filter((bot) =>
+        let bots = (await botCache.getAll()).filter((bot) =>
             commonFilter(bot, req)
         );
         if (req.query.tag) {

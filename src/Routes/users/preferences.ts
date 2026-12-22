@@ -22,7 +22,7 @@ import type { Response } from "express";
 import { variables } from "../../Util/Middleware/variables.ts";
 import * as permission from "../../Util/Middleware/permissions.ts";
 import { getForeground } from "../../Util/Function/common/format.ts";
-import * as userCache from "../../Util/Services/cache/userCaching.ts";
+import { userCache } from "../../Util/Services/cache/caches.ts";
 import { themes } from "../../../@types/enums.ts";
 import entities from "html-entities";
 import { recordAudit } from "../../Util/Function/staff/recordAudit.ts";
@@ -126,7 +126,7 @@ export class PostPreferences extends AuthedPathRoute<"post"> {
             }
         });
 
-        await userCache.updateUser(req.user.id);
+        await userCache.update(req.user.id);
 
         res.redirect("/users/@me");
     }
@@ -156,7 +156,7 @@ export class ResetPreferences extends AuthedPathRoute<"get"> {
                 }
             }
         );
-        await userCache.updateUser(req.user.id);
+        await userCache.update(req.user.id);
 
         res.redirect("/users/@me");
     }

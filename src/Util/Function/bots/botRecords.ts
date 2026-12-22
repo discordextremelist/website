@@ -18,11 +18,12 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 // The documents and audit entries written when a bot listing is submitted,
-// edited or resubmitted. Each builder keeps the exact fields and key order of
-// the literal it replaced, quirks included; they are noted where they are.
+// edited or resubmitted. The two aren't always the same; each difference is noted
+// where it is.
 
 import crypto from "crypto";
-import type { APIApplication } from "discord.js";
+import type { APIApplication, APIApplicationCommand } from "discord.js";
+import { appIcon } from "../../Services/discord/cdn.ts";
 import type { validateBotListing } from "./botListing.ts";
 
 /** What validateBotListing works out from the form. */
@@ -35,14 +36,6 @@ type Body = Record<string, any>;
 /** A new bot API token. */
 export function newBotToken(id: string) {
     return "DELAPI_" + crypto.randomBytes(16).toString("hex") + `-${id}`;
-}
-
-/** The icon of the Discord application. */
-export function appIcon(app: APIApplication) {
-    return {
-        hash: app.icon,
-        url: `https://cdn.discordapp.com/app-icons/${app.id}/${app.icon}`
-    };
 }
 
 const scopes = (body: Body) => ({
@@ -76,14 +69,46 @@ const labels = (body: Body) => ({
     nsfw: !!body.nsfw
 });
 
-const NEW_STATUS = {
-    approved: false,
-    premium: false,
-    siteBot: false,
-    archived: false,
-    hidden: false,
-    modHidden: false
-};
+const socials = (body: Body) => ({
+    twitter: body.twitter,
+    mastodon: body.mastodon,
+    bluesky: body.bluesky,
+    gitlab: body.gitlab,
+    forgejo: body.forgejo
+});
+
+/** The dates of a bot that has just entered the queue. */
+const queueDates = () => ({ submitted: Date.now(), approved: 0, edited: 0 });
+
+/** The bot's icon. Older bots only have the deprecated avatar. */
+export const botIcon = (bot: delBot) => bot.icon ?? bot.avatar;
+
+/** What a sync $sets from Discord, which is also its audit entry's `new`. */
+export const syncedBotFields = (
+    app: APIApplication,
+    commands: APIApplicationCommand[]
+) =>
+    ({
+        name: app.name,
+        icon: appIcon(app.id, app.icon),
+        commands
+    }) satisfies Partial<delBot>;
+
+/** The fields submit, edit and resubmit all save from the form. */
+const formFields = (body: Body, app: APIApplication, v: FormValues) => ({
+    clientID: body.clientID,
+    prefix: body.prefix,
+    library: v.library,
+    tags: v.tags,
+    shortDesc: body.shortDescription,
+    longDesc: body.longDescription,
+    editors: v.editors,
+    userFlags: v.userFlags,
+    ...syncedBotFields(app, v.commands),
+    scopes: scopes(body),
+    links: links(body, v.invite),
+    labels: labels(body)
+});
 
 /** The document a submitted bot is stored as. */
 export function submittedBot(
@@ -94,49 +119,33 @@ export function submittedBot(
     const body = req.body;
     return {
         _id: body.id,
-        clientID: body.clientID,
-        name: app.name,
-        prefix: body.prefix,
-        library: v.library,
-        tags: v.tags,
+        ...formFields(body, app, v),
         vanityUrl: "",
         serverCount: 0,
         shardCount: 0,
         token: newBotToken(body.id),
-        shortDesc: body.shortDescription,
-        longDesc: body.longDescription,
         modNotes: body.modNotes,
         lastDenyReason: "",
         reviewNotes: [],
-        editors: v.editors,
-        commands: v.commands,
-        userFlags: v.userFlags,
         owner: {
             id: req.user.id
         },
-        icon: appIcon(app),
         votes: {
             positive: [],
             negative: []
         },
-        scopes: scopes(body),
-        links: links(body, v.invite),
-        social: {
-            twitter: body.twitter,
-            mastodon: body.mastodon,
-            bluesky: body.bluesky,
-            gitlab: body.gitlab,
-            forgejo: body.forgejo
-        },
+        social: socials(body),
         theme: theme(body),
         widgetbot: widgetbot(body),
-        date: {
-            submitted: Date.now(),
-            approved: 0,
-            edited: 0
-        },
-        status: { ...NEW_STATUS },
-        labels: labels(body)
+        date: queueDates(),
+        status: {
+            approved: false,
+            premium: false,
+            siteBot: false,
+            archived: false,
+            hidden: false,
+            modHidden: false
+        }
     } satisfies delBot;
 }
 
@@ -150,61 +159,8 @@ export function submittedBotAudit(
     app: APIApplication,
     v: FormValues
 ) {
-    const body = req.body;
-    return {
-        _id: body.id,
-        name: app.name,
-        prefix: body.prefix,
-        library: v.library,
-        tags: v.tags,
-        vanityUrl: "",
-        serverCount: 0,
-        shardCount: 0,
-        token: newBotToken(body.id),
-        shortDesc: body.shortDescription,
-        longDesc: body.longDescription,
-        modNotes: body.modNotes,
-        lastDenyReason: "",
-        reviewNotes: [],
-        editors: v.editors,
-        commands: v.commands,
-        owner: {
-            id: req.user.id
-        },
-        icon: appIcon(app),
-        votes: {
-            positive: [],
-            negative: []
-        },
-        scopes: scopes(body),
-        links: links(body, v.invite),
-        social: {
-            twitter: body.twitter
-        },
-        theme: theme(body),
-        widgetbot: widgetbot(body),
-        status: { ...NEW_STATUS },
-        labels: labels(body)
-    } satisfies delBot;
-}
-
-/** The fields edit and resubmit both $set from the form. */
-function formFields(body: Body, app: APIApplication, v: FormValues) {
-    return {
-        clientID: body.clientID,
-        name: app.name,
-        prefix: body.prefix,
-        library: v.library,
-        tags: v.tags,
-        shortDesc: body.shortDescription,
-        longDesc: body.longDescription,
-        editors: v.editors,
-        commands: v.commands,
-        userFlags: v.userFlags,
-        icon: appIcon(app),
-        scopes: scopes(body),
-        links: links(body, v.invite)
-    };
+    const { clientID, date, userFlags, ...bot } = submittedBot(req, app, v);
+    return { ...bot, social: { twitter: req.body.twitter } } satisfies delBot;
 }
 
 /** What an edit $sets. The auto-accent switch turns on the custom colour. */
@@ -216,16 +172,9 @@ export function editedBotFields(
     const body = req.body;
     return {
         ...formFields(body, app, v),
-        social: {
-            twitter: body.twitter,
-            mastodon: body.mastodon,
-            bluesky: body.bluesky,
-            gitlab: body.gitlab,
-            forgejo: body.forgejo
-        },
+        social: socials(body),
         theme: theme(body, body.useAutoAccent ? true : body.useCustomColour),
         widgetbot: widgetbot(body),
-        labels: labels(body),
         "date.edited": Date.now()
     };
 }
@@ -239,15 +188,9 @@ export function resubmittedBotFields(
     app: APIApplication,
     v: FormValues
 ) {
-    const body = req.body;
     return {
-        ...formFields(body, app, v),
-        date: {
-            submitted: Date.now(),
-            approved: 0,
-            edited: 0
-        },
-        labels: labels(body),
+        ...formFields(req.body, app, v),
+        date: queueDates(),
         "status.archived": false
     };
 }
@@ -272,9 +215,7 @@ export function botAuditBefore(
         longDesc: bot.longDesc,
         editors: bot.editors,
         commands: bot.commands,
-        // Older bots only have the deprecated avatar; the bot page falls
-        // back to it, so record that.
-        icon: bot.icon ?? bot.avatar,
+        icon: botIcon(bot),
         scopes: scopes(req.body),
         links: {
             invite: bot.links.invite,
@@ -315,25 +256,14 @@ export function botAuditAfter(
     { resubmit = false } = {}
 ) {
     const body = req.body;
+    const { userFlags, ...fields } = formFields(body, app, v);
     return {
-        clientID: body.clientID,
-        name: app.name,
-        prefix: body.prefix,
-        library: v.library,
-        tags: v.tags,
-        shortDesc: body.shortDescription,
-        longDesc: body.longDescription,
-        editors: v.editors,
-        commands: v.commands,
-        icon: appIcon(app),
-        scopes: scopes(body),
-        links: links(body, v.invite),
+        ...fields,
         social: {
             twitter: body.twitter
         },
         theme: theme(body),
         widgetbot: widgetbot(body),
-        ...(resubmit ? { status: { archived: false } } : {}),
-        labels: labels(body)
+        ...(resubmit ? { status: { archived: false } } : {})
     } satisfies partialBot;
 }

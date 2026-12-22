@@ -2,17 +2,43 @@ import { AuthedPathRoute } from "../../route.ts";
 import { variables } from "../../../Util/Middleware/variables.ts";
 import * as permission from "../../../Util/Middleware/permissions.ts";
 import e from "express";
-import { renderStatus } from "../../../Util/Function/web/responses.ts";
-import * as botCache from "../../../Util/Services/cache/botCaching.ts";
+import { refuseIf } from "../../../Util/Function/web/responses.ts";
 import { botExists } from "../../../Util/Middleware/checks.ts";
-import { botType } from "../../../Util/Function/staff/audit.ts";
+import { postedReason } from "../../../Util/Function/staff/audit.ts";
 import { logListingEvent } from "../../../Util/Function/listings/websiteLog.ts";
 import {
+    announceStaffAction,
     reasonMissing,
-    recordStaffAction
+    renderStaffForm
 } from "../../../Util/Function/staff/staffActions.ts";
-import { recordAudit } from "../../../Util/Function/staff/recordAudit.ts";
+import { updateRecord } from "../../../Util/Function/common/records.ts";
 import { messageListingOwner } from "../../../Util/Function/listings/ownerMessage.ts";
+
+/** Bots still in the queue can't be hidden. */
+const inQueue = (req: AuthedRequest, res: e.Response) =>
+    refuseIf(
+        req.attached.bot!.status.approved === false,
+        req,
+        res,
+        "common.error.bot.inQueueHide"
+    );
+
+/** The owner hiding their bot, or showing it again. */
+async function setHidden(req: AuthedRequest, res: e.Response, hidden: boolean) {
+    const bot = req.attached.bot!;
+
+    await logListingEvent(req, "bot", hidden ? "hidden" : "unhidden", bot);
+
+    await updateRecord(
+        req,
+        "bot",
+        req.params.id,
+        { "status.hidden": hidden },
+        { type: hidden ? "HIDE_BOT" : "UNHIDE_BOT" }
+    );
+
+    res.redirect(`/bots/${bot._id}`);
+}
 
 export class HideBot extends AuthedPathRoute<"get"> {
     constructor() {
@@ -25,37 +51,9 @@ export class HideBot extends AuthedPathRoute<"get"> {
     }
 
     async handle(req: AuthedRequest, res: e.Response, next: e.NextFunction) {
-        const bot = req.attached.bot!;
+        if (inQueue(req, res)) return;
 
-        if (bot.status.approved === false)
-            return renderStatus(
-                req,
-                res,
-                400,
-                res.__("common.error.bot.inQueueHide")
-            );
-
-        await logListingEvent(req, "bot", "hidden", bot);
-
-        await global.db.collection("bots").updateOne(
-            { _id: req.params.id },
-            {
-                $set: {
-                    "status.hidden": true
-                }
-            }
-        );
-
-        await recordAudit({
-            type: "HIDE_BOT",
-            executor: req.user.id,
-            target: req.params.id,
-            reason: "None specified."
-        });
-
-        await botCache.updateBot(req.params.id);
-
-        res.redirect(`/bots/${bot._id}`);
+        await setHidden(req, res, true);
     }
 }
 
@@ -70,29 +68,7 @@ export class UnhideBot extends AuthedPathRoute<"get"> {
     }
 
     async handle(req: AuthedRequest, res: e.Response, next: e.NextFunction) {
-        const bot = req.attached.bot!;
-
-        await logListingEvent(req, "bot", "unhidden", bot);
-
-        await global.db.collection("bots").updateOne(
-            { _id: req.params.id },
-            {
-                $set: {
-                    "status.hidden": false
-                }
-            }
-        );
-
-        await recordAudit({
-            type: "UNHIDE_BOT",
-            executor: req.user.id,
-            target: req.params.id,
-            reason: "None specified."
-        });
-
-        await botCache.updateBot(req.params.id);
-
-        res.redirect(`/bots/${bot._id}`);
+        await setHidden(req, res, false);
     }
 }
 
@@ -107,24 +83,16 @@ export class GetModHideBot extends AuthedPathRoute<"get"> {
     }
 
     async handle(req: AuthedRequest, res: e.Response, next: e.NextFunction) {
-        const bot = req.attached.bot!;
-        if (bot.status.approved === false)
-            return renderStatus(
-                req,
-                res,
-                400,
-                res.__("common.error.bot.inQueueHide")
-            );
+        if (inQueue(req, res)) return;
 
-        res.locals.premidPageInfo = res.__("premid.bots.hide", bot.name);
-
-        res.render("templates/bots/staffActions/remove", {
-            title: res.__("page.bots.hide.title"),
-            icon: "eye-slash",
-            subtitle: res.__("page.bots.hide.subtitle", bot.name),
+        renderStaffForm(
             req,
-            redirect: `/bots/${bot._id}`
-        });
+            res,
+            "bot",
+            "hide",
+            "eye-slash",
+            req.attached.bot!
+        );
     }
 }
 
@@ -140,46 +108,22 @@ export class PostModHideBot extends AuthedPathRoute<"post"> {
 
     async handle(req: AuthedRequest, res: e.Response, next: e.NextFunction) {
         const bot = req.attached.bot!;
-        if (bot.status.approved === false)
-            return renderStatus(
-                req,
-                res,
-                400,
-                res.__("common.error.bot.inQueueHide")
-            );
 
-        if (reasonMissing(req, res)) return;
+        if (inQueue(req, res) || reasonMissing(req, res)) return;
 
-        await global.db.collection("bots").updateOne(
-            { _id: req.params.id },
+        await updateRecord(
+            req,
+            "bot",
+            req.params.id,
+            { "status.modHidden": true },
             {
-                $set: {
-                    "status.modHidden": true
-                }
-            }
+                type: "MOD_HIDE_BOT",
+                ...postedReason(req, "bot")
+            },
+            { staffAction: "modHidden" }
         );
 
-        await recordStaffAction(req.user.id, "Bots", "modHidden");
-
-        const type = botType(req.body.type);
-
-        await recordAudit({
-            type: "MOD_HIDE_BOT",
-            executor: req.user.id,
-            target: req.params.id,
-            reason: req.body.reason || "None specified.",
-            reasonType: type
-        });
-
-        await botCache.updateBot(req.params.id);
-
-        await logListingEvent(req, "bot", "hidden", bot, {
-            reason: req.body.reason
-        });
-
-        await messageListingOwner(bot.owner.id, "bot", "hidden", bot, {
-            reason: req.body.reason
-        });
+        await announceStaffAction(req, "bot", "hidden", bot);
 
         res.redirect(`/bots/${bot._id}`);
     }
@@ -197,39 +141,31 @@ export class GetModUnhideBot extends AuthedPathRoute<"get"> {
 
     async handle(req: AuthedRequest, res: e.Response, next: e.NextFunction) {
         const bot = req.attached.bot!;
-        if (!bot.status.modHidden)
-            return renderStatus(
+
+        if (
+            refuseIf(
+                !bot.status.modHidden,
                 req,
                 res,
-                400,
-                res.__("common.error.bot.notHidden")
-            );
+                "common.error.bot.notHidden"
+            )
+        )
+            return;
 
-        await global.db.collection("bots").updateOne(
-            { _id: req.params.id },
-            {
-                $set: {
-                    "status.modHidden": false
-                }
-            }
+        await updateRecord(
+            req,
+            "bot",
+            req.params.id,
+            { "status.modHidden": false },
+            { type: "MOD_UNHIDE_BOT" },
+            { staffAction: "other" }
         );
-
-        await recordStaffAction(req.user.id, "Bots");
 
         logListingEvent(req, "bot", "unhidden", bot).catch((e) => {
             console.error(e);
         });
 
         await messageListingOwner(bot.owner.id, "bot", "unhidden", bot);
-
-        await recordAudit({
-            type: "MOD_UNHIDE_BOT",
-            executor: req.user.id,
-            target: req.params.id,
-            reason: "None specified."
-        });
-
-        await botCache.updateBot(req.params.id);
 
         res.redirect(`/bots/${req.params.id}`);
     }

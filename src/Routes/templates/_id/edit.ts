@@ -19,32 +19,25 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import { AuthedPathRoute } from "../../route.ts";
 import type { Response } from "express";
-
-import * as discord from "../../../Util/Services/discord/index.ts";
 import * as permission from "../../../Util/Middleware/permissions.ts";
-import { listingCodeError } from "../../../Util/Function/listings/listingCode.ts";
-import * as templateCache from "../../../Util/Services/cache/templateCaching.ts";
 import { variables } from "../../../Util/Middleware/variables.ts";
-import type { APITemplate, DiscordAPIError } from "discord.js";
-import { RESTJSONErrorCodes, Routes } from "discord.js";
 import {
     templateExists,
     templateExistsJson
 } from "../../../Util/Middleware/checks.ts";
 import { sanitizeMinimalHtmlEscaped } from "../../../Util/Function/web/sanitize.ts";
 import { logListingEvent } from "../../../Util/Function/listings/websiteLog.ts";
-import { communityTags } from "../../../Util/Function/servers/serverListing.ts";
+import { communityTags } from "../../../Util/Function/listings/listing.ts";
 import {
-    discordErrorJson,
-    jsonError,
-    jsonOk
-} from "../../../Util/Function/web/responses.ts";
+    templateListingErrors,
+    withTemplate
+} from "../../../Util/Function/templates/templateListing.ts";
+import { jsonError, jsonOk } from "../../../Util/Function/web/responses.ts";
 import {
-    editedTemplateAuditAfter,
     editedTemplateAuditBefore,
     editedTemplateFields
 } from "../../../Util/Function/templates/templateRecords.ts";
-import { recordAudit } from "../../../Util/Function/staff/recordAudit.ts";
+import { updateRecord } from "../../../Util/Function/common/records.ts";
 
 export class GetEditTemplate extends AuthedPathRoute<"get"> {
     constructor() {
@@ -94,95 +87,46 @@ export class PostEditTemplate extends AuthedPathRoute<"post"> {
     }
 
     async handle(req: AuthedRequest, res: Response) {
-        let error = false;
-        let errors = [];
-
-        const dbTemplate: delTemplate = req.attached.template!;
+        const dbTemplate = req.attached.template!;
 
         res.locals.premidPageInfo = res.__(
             "premid.templates.edit",
             dbTemplate.name
         );
 
-        const codeError = listingCodeError(
-            req.body.code,
-            res,
-            "template",
-            2000
-        );
-        if (codeError) {
-            error = true;
-            errors.push(codeError);
-        }
+        const errors = templateListingErrors(req.body, res);
+        if (errors.length > 0) return jsonError(res, 400, errors);
 
-        let linkToServerPage = false;
-        if (req.body.ltsp === "on") linkToServerPage = true;
+        const linkToServerPage = req.body.ltsp === "on";
+        const tags = communityTags(req.body);
 
-        if (!req.body.shortDescription) {
-            error = true;
-            errors.push(res.__("common.error.listing.arr.shortDescRequired"));
-        } else if (req.body.shortDescription.length > 200) {
-            error = true;
-            errors.push(res.__("common.error.listing.arr.shortDescTooLong"));
-        }
-
-        let tags: string[] = communityTags(req.body);
-
-        if (error === true) return jsonError(res, 400, errors);
-
-        await discord
-            .restGet<APITemplate>(Routes.template(req.body.code))
-            .then(async (template: APITemplate) => {
-                await global.db.collection("templates").updateOne(
-                    { _id: req.params.id },
-                    {
-                        $set: editedTemplateFields(
-                            req,
-                            template,
-                            dbTemplate,
-                            tags,
-                            linkToServerPage
-                        )
-                    }
-                );
-
-                await logListingEvent(req, "template", "edited", {
-                    _id: template.code,
-                    name: template.name
-                });
-
-                await recordAudit({
-                    type: "EDIT_TEMPLATE",
-                    executor: req.user.id,
-                    target: req.params.id,
-                    reason: "None specified.",
-                    details: {
-                        new: editedTemplateAuditAfter(
-                            req,
-                            template,
-                            dbTemplate,
-                            tags,
-                            linkToServerPage
-                        ),
-                        old: editedTemplateAuditBefore(
-                            template,
-                            dbTemplate,
-                            linkToServerPage
-                        )
-                    }
-                });
-
-                await templateCache.updateTemplate(req.params.id);
-
-                return jsonOk(res, { id: template.code });
-            })
-            .catch((error: DiscordAPIError) =>
-                discordErrorJson(
-                    res,
-                    error,
-                    RESTJSONErrorCodes.UnknownGuildTemplate,
-                    res.__("common.error.template.arr.invite.invalid")
-                )
+        await withTemplate(req, res, async (template) => {
+            const fields = editedTemplateFields(
+                req,
+                template,
+                dbTemplate,
+                tags,
+                linkToServerPage
             );
+
+            await updateRecord(req, "template", req.params.id, fields, {
+                type: "EDIT_TEMPLATE",
+                details: {
+                    new: { ...fields, fromGuild: dbTemplate.fromGuild },
+                    old: editedTemplateAuditBefore(
+                        template,
+                        dbTemplate,
+                        linkToServerPage
+                    )
+                }
+            });
+
+            await logListingEvent(req, "template", "edited", {
+                _id: template.code,
+                name: template.name
+            });
+
+            return jsonOk(res, { id: template.code });
+        });
     }
 }

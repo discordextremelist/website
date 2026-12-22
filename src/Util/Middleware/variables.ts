@@ -23,7 +23,7 @@ import color from "color";
 import settings from "../../../settings.json" with { type: "json" };
 import pkg from "../../../package.json" with { type: "json" };
 import * as announcementCache from "../Services/cache/announcementCaching.ts";
-import * as userCache from "../Services/cache/userCaching.ts";
+import { userCache } from "../Services/cache/caches.ts";
 import * as banList from "../Services/access/banned.ts";
 import { URLSearchParams } from "url";
 import { themes } from "../../../@types/enums.ts";
@@ -165,7 +165,7 @@ export const variables = async (
 
     if (req.user) {
         const user =
-            (await userCache.getUser(req.user.id)) ??
+            (await userCache.get(req.user.id)) ??
             (await global.db
                 .collection<delUser>("users")
                 .findOne({ _id: req.user.id }));

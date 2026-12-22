@@ -6,7 +6,6 @@ import {
     auth
 } from "../../../Util/Middleware/permissions.ts";
 import e from "express";
-import * as botCache from "../../../Util/Services/cache/botCaching.ts";
 import { botExists } from "../../../Util/Middleware/checks.ts";
 import { sendSource } from "../../../Util/Function/staff/adminSource.ts";
 import { sendReport } from "../../../Util/Function/listings/report.ts";
@@ -17,7 +16,7 @@ export class SrcRoute extends AuthedPathRoute<"get"> {
     }
 
     async handle(req: AuthedRequest, res: e.Response, next: e.NextFunction) {
-        return sendSource(req, res, "bots", botCache.getBot);
+        return sendSource(req, res, "bot");
     }
 }
 

@@ -21,7 +21,6 @@ import { AuthedPathRoute } from "../../route.ts";
 import type { Response } from "express";
 import { variables } from "../../../Util/Middleware/variables.ts";
 import * as permission from "../../../Util/Middleware/permissions.ts";
-import * as userCache from "../../../Util/Services/cache/userCaching.ts";
 import { sendSource } from "../../../Util/Function/staff/adminSource.ts";
 
 export class UserSrc extends AuthedPathRoute<"get"> {
@@ -35,7 +34,7 @@ export class UserSrc extends AuthedPathRoute<"get"> {
     }
 
     async handle(req: AuthedRequest, res: Response) {
-        return sendSource(req, res, "users", userCache.getUser);
+        return sendSource(req, res, "user");
     }
 }
 

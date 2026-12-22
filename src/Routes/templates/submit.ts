@@ -19,22 +19,16 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import { AuthedPathRoute } from "../route.ts";
 import type { Response } from "express";
-import * as discord from "../../Util/Services/discord/index.ts";
 import * as permission from "../../Util/Middleware/permissions.ts";
-import { listingCodeError } from "../../Util/Function/listings/listingCode.ts";
-import * as templateCache from "../../Util/Services/cache/templateCaching.ts";
 import { variables } from "../../Util/Middleware/variables.ts";
-import type { APITemplate, DiscordAPIError } from "discord.js";
-import { RESTJSONErrorCodes, Routes } from "discord.js";
-import { logListingEvent } from "../../Util/Function/listings/websiteLog.ts";
-import { communityTags } from "../../Util/Function/servers/serverListing.ts";
+import { addListing } from "../../Util/Function/listings/addListing.ts";
+import { communityTags } from "../../Util/Function/listings/listing.ts";
 import {
-    discordErrorJson,
-    jsonError,
-    jsonOk
-} from "../../Util/Function/web/responses.ts";
+    templateListingErrors,
+    withTemplate
+} from "../../Util/Function/templates/templateListing.ts";
+import { jsonError } from "../../Util/Function/web/responses.ts";
 import { submittedTemplate } from "../../Util/Function/templates/templateRecords.ts";
-import { recordAudit } from "../../Util/Function/staff/recordAudit.ts";
 
 export class GetSubmitTemplate extends AuthedPathRoute<"get"> {
     constructor() {
@@ -60,74 +54,27 @@ export class PostSubmitTemplate extends AuthedPathRoute<"post"> {
     async handle(req: AuthedRequest, res: Response) {
         res.locals.premidPageInfo = res.__("premid.templates.submit");
 
-        let error = false;
-        let errors: string[] = [];
-
-        const codeError = listingCodeError(
-            req.body.code,
-            res,
-            "template",
-            2000
-        );
-        if (codeError) {
-            error = true;
-            errors.push(codeError);
-        }
-
-        const templateExists: delTemplate | null = await global.db
+        // Someone submitting a listed template only hears about that.
+        const listed = await global.db
             .collection<delTemplate>("templates")
             .findOne({ _id: req.body.code });
-        if (templateExists)
+        if (listed)
             return jsonError(res, 409, [
                 res.__("common.error.template.conflict")
             ]);
 
-        if (!req.body.shortDescription) {
-            error = true;
-            errors.push(res.__("common.error.listing.arr.shortDescRequired"));
-        } else if (req.body.shortDescription.length > 200) {
-            error = true;
-            errors.push(res.__("common.error.listing.arr.shortDescTooLong"));
-        }
+        const errors = templateListingErrors(req.body, res);
+        if (errors.length > 0) return jsonError(res, 400, errors);
 
-        let tags: string[] = communityTags(req.body);
+        const tags = communityTags(req.body);
 
-        if (error === true) return jsonError(res, 400, errors);
-
-        await discord
-            .restGet<APITemplate>(Routes.template(req.body.code))
-            .then(async (template: APITemplate) => {
-                await global.db
-                    .collection<delTemplate>("templates")
-                    .insertOne(submittedTemplate(req, template, tags));
-
-                await logListingEvent(req, "template", "added", {
-                    _id: template.code,
-                    name: template.name
-                });
-
-                await recordAudit({
-                    type: "SUBMIT_TEMPLATE",
-                    executor: req.user.id,
-                    reason: "None specified.",
-                    details: {
-                        new: submittedTemplate(req, template, tags)
-                    }
-                });
-
-                await templateCache.updateTemplate(template.code);
-
-                await discord.postWebMetric("template");
-
-                return jsonOk(res, { id: template.code });
-            })
-            .catch((error: DiscordAPIError) =>
-                discordErrorJson(
-                    res,
-                    error,
-                    RESTJSONErrorCodes.UnknownGuildTemplate,
-                    res.__("common.error.template.arr.invite.invalid")
-                )
-            );
+        await withTemplate(req, res, (template) =>
+            addListing(
+                req,
+                res,
+                "template",
+                submittedTemplate(req, template, tags)
+            )
+        );
     }
 }

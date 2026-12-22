@@ -19,16 +19,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import { AuthedPathRoute } from "../../route.ts";
 import type { Response } from "express";
-import * as discord from "../../../Util/Services/discord/index.ts";
 import * as permission from "../../../Util/Middleware/permissions.ts";
-import * as templateCache from "../../../Util/Services/cache/templateCaching.ts";
 import { variables } from "../../../Util/Middleware/variables.ts";
-import { templateType } from "../../../Util/Function/staff/audit.ts";
 import { templateExists } from "../../../Util/Middleware/checks.ts";
-import { logListingEvent } from "../../../Util/Function/listings/websiteLog.ts";
-import { reasonMissing } from "../../../Util/Function/staff/staffActions.ts";
-import { recordAudit } from "../../../Util/Function/staff/recordAudit.ts";
-import { messageListingOwner } from "../../../Util/Function/listings/ownerMessage.ts";
+import {
+    removeListing,
+    renderStaffForm
+} from "../../../Util/Function/staff/staffActions.ts";
 
 export class GetRemoveTemplate extends AuthedPathRoute<"get"> {
     constructor() {
@@ -41,19 +38,14 @@ export class GetRemoveTemplate extends AuthedPathRoute<"get"> {
     }
 
     async handle(req: AuthedRequest, res: Response) {
-        const template: delTemplate | undefined = req.attached.template!;
-
-        res.locals.premidPageInfo = res.__(
-            "premid.templates.remove",
-            template.name
+        renderStaffForm(
+            req,
+            res,
+            "template",
+            "remove",
+            "trash",
+            req.attached.template!
         );
-
-        res.render("templates/serverTemplates/staffActions/remove", {
-            title: res.__("page.templates.remove.title"),
-            subtitle: res.__("page.templates.remove.subtitle", template.name),
-            removingTemplate: template,
-            req
-        });
     }
 }
 
@@ -68,40 +60,6 @@ export class PostRemoveTemplate extends AuthedPathRoute<"post"> {
     }
 
     async handle(req: AuthedRequest, res: Response) {
-        const template: delTemplate | undefined = req.attached.template!;
-
-        if (reasonMissing(req, res)) return;
-
-        await global.db
-            .collection("templates")
-            .deleteOne({ _id: req.params.id });
-
-        const type = templateType(req.body.type);
-
-        await recordAudit({
-            type: "REMOVE_TEMPLATE",
-            executor: req.user.id,
-            target: req.params.id,
-            reason: req.body.reason || "None specified.",
-            reasonType: type
-        });
-
-        await templateCache.deleteTemplate(req.params.id);
-
-        await logListingEvent(req, "template", "removed", template, {
-            reason: req.body.reason
-        });
-
-        await messageListingOwner(
-            template.owner.id,
-            "template",
-            "removed",
-            template,
-            { reason: req.body.reason }
-        );
-
-        await discord.postWebMetric("template");
-
-        res.redirect("/templates");
+        await removeListing(req, res, "template", req.attached.template!);
     }
 }

@@ -1,8 +1,7 @@
 import { PathRoute } from "../../route.ts";
 import e from "express";
 import { variables } from "../../../Util/Middleware/variables.ts";
-import * as botCache from "../../../Util/Services/cache/botCaching.ts";
-import * as userCache from "../../../Util/Services/cache/userCaching.ts";
+import { botCache, userCache } from "../../../Util/Services/cache/caches.ts";
 import * as discord from "../../../Util/Services/discord/index.ts";
 import sanitizeHtml from "sanitize-html";
 
@@ -11,7 +10,7 @@ import { PresenceUpdateStatus, UserFlags } from "discord.js";
 import { isURL, parseScopes } from "../../../Util/Function/listings/listing.ts";
 import { renderStatus } from "../../../Util/Function/web/responses.ts";
 import * as functions from "../../../Util/Function/web/viewHelpers.ts";
-import { botExists } from "../../../Util/Middleware/checks.ts";
+import { SERVER_IDS } from "../../../Util/Function/web/viewHelpers.ts";
 import { sanitizeBotHtml } from "../../../Util/Function/web/sanitize.ts";
 import { renderLongDescription } from "../../../Util/Function/web/markdown.ts";
 
@@ -27,28 +26,15 @@ export class GetBot extends PathRoute<"get"> {
             template: false
         };
 
-        let bot: delBot | null | undefined = await botCache.getBot(
-            req.params.id
-        );
-
-        if (!bot) {
-            bot = await global.db
+        const bot =
+            (await botCache.find(req.params.id)) ??
+            (await global.db
                 .collection<delBot>("bots")
-                .findOne({ _id: req.params.id });
-            if (!bot) {
-                bot = await global.db
-                    .collection<delBot>("bots")
-                    .findOne({ vanityUrl: req.params.id });
-                if (!bot)
-                    return renderStatus(
-                        req,
-                        res,
-                        404,
-                        res.__("common.error.bot.404"),
-                        { pageType: { server: false, bot: false } }
-                    );
-            }
-        }
+                .findOne({ vanityUrl: req.params.id }));
+        if (!bot)
+            return renderStatus(req, res, 404, res.__("common.error.bot.404"), {
+                pageType: { server: false, bot: false }
+            });
 
         if (
             bot.status.archived &&
@@ -65,12 +51,7 @@ export class GetBot extends PathRoute<"get"> {
 
         res.locals.premidPageInfo = res.__("premid.bots.view", bot.name);
 
-        let botOwner = await userCache.getUser(bot.owner.id);
-        if (!botOwner) {
-            botOwner = await global.db
-                .collection<delUser>("users")
-                .findOne({ _id: bot.owner.id });
-        }
+        const botOwner = await userCache.find(bot.owner.id);
 
         let botStatus = await discord.getStatus(bot._id);
 
@@ -91,21 +72,16 @@ export class GetBot extends PathRoute<"get"> {
         let editorsLength = bot.editors.length;
 
         for (const editor of bot.editors) {
-            const user = await userCache.getUser(editor);
+            const user = await userCache.get(editor);
             looped += 1;
 
             if (user) {
-                editorsLength !== looped
-                    ? (editors += `<a class="has-text-white" href="${
-                          settings.website.url
-                      }${res.locals.linkPrefix}/users/${user._id}">${
-                          sen(user.fullUsername) || "Unknown#0000"
-                      }</a>,&nbsp;`)
-                    : (editors += `<a class="has-text-white" href="${
-                          settings.website.url
-                      }${res.locals.linkPrefix}/users/${user._id}">${
-                          sen(user.fullUsername) || "Unknown#0000"
-                      }</a>`);
+                editors += `<a class="has-text-white" href="${
+                    settings.website.url
+                }${res.locals.linkPrefix}/users/${user._id}">${
+                    sen(user.fullUsername) || "Unknown#0000"
+                }</a>`;
+                if (editorsLength !== looped) editors += ",&nbsp;";
             } else {
                 if (editorsLength === looped)
                     editors = editors.substring(0, editors.length - 2);
@@ -124,9 +100,7 @@ export class GetBot extends PathRoute<"get"> {
             longDesc: clean,
             botOwner: botOwner,
             botStatus: botStatus,
-            mainServer: settings.guild.main,
-            staffServer: settings.guild.staff,
-            botServer: settings.guild.bot,
+            ...SERVER_IDS,
             webUrl: settings.website.url,
             req: req,
             editors,

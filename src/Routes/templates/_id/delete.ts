@@ -19,13 +19,10 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import { AuthedPathRoute } from "../../route.ts";
 import type { Response } from "express";
-import * as discord from "../../../Util/Services/discord/index.ts";
 import * as permission from "../../../Util/Middleware/permissions.ts";
-import * as templateCache from "../../../Util/Services/cache/templateCaching.ts";
 import { variables } from "../../../Util/Middleware/variables.ts";
 import { templateExists } from "../../../Util/Middleware/checks.ts";
-import { logListingEvent } from "../../../Util/Function/listings/websiteLog.ts";
-import { recordAudit } from "../../../Util/Function/staff/recordAudit.ts";
+import { deleteOwnListing } from "../../../Util/Function/users/ownedListings.ts";
 
 export class DeleteTemplate extends AuthedPathRoute<"get"> {
     constructor() {
@@ -41,25 +38,6 @@ export class DeleteTemplate extends AuthedPathRoute<"get"> {
     }
 
     async handle(req: AuthedRequest, res: Response) {
-        const template: delTemplate | undefined = req.attached.template!;
-
-        await logListingEvent(req, "template", "deleted", template);
-
-        await global.db
-            .collection("templates")
-            .deleteOne({ _id: req.params.id });
-
-        await recordAudit({
-            type: "DELETE_TEMPLATE",
-            executor: req.user.id,
-            target: req.params.id,
-            reason: "None specified."
-        });
-
-        await templateCache.deleteTemplate(req.params.id);
-
-        await discord.postWebMetric("template");
-
-        res.redirect("/users/@me");
+        await deleteOwnListing(req, res, "template", req.attached.template!);
     }
 }

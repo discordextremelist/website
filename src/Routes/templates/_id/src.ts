@@ -20,11 +20,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import { AuthedPathRoute } from "../../route.ts";
 import type { Response } from "express";
 import * as permission from "../../../Util/Middleware/permissions.ts";
-import * as templateCache from "../../../Util/Services/cache/templateCaching.ts";
 import { variables } from "../../../Util/Middleware/variables.ts";
-import { jsonErrorMessage } from "../../../Util/Function/web/responses.ts";
 import { sendSource } from "../../../Util/Function/staff/adminSource.ts";
-import { sendReport } from "../../../Util/Function/listings/report.ts";
+import { reportCached } from "../../../Util/Function/listings/report.ts";
 
 export class TemplateSrc extends AuthedPathRoute<"get"> {
     constructor() {
@@ -37,7 +35,7 @@ export class TemplateSrc extends AuthedPathRoute<"get"> {
     }
 
     async handle(req: AuthedRequest, res: Response) {
-        return sendSource(req, res, "templates", templateCache.getTemplate);
+        return sendSource(req, res, "template");
     }
 }
 
@@ -47,11 +45,6 @@ export class ReportTemplate extends AuthedPathRoute<"post"> {
     }
 
     async handle(req: AuthedRequest, res: Response) {
-        const template = await templateCache.getTemplate(req.params.id);
-
-        if (!template)
-            return jsonErrorMessage(res, 404, res.__("common.error.bot.404"));
-
-        return sendReport(req, res, template, "template");
+        return reportCached(req, res, "template");
     }
 }

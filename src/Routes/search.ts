@@ -25,10 +25,12 @@ import path from "path";
 import * as ejs from "ejs";
 import settings from "../../settings.json" with { type: "json" };
 
-import * as botCache from "../Util/Services/cache/botCaching.ts";
-import * as userCache from "../Util/Services/cache/userCaching.ts";
-import * as serverCache from "../Util/Services/cache/serverCaching.ts";
-import * as templateCache from "../Util/Services/cache/templateCaching.ts";
+import {
+    botCache,
+    userCache,
+    serverCache,
+    templateCache
+} from "../Util/Services/cache/caches.ts";
 import { variables } from "../Util/Middleware/variables.ts";
 import type { ParsedQs } from "qs";
 import { jsonErrorMessage } from "../Util/Function/web/responses.ts";
@@ -69,15 +71,13 @@ router.post("/", variables, async (req: Request, res: Response) => {
         }
     }
     const [users, bots, servers, templates] = await Promise.all([
-        isStaff ? await userCache.getAllUsers() : [],
-        only.length < 1 || only.includes("bots")
-            ? await botCache.getAllBots()
-            : [],
+        isStaff ? await userCache.getAll() : [],
+        only.length < 1 || only.includes("bots") ? await botCache.getAll() : [],
         only.length < 1 || only.includes("servers")
-            ? await serverCache.getAllServers()
+            ? await serverCache.getAll()
             : [],
         only.length < 1 || only.includes("templates")
-            ? await templateCache.getAllTemplates()
+            ? await templateCache.getAll()
             : []
     ]);
     let results = chunk(

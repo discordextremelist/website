@@ -3,26 +3,24 @@ import { variables } from "../../../Util/Middleware/variables.ts";
 import * as permission from "../../../Util/Middleware/permissions.ts";
 import e from "express";
 
-import * as libraryCache from "../../../Util/Services/cache/libCaching.ts";
-import settings from "../../../../settings.json" with { type: "json" };
 import { type APIApplication } from "discord.js";
 
-import * as botCache from "../../../Util/Services/cache/botCaching.ts";
-import { blacklistCheck } from "../../../Util/Services/access/blacklist.ts";
 import { botExists } from "../../../Util/Middleware/checks.ts";
 import { sanitizeBotHtml } from "../../../Util/Function/web/sanitize.ts";
 import { logListingEvent } from "../../../Util/Function/listings/websiteLog.ts";
 import { jsonError, jsonOk } from "../../../Util/Function/web/responses.ts";
 import {
+    renderBotEditForm,
     validateBotListing,
-    withPublicApp
+    withPublicApp,
+    formAppId
 } from "../../../Util/Function/bots/botListing.ts";
 import {
     botAuditAfter,
     botAuditBefore,
     editedBotFields
 } from "../../../Util/Function/bots/botRecords.ts";
-import { recordAudit } from "../../../Util/Function/staff/recordAudit.ts";
+import { updateRecord } from "../../../Util/Function/common/records.ts";
 
 export class GetEdit extends AuthedPathRoute<"get"> {
     constructor() {
@@ -39,22 +37,7 @@ export class GetEdit extends AuthedPathRoute<"get"> {
     async handle(req: AuthedRequest, res: e.Response, next: e.NextFunction) {
         const bot = req.attached.bot!;
 
-        res.locals.premidPageInfo = res.__("premid.bots.edit", bot.name);
-
-        const clean = sanitizeBotHtml(bot.longDesc);
-
-        res.render("templates/bots/edit", {
-            title: res.__("page.bots.edit.title"),
-            subtitle: res.__("page.bots.edit.subtitle", bot.name),
-            libraries: libraryCache.getLibs(),
-            languages: libraryCache.getLanguages(),
-            settings,
-            bot: bot,
-            editors: bot.editors ? bot.editors.join(" ") : "",
-            req,
-            resubmit: false,
-            longDesc: clean
-        });
+        renderBotEditForm(req, res, bot, "edit", sanitizeBotHtml(bot.longDesc));
     }
 }
 
@@ -82,25 +65,20 @@ export class PostEdit extends AuthedPathRoute<"post"> {
         });
         if (errors.length > 0) return jsonError(res, 400, errors);
 
-        withPublicApp(req, res, async (app: APIApplication) => {
-            await global.db.collection("bots").updateOne(
-                { _id: req.params.id },
+        withPublicApp(res, formAppId(req), async (app: APIApplication) => {
+            await updateRecord(
+                req,
+                "bot",
+                req.params.id,
+                editedBotFields(req, app, form),
                 {
-                    $set: editedBotFields(req, app, form)
+                    type: "EDIT_BOT",
+                    details: {
+                        old: botAuditBefore(req, bot),
+                        new: botAuditAfter(req, app, form)
+                    }
                 }
             );
-
-            await recordAudit({
-                type: "EDIT_BOT",
-                executor: req.user.id,
-                target: req.params.id,
-                reason: "None specified.",
-                details: {
-                    old: botAuditBefore(req, bot),
-                    new: botAuditAfter(req, app, form)
-                }
-            });
-            await botCache.updateBot(req.params.id);
 
             logListingEvent(
                 req,

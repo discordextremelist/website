@@ -3,9 +3,8 @@ import { variables } from "../../../Util/Middleware/variables.ts";
 import * as permission from "../../../Util/Middleware/permissions.ts";
 import * as checks from "../../../Util/Middleware/checks.ts";
 import e from "express";
-import * as botCache from "../../../Util/Services/cache/botCaching.ts";
 import { renderStatus } from "../../../Util/Function/web/responses.ts";
-import { recordAudit } from "../../../Util/Function/staff/recordAudit.ts";
+import { updateRecord } from "../../../Util/Function/common/records.ts";
 
 export class TransferOwner extends AuthedPathRoute<"post"> {
     constructor() {
@@ -31,29 +30,17 @@ export class TransferOwner extends AuthedPathRoute<"post"> {
                 res.__("common.error.bot.transferOwnership.422")
             );
 
-        await global.db.collection("bots").updateOne(
-            { _id: req.params.id },
+        await updateRecord(
+            req,
+            "bot",
+            req.params.id,
+            { owner: { id: req.body.newOwner } },
             {
-                $set: {
-                    owner: {
-                        id: req.body.newOwner
-                    }
-                }
+                type: "MODIFY_OWNER",
+                reason: req.body.reason,
+                details: { old: bot.owner.id, new: req.body.newOwner }
             }
         );
-
-        await recordAudit({
-            type: "MODIFY_OWNER",
-            executor: req.user.id,
-            target: req.params.id,
-            reason: req.body.reason || "None specified.",
-            details: {
-                old: bot.owner.id,
-                new: req.body.newOwner
-            }
-        });
-
-        await botCache.updateBot(req.params.id);
 
         res.redirect(`/bots/${req.params.id}`);
     }

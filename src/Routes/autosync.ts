@@ -17,12 +17,13 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import express from "express";
+import express, { type Response } from "express";
 import * as discord from "../Util/Services/discord/index.ts";
-import * as botCache from "../Util/Services/cache/botCaching.ts";
-import * as serverCache from "../Util/Services/cache/serverCaching.ts";
-import * as templateCache from "../Util/Services/cache/templateCaching.ts";
-import * as userCache from "../Util/Services/cache/userCaching.ts";
+import {
+    caches,
+    type ListingKind,
+    userCache
+} from "../Util/Services/cache/caches.ts";
 import { OAuth2Scopes, Routes } from "discord.js";
 import type {
     APITemplate,
@@ -35,246 +36,187 @@ import {
     fetchSlashCommands,
     fetchUserFlags
 } from "../Util/Function/bots/botListing.ts";
+import { syncedBotFields } from "../Util/Function/bots/botRecords.ts";
 import { syncedServerFields } from "../Util/Function/servers/serverRecords.ts";
 import { syncedTemplateFields } from "../Util/Function/templates/templateRecords.ts";
-import { recordAudit } from "../Util/Function/staff/recordAudit.ts";
+import { deleteRecord, saveSync } from "../Util/Function/common/records.ts";
 import { messageListingOwner } from "../Util/Function/listings/ownerMessage.ts";
 
 const router = express.Router();
 
-const getNext = (arr: string[], id: string) => {
-    const index = arr.indexOf(id);
+/** Who AutoSync is in the audit log and the website log. */
+const AUTOSYNC = "AutoSync";
 
-    let nextIndex: number;
-    if (index === arr.length - 1) {
-        nextIndex = 0;
-    } else nextIndex = index + 1;
+/**
+ * Sync one cached `kind` record with Discord, going through them in ID order,
+ * one each time, and then starting again. `field` is where Redis keeps the
+ * next one's ID.
+ */
+async function syncNext<T extends { _id: string }>(
+    res: Response,
+    kind: ListingKind,
+    field: string,
+    sync: (record: T, id: string) => Promise<void>
+) {
+    const { name } = caches[kind];
+    const next = await global.redis?.hget("autosync", field);
 
-    return arr[nextIndex];
-};
-
-router.get("/bots", async (_req, res) => {
-    let id = await global.redis?.hget("autosync", "nextBot");
-
-    const ids = (await global.redis?.hkeys("bots")).sort();
+    const ids = (await global.redis?.hkeys(name)).sort();
     if (!ids) return res.sendStatus(503);
 
-    if (!id) id = ids[0];
+    const id = next || ids[0];
 
-    const botExists: delBot | null = await global.db
-        .collection<delBot>("bots")
+    const record = await global.db
+        .collection<{ _id: string }>(name)
         .findOne({ _id: id });
+    if (record) await sync(record as T, id);
 
-    if (botExists)
-        try {
-            const app = (await discord.bot.rest.get(
-                `/applications/${botExists.clientID || id}/rpc`
-            )) as APIApplication;
-            let commands: APIApplicationCommand[] = botExists.commands || [];
+    const index = ids.indexOf(id);
+    await global.redis?.hset(
+        "autosync",
+        field,
+        ids[index === ids.length - 1 ? 0 : index + 1]
+    );
 
-            if (botExists.scopes?.slashCommands) {
-                // Fall back to the database on a cache miss, like the
-                // variables middleware. If the owner can't be found at all,
-                // only the command refresh is skipped; the rest still syncs.
-                const owner =
-                    (await userCache.getUser(botExists.owner.id)) ??
-                    (await global.db
-                        .collection<delUser>("users")
-                        .findOne({ _id: botExists.owner.id }));
+    res.sendStatus(200);
+}
 
-                if (
-                    owner?.auth?.scopes?.includes(
-                        OAuth2Scopes.ApplicationsCommandsUpdate
-                    )
+/**
+ * Delete a server or template that Discord no longer has, and tell the website
+ * log and `ownerId`. Each is given its own wording of the reason.
+ */
+async function removeGone(
+    kind: "server" | "template",
+    listing: { _id: string; name: string },
+    ownerId: string,
+    entry: { reason: string; reasonType: number },
+    logReason: string,
+    ownerReason: string
+) {
+    await deleteRecord(AUTOSYNC, kind, listing._id, {
+        type: kind === "server" ? "REMOVE_SERVER" : "REMOVE_TEMPLATE",
+        ...entry
+    });
+
+    await logListingEvent(`${AUTOSYNC} System`, kind, "removed", listing, {
+        reason: logReason
+    });
+
+    await messageListingOwner(ownerId, kind, "removed", listing, {
+        reason: ownerReason
+    });
+
+    await discord.postWebMetric(kind);
+}
+
+async function syncBot(bot: delBot, id: string) {
+    try {
+        const app = (await discord.bot.rest.get(
+            `/applications/${bot.clientID || id}/rpc`
+        )) as APIApplication;
+        let commands: APIApplicationCommand[] = bot.commands || [];
+
+        if (bot.scopes?.slashCommands) {
+            // If the owner can't be found at all, only the command refresh is
+            // skipped; the rest still syncs.
+            const owner = await userCache.find(bot.owner.id);
+
+            if (
+                owner?.auth?.scopes?.includes(
+                    OAuth2Scopes.ApplicationsCommandsUpdate
                 )
-                    // Refresh errors are ignored here: there's no one to show
-                    // them to.
-                    commands = await fetchSlashCommands(
-                        owner,
-                        true,
-                        app.id,
-                        commands
-                    );
-            }
-
-            const userFlags = await fetchUserFlags(botExists.scopes?.bot, id);
-
-            await global.db.collection("bots").updateOne(
-                { _id: id },
-                {
-                    $set: {
-                        name: app.name,
-                        icon: {
-                            hash: app.icon,
-                            url: `https://cdn.discordapp.com/app-icons/${app.id}/${app.icon}`
-                        },
-                        commands,
-                        userFlags
-                    } satisfies Partial<delBot>
-                }
-            );
-
-            await botCache.updateBot(id);
-
-            if (app.bot_public === false) throw "Bot is not public";
-        } catch (e) {
-            if (!botExists.status.archived && !botExists.status.siteBot)
-                await discord.channels.alerts.send(
-                    `${settings.emoji.warn} failed to autosync bot **${botExists.name}** \`(${id})\`: ${e}\n<${settings.website.url}/bots/${id}>`
+            )
+                // Refresh errors are ignored here: there's no one to show
+                // them to.
+                commands = await fetchSlashCommands(
+                    owner,
+                    true,
+                    app.id,
+                    commands
                 );
         }
 
-    await global.redis?.hset("autosync", "nextBot", getNext(ids, id));
+        const userFlags = await fetchUserFlags(bot.scopes?.bot, id);
 
-    res.sendStatus(200);
+        await saveSync("bot", id, {
+            ...syncedBotFields(app, commands),
+            userFlags
+        });
+
+        if (app.bot_public === false) throw "Bot is not public";
+    } catch (e) {
+        if (!bot.status.archived && !bot.status.siteBot)
+            await discord.channels.alerts.send(
+                `${settings.emoji.warn} failed to autosync bot **${bot.name}** \`(${id})\`: ${e}\n<${settings.website.url}/bots/${id}>`
+            );
+    }
+}
+
+async function syncServer(server: delServer, id: string) {
+    try {
+        const invite = await discord.fetchInvite(server.inviteCode);
+        // A group-DM invite has no guild. Throwing takes the same path as
+        // the TypeError reading invite.guild.id used to: the server is
+        // removed as having an invalid invite.
+        if (!invite.guild) throw new Error("Invite isn't for a server");
+        if (invite.guild.id !== server._id) throw 3350001; // Invite points to a different server
+        if (invite.expires_at) throw 3350002; // This invite is set to expire
+
+        await saveSync("server", id, syncedServerFields(invite, invite.guild));
+    } catch (e) {
+        if (
+            e != 3350001 &&
+            e != 3350002 &&
+            (e as { code?: unknown }).code != 10006
+        ) {
+            // https://discord.com/developers/docs/topics/opcodes-and-status-codes#json
+            const reason =
+                "Failed to autosync server, assuming the invite is invalid, for another server, or can expire.";
+
+            await removeGone(
+                "server",
+                server,
+                server.owner.id,
+                { reason, reasonType: 5 },
+                reason,
+                "Our AutoSync system has determined this server has either been deleted, or the invite provided to us has expired. If your server is still active, please repost it with a permanent invite!"
+            );
+        }
+    }
+}
+
+async function syncTemplate(stored: delTemplate, id: string) {
+    try {
+        const template = (await discord.bot.rest.get(
+            Routes.template(id)
+        )) as APITemplate;
+
+        await saveSync("template", id, syncedTemplateFields(template));
+    } catch (e) {
+        if ((e as { code?: unknown }).code == 10057)
+            // https://discord.com/developers/docs/topics/opcodes-and-status-codes#json
+            // may as well reduce the load on web mods - AJ
+            await removeGone(
+                "template",
+                stored,
+                stored.creator.id,
+                { reason: "Unknown server template (10057)", reasonType: 4 },
+                "Failed to autosync template, assuming the template is invalid.",
+                "Our AutoSync system has determined this template has been deleted from discord."
+            );
+    }
+}
+
+router.get("/bots", async (_req, res) => {
+    await syncNext(res, "bot", "nextBot", syncBot);
 });
 
 router.get("/servers", async (_req, res) => {
-    let id = await global.redis?.hget("autosync", "nextServer");
-
-    const ids = (await global.redis?.hkeys("servers")).sort();
-    if (!ids) return res.sendStatus(503);
-
-    if (!id) id = ids[0];
-
-    const server: delServer | null = await global.db
-        .collection<delServer>("servers")
-        .findOne({ _id: id });
-
-    if (server)
-        try {
-            const invite = await discord.fetchInvite(server.inviteCode);
-            // A group-DM invite has no guild. Throwing takes the same path as
-            // the TypeError reading invite.guild.id used to: the server is
-            // removed as having an invalid invite.
-            if (!invite.guild) throw new Error("Invite isn't for a server");
-            if (invite.guild.id !== server._id) throw 3350001; // Invite points to a different server
-            if (invite.expires_at) throw 3350002; // This invite is set to expire
-
-            await global.db.collection("servers").updateOne(
-                { _id: id },
-                {
-                    $set: syncedServerFields(invite, invite.guild)
-                }
-            );
-
-            await serverCache.updateServer(id);
-        } catch (e) {
-            if (
-                e != 3350001 &&
-                e != 3350002 &&
-                (e as { code?: unknown }).code != 10006
-            ) {
-                // https://discord.com/developers/docs/topics/opcodes-and-status-codes#json
-                await global.db.collection("servers").deleteOne({ _id: id });
-                await recordAudit({
-                    type: "REMOVE_SERVER",
-                    executor: "AutoSync",
-                    target: id,
-                    reason: "Failed to autosync server, assuming the invite is invalid, for another server, or can expire.",
-                    reasonType: 5
-                });
-
-                await serverCache.deleteServer(id);
-
-                await logListingEvent(
-                    "AutoSync System",
-                    "server",
-                    "removed",
-                    server,
-                    {
-                        reason: "Failed to autosync server, assuming the invite is invalid, for another server, or can expire."
-                    }
-                );
-
-                await messageListingOwner(
-                    server.owner.id,
-                    "server",
-                    "removed",
-                    server,
-                    {
-                        reason: "Our AutoSync system has determined this server has either been deleted, or the invite provided to us has expired. If your server is still active, please repost it with a permanent invite!"
-                    }
-                );
-
-                await discord.postWebMetric("server");
-            }
-        }
-
-    await global.redis?.hset("autosync", "nextServer", getNext(ids, id));
-
-    res.sendStatus(200);
+    await syncNext(res, "server", "nextServer", syncServer);
 });
 
 router.get("/templates", async (_req, res) => {
-    let id = await global.redis?.hget("autosync", "nextTemplate");
-
-    const ids = (await global.redis?.hkeys("templates")).sort();
-    if (!ids) return res.sendStatus(503);
-
-    if (!id) id = ids[0];
-
-    const dbTemplate: delTemplate | null = await global.db
-        .collection<delTemplate>("templates")
-        .findOne({ _id: id });
-
-    if (dbTemplate)
-        try {
-            const template = (await discord.bot.rest.get(
-                Routes.template(id)
-            )) as APITemplate;
-
-            await global.db.collection("templates").updateOne(
-                { _id: id },
-                {
-                    $set: syncedTemplateFields(template)
-                }
-            );
-
-            await templateCache.updateTemplate(id);
-        } catch (e) {
-            if ((e as { code?: unknown }).code == 10057) {
-                // https://discord.com/developers/docs/topics/opcodes-and-status-codes#json
-                // may as well reduce the load on web mods - AJ
-                await global.db.collection("templates").deleteOne({ _id: id });
-
-                await recordAudit({
-                    type: "REMOVE_TEMPLATE",
-                    executor: "AutoSync",
-                    target: id,
-                    reason: "Unknown server template (10057)",
-                    reasonType: 4
-                });
-
-                await templateCache.deleteTemplate(id);
-
-                await logListingEvent(
-                    "AutoSync System",
-                    "template",
-                    "removed",
-                    { _id: id, name: dbTemplate.name },
-                    {
-                        reason: "Failed to autosync template, assuming the template is invalid."
-                    }
-                );
-
-                await messageListingOwner(
-                    dbTemplate.creator.id,
-                    "template",
-                    "removed",
-                    { _id: id, name: dbTemplate.name },
-                    {
-                        reason: "Our AutoSync system has determined this template has been deleted from discord."
-                    }
-                );
-
-                await discord.postWebMetric("template");
-            }
-        }
-
-    await global.redis?.hset("autosync", "nextTemplate", getNext(ids, id));
-
-    res.sendStatus(200);
+    await syncNext(res, "template", "nextTemplate", syncTemplate);
 });
 
 export default router;

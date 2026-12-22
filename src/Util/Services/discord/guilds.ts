@@ -82,6 +82,19 @@ export async function messageMember(id: string, content: string) {
         });
 }
 
+/** Kick `member`, if there is one. A failure is logged. */
+export async function kick(member: Discord.GuildMember | void, reason: string) {
+    await member?.kick(reason).catch((e) => {
+        console.error(e);
+    });
+}
+
+/** Kick the bot `id` from the DEL servers. Does nothing in development. */
+export async function kickFromMain(id: string, reason: string) {
+    const member = await getMember(id);
+    if (!settings.website.dev) await kick(member, reason);
+}
+
 export async function getTestingGuildMember(id: string) {
     if (guilds.testing) {
         return guilds.testing.members.fetch(id).catch(() => {});

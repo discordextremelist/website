@@ -23,7 +23,6 @@ import type { APIInvite, DiscordAPIError } from "discord.js";
 import { RESTJSONErrorCodes } from "discord.js";
 import * as discord from "../../../Util/Services/discord/index.ts";
 import * as permission from "../../../Util/Middleware/permissions.ts";
-import * as serverCache from "../../../Util/Services/cache/serverCaching.ts";
 import { variables } from "../../../Util/Middleware/variables.ts";
 import {
     discordErrorPage,
@@ -35,7 +34,7 @@ import {
     syncedServerAuditBefore,
     syncedServerFields
 } from "../../../Util/Function/servers/serverRecords.ts";
-import { recordAudit } from "../../../Util/Function/staff/recordAudit.ts";
+import { updateRecord } from "../../../Util/Function/common/records.ts";
 
 export class SyncServer extends AuthedPathRoute<"get"> {
     constructor() {
@@ -43,7 +42,7 @@ export class SyncServer extends AuthedPathRoute<"get"> {
     }
 
     async handle(req: AuthedRequest, res: Response) {
-        const server: delServer | undefined = req.attached.server!;
+        const server = req.attached.server!;
 
         discord
             .fetchInvite(server.inviteCode)
@@ -58,41 +57,29 @@ export class SyncServer extends AuthedPathRoute<"get"> {
                     );
 
                 if (invite.guild.id !== server._id)
-                    return res.status(400).render("status", {
-                        res,
-                        title: res.__("common.error"),
-                        status: 404,
-                        subtitle: res.__(
-                            "common.error.server.arr.invite.sameServer"
-                        ),
+                    // Sent as a 400, though the page says 404.
+                    return renderStatus(
                         req,
-                        type: "Error"
-                    });
+                        res,
+                        400,
+                        res.__("common.error.server.arr.invite.sameServer"),
+                        { status: 404 }
+                    );
 
                 if (invite.expires_at)
                     return jsonError(res, 400, [
                         res.__("common.error.server.invite.expires")
                     ]);
 
-                await global.db.collection("servers").updateOne(
-                    { _id: req.params.id },
-                    {
-                        $set: syncedServerFields(invite, invite.guild)
-                    }
-                );
+                const fields = syncedServerFields(invite, invite.guild);
 
-                await recordAudit({
+                await updateRecord(req, "server", req.params.id, fields, {
                     type: "SYNC_SERVER",
-                    executor: req.user.id,
-                    target: req.params.id,
-                    reason: "None specified.",
                     details: {
-                        new: syncedServerFields(invite, invite.guild),
+                        new: fields,
                         old: syncedServerAuditBefore(server)
                     }
                 });
-
-                await serverCache.updateServer(req.params.id);
 
                 res.redirect(`/servers/${req.params.id}`);
             })

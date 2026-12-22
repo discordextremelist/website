@@ -21,10 +21,12 @@ import type { Request, Response } from "express";
 
 import settings from "../../../settings.json" with { type: "json" };
 
-import * as botCache from "../Services/cache/botCaching.ts";
-import * as serverCache from "../Services/cache/serverCaching.ts";
-import * as templateCache from "../Services/cache/templateCaching.ts";
-import * as userCache from "../Services/cache/userCaching.ts";
+import {
+    botCache,
+    serverCache,
+    templateCache,
+    userCache
+} from "../Services/cache/caches.ts";
 import { escapeXML } from "ejs";
 
 const base = settings.website.url;
@@ -60,10 +62,10 @@ const url = (path: string, lang: string) => {
 
 export const sitemapGenerator = async (req: Request, res: Response) => {
     const lang = req.params.lang;
-    const bots = await botCache.getAllBots();
-    const servers = await serverCache.getAllServers();
-    const templates = await templateCache.getAllTemplates();
-    const users = await userCache.getAllUsers();
+    const bots = await botCache.getAll();
+    const servers = await serverCache.getAll();
+    const templates = await templateCache.getAll();
+    const users = await userCache.getAll();
     res.set("Content-Type", "text/xml");
 
     res.send(

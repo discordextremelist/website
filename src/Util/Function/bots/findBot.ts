@@ -17,18 +17,11 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { ListingCache } from "./listingCache.ts";
+/** Matches the bot whose ID or vanity URL is `id`. */
+export const byIdOrVanity = (id: string) => ({
+    $or: [{ _id: id }, { vanityUrl: id }]
+});
 
-class TemplateCache extends ListingCache<delTemplate> {
-    constructor() {
-        super("templates");
-    }
-}
-
-const cache = new TemplateCache();
-
-export const getTemplate = (id: string) => cache.get(id);
-export const getAllTemplates = () => cache.getAll();
-export const updateTemplate = (id: string) => cache.update(id);
-export const uploadTemplates = () => cache.upload();
-export const deleteTemplate = (id: string) => cache.delete(id);
+/** The bot whose ID or vanity URL is `id`, from the database. */
+export const findBot = (id: string) =>
+    global.db.collection<delBot>("bots").findOne(byIdOrVanity(id));

@@ -24,7 +24,7 @@ import { Routes } from "discord.js";
 import * as discord from "../../../Util/Services/discord/index.ts";
 import { variables } from "../../../Util/Middleware/variables.ts";
 import * as permission from "../../../Util/Middleware/permissions.ts";
-import * as userCache from "../../../Util/Services/cache/userCaching.ts";
+import { userCache } from "../../../Util/Services/cache/caches.ts";
 import { discordErrorPage } from "../../../Util/Function/web/responses.ts";
 import { resolveMe, userExists } from "../../../Util/Middleware/checks.ts";
 import { recordAudit } from "../../../Util/Function/staff/recordAudit.ts";
@@ -83,7 +83,7 @@ export class SyncUser extends AuthedPathRoute<"get"> {
                         } satisfies Partial<delUser>
                     }
                 });
-                await userCache.updateUser(req.params.id);
+                await userCache.update(req.params.id);
 
                 res.redirect(`/users/${req.params.id}`);
             })

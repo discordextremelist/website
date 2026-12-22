@@ -20,11 +20,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import { AuthedPathRoute } from "../../route.ts";
 import type { Response } from "express";
 import * as permission from "../../../Util/Middleware/permissions.ts";
-import * as serverCache from "../../../Util/Services/cache/serverCaching.ts";
 import { variables } from "../../../Util/Middleware/variables.ts";
-import { jsonErrorMessage } from "../../../Util/Function/web/responses.ts";
 import { sendSource } from "../../../Util/Function/staff/adminSource.ts";
-import { sendReport } from "../../../Util/Function/listings/report.ts";
+import { reportCached } from "../../../Util/Function/listings/report.ts";
 
 export class ServerSrc extends AuthedPathRoute<"get"> {
     constructor() {
@@ -37,7 +35,7 @@ export class ServerSrc extends AuthedPathRoute<"get"> {
     }
 
     async handle(req: AuthedRequest, res: Response) {
-        return sendSource(req, res, "servers", serverCache.getServer);
+        return sendSource(req, res, "server");
     }
 }
 
@@ -47,11 +45,6 @@ export class ReportServer extends AuthedPathRoute<"post"> {
     }
 
     async handle(req: AuthedRequest, res: Response) {
-        const server = await serverCache.getServer(req.params.id);
-
-        if (!server)
-            return jsonErrorMessage(res, 404, res.__("common.error.bot.404"));
-
-        return sendReport(req, res, server, "server");
+        return reportCached(req, res, "server");
     }
 }

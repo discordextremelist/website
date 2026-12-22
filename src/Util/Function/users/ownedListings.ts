@@ -17,11 +17,11 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import * as botCache from "../../Services/cache/botCaching.ts";
-import * as serverCache from "../../Services/cache/serverCaching.ts";
-import * as templateCache from "../../Services/cache/templateCaching.ts";
+import type { Response } from "express";
+import { caches, type ListingKind } from "../../Services/cache/caches.ts";
+import * as discord from "../../Services/discord/index.ts";
+import { deleteRecord } from "../common/records.ts";
 import { logListingEvent } from "../listings/websiteLog.ts";
-import { recordAudit } from "../staff/recordAudit.ts";
 
 type OwnedListings = {
     bots: delBot[];
@@ -29,25 +29,21 @@ type OwnedListings = {
     templates: delTemplate[];
 };
 
+/** The documents in `kind`'s collection that `ownerId` owns. */
+const ownedBy = <T>(kind: ListingKind, ownerId: string) =>
+    global.db
+        .collection(caches[kind].name)
+        .find({ "owner.id": ownerId })
+        .toArray() as Promise<T[]>;
+
 /** Every bot, server and template `ownerId` owns, straight from the database. */
-export async function ownedListings(ownerId: string): Promise<OwnedListings> {
-    const bots: delBot[] = await global.db
-        .collection<delBot>("bots")
-        .find({ "owner.id": ownerId })
-        .toArray();
-
-    const servers: delServer[] = await global.db
-        .collection<delServer>("servers")
-        .find({ "owner.id": ownerId })
-        .toArray();
-
-    const templates: delTemplate[] = await global.db
-        .collection<delTemplate>("templates")
-        .find({ "owner.id": ownerId })
-        .toArray();
-
-    return { bots, servers, templates };
-}
+export const ownedListings = async (
+    ownerId: string
+): Promise<OwnedListings> => ({
+    bots: await ownedBy<delBot>("bot", ownerId),
+    servers: await ownedBy<delServer>("server", ownerId),
+    templates: await ownedBy<delTemplate>("template", ownerId)
+});
 
 /**
  * Delete `listings` because their owner's account is being deleted, `req`
@@ -58,50 +54,36 @@ export async function deleteListings(
     req: AuthedRequest,
     { bots, servers, templates }: OwnedListings
 ) {
-    for (const bot of bots) {
-        await global.db.collection("bots").deleteOne({ _id: bot._id });
+    const listings = { bot: bots, server: servers, template: templates };
 
-        await recordAudit({
-            type: "DELETE_BOT",
-            executor: req.user.id,
-            target: bot._id,
-            reason: "Owner deleted their data and account."
-        });
+    for (const kind of ["bot", "server", "template"] as const)
+        for (const listing of listings[kind]) {
+            await deleteRecord(req, kind, listing._id, {
+                type: DELETED[kind],
+                reason: "Owner deleted their data and account."
+            });
 
-        await botCache.deleteBot(bot._id);
+            await logListingEvent(req, kind, "deleted", listing);
+        }
+}
 
-        await logListingEvent(req, "bot", "deleted", bot);
-    }
+/** The audit type for an owner deleting each kind of listing. */
+const DELETED = {
+    bot: "DELETE_BOT",
+    server: "DELETE_SERVER",
+    template: "DELETE_TEMPLATE"
+} as const;
 
-    for (const server of servers) {
-        await global.db.collection("servers").deleteOne({ _id: server._id });
+/** The owner deleting `listing` from its page. */
+export async function deleteOwnListing(
+    req: AuthedRequest,
+    res: Response,
+    kind: ListingKind,
+    listing: { _id: string; name: string }
+) {
+    await logListingEvent(req, kind, "deleted", listing);
+    await deleteRecord(req, kind, req.params.id, { type: DELETED[kind] });
+    await discord.postWebMetric(kind);
 
-        await recordAudit({
-            type: "DELETE_SERVER",
-            executor: req.user.id,
-            target: server._id,
-            reason: "Owner deleted their data and account."
-        });
-
-        await serverCache.deleteServer(server._id);
-
-        await logListingEvent(req, "server", "deleted", server);
-    }
-
-    for (const template of templates) {
-        await global.db
-            .collection("templates")
-            .deleteOne({ _id: template._id });
-
-        await recordAudit({
-            type: "DELETE_TEMPLATE",
-            executor: req.user.id,
-            target: template._id,
-            reason: "Owner deleted their data and account."
-        });
-
-        await templateCache.deleteTemplate(template._id);
-
-        await logListingEvent(req, "template", "deleted", template);
-    }
+    res.redirect("/users/@me");
 }

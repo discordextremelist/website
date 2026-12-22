@@ -63,10 +63,12 @@ import { initUserRoutes } from "./Routes/users/index.ts";
 import { initTemplateRoutes } from "./Routes/templates/index.ts";
 import { initStaffRoutes } from "./Routes/staff/index.ts";
 import setup from "./setup.ts";
-import { uploadBots } from "./Util/Services/cache/botCaching.ts";
+import {
+    botCache,
+    serverCache,
+    templateCache
+} from "./Util/Services/cache/caches.ts";
 import { uploadAuditLogs } from "./Util/Services/cache/auditCaching.ts";
-import { uploadServers } from "./Util/Services/cache/serverCaching.ts";
-import { uploadTemplates } from "./Util/Services/cache/templateCaching.ts";
 import { initBotRoutes } from "./Routes/bots/index.ts";
 import createHttpError from "http-errors";
 import { renderStatus } from "./Util/Function/web/responses.ts";
@@ -187,9 +189,9 @@ new Promise<void>((resolve, reject) => {
             console.time(
                 "Start to cache users, bots, statuses, audit logs & servers"
             );
-            await uploadBots();
-            await uploadServers();
-            await uploadTemplates();
+            await botCache.upload();
+            await serverCache.upload();
+            await templateCache.upload();
             console.timeEnd(
                 "Start to cache users, bots, statuses, audit logs & servers"
             );

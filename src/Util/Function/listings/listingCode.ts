@@ -41,21 +41,22 @@ const CODES = {
 
 /**
  * The first problem with a server invite code or a template code from a
- * listing form, or undefined if there is none: missing, not a bare code,
- * longer than `maxLength`, a URL, or pasted with its link prefix.
+ * listing form, as a list of one, or an empty list if there is none: missing,
+ * not a bare code, longer than `maxLength`, a URL, or pasted with its link
+ * prefix.
  */
 export function listingCodeError(
     code: unknown,
     res: Response,
     kind: keyof typeof CODES,
     maxLength: number
-): string | undefined {
+): string[] {
     const messages = CODES[kind];
 
     if (!code || typeof code !== "string" || code.includes(" "))
-        return res.__(messages.invalid);
-    if (code.length > maxLength) return res.__(messages.tooLong);
-    if (isURL(code)) return res.__(messages.isURL);
-    if (code.includes(messages.prefix)) return res.__(messages.prefixed);
-    return undefined;
+        return [res.__(messages.invalid)];
+    if (code.length > maxLength) return [res.__(messages.tooLong)];
+    if (isURL(code)) return [res.__(messages.isURL)];
+    if (code.includes(messages.prefix)) return [res.__(messages.prefixed)];
+    return [];
 }

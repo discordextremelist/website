@@ -21,7 +21,7 @@ import { AuthedPathRoute } from "../../route.ts";
 import type { Response } from "express";
 import { variables } from "../../../Util/Middleware/variables.ts";
 import * as permission from "../../../Util/Middleware/permissions.ts";
-import * as userCache from "../../../Util/Services/cache/userCaching.ts";
+import { userCache } from "../../../Util/Services/cache/caches.ts";
 import { renderStatus } from "../../../Util/Function/web/responses.ts";
 import { userExists } from "../../../Util/Middleware/checks.ts";
 import { recordAudit } from "../../../Util/Function/staff/recordAudit.ts";
@@ -126,7 +126,7 @@ export class PostUserRank extends AuthedPathRoute<"post"> {
             }
         );
 
-        await userCache.updateUser(targetUser._id);
+        await userCache.update(targetUser._id);
 
         await recordAudit({
             type: "MODIFY_RANK",

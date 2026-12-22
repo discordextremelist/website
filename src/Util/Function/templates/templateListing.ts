@@ -17,7 +17,13 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import type { APITemplate } from "discord.js";
+import type { Response } from "express";
+import type { APITemplate, DiscordAPIError } from "discord.js";
+import { RESTJSONErrorCodes, Routes } from "discord.js";
+import * as discord from "../../Services/discord/index.ts";
+import { shortDescriptionErrors } from "../listings/listing.ts";
+import { listingCodeError } from "../listings/listingCode.ts";
+import { discordErrorJson } from "../web/responses.ts";
 
 type TemplateGuildFields = Pick<
     delTemplate,
@@ -60,3 +66,36 @@ export function templateGuildFields(
         })
     };
 }
+
+/**
+ * Validation messages for a template listing form, in the order the handlers
+ * have always reported them.
+ */
+export const templateListingErrors = (
+    body: Record<string, any>,
+    res: Response
+): string[] => [
+    ...listingCodeError(body.code, res, "template", 2000),
+    ...shortDescriptionErrors(body, res)
+];
+
+/**
+ * Look up the template a listing form gives, and run `handle` with it. If the
+ * lookup or `handle` fails, the form gets a JSON error.
+ */
+export const withTemplate = (
+    req: AuthedRequest,
+    res: Response,
+    handle: (template: APITemplate) => Promise<unknown>
+) =>
+    discord
+        .restGet<APITemplate>(Routes.template(req.body.code))
+        .then(handle)
+        .catch((error: DiscordAPIError) =>
+            discordErrorJson(
+                res,
+                error,
+                RESTJSONErrorCodes.UnknownGuildTemplate,
+                res.__("common.error.template.arr.invite.invalid")
+            )
+        );

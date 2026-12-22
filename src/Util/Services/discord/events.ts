@@ -22,7 +22,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import settings from "../../../../settings.json" with { type: "json" };
 import { hostname } from "os";
 import chunk from "chunk";
-import * as botCache from "../cache/botCaching.ts";
+import { botCache } from "../cache/caches.ts";
 import { bot } from "./client.ts";
 import { guilds } from "./guilds.ts";
 import { uploadStatuses } from "./statuses.ts";
@@ -46,7 +46,7 @@ bot.on("ready", async (client) => {
         );
     } else {
         console.time("Cache: Bot cache");
-        const bots = await botCache.getAllBots();
+        const bots = await botCache.getAll();
         const botsToFetch: string[] = [];
         if (bots.length < 1)
             return console.log(

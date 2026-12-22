@@ -19,6 +19,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 // Bot upvotes and downvotes.
 
+import type { Response } from "express";
+import { updateRecord } from "../common/records.ts";
+
 type Direction = "up" | "down";
 type Votes = delBot["votes"];
 
@@ -35,11 +38,7 @@ function removeAll(list: string[], userId: string) {
  * The bot's votes after `userId` votes `direction`. Voting the same way again
  * takes the vote back; voting the other way moves it across.
  */
-export function castVote(
-    bot: delBot,
-    userId: string,
-    direction: Direction
-): Votes {
+function votesAfter(bot: delBot, userId: string, direction: Direction): Votes {
     const positive = [...bot.votes.positive];
     const negative = [...bot.votes.negative];
     const [same, other] =
@@ -60,38 +59,38 @@ export function castVote(
 }
 
 /**
- * The audit entry for a vote: UPVOTE_BOT or DOWNVOTE_BOT, or REMOVE_… when
+ * Cast the logged-in user's vote on the bot botExists attached, and go back to
+ * its page. The audit entry is UPVOTE_BOT or DOWNVOTE_BOT, or REMOVE_... when
  * the user had already voted that way, with the votes before and after.
  */
-export function voteAuditEntry(
-    bot: delBot,
-    userId: string,
-    direction: Direction,
-    target: string,
-    votes: Votes
+export async function castVote(
+    req: AuthedRequest,
+    res: Response,
+    direction: Direction
 ) {
+    const bot = req.attached.bot!;
+    const votes = votesAfter(bot, req.user.id, direction);
     const word = direction === "up" ? "UPVOTE" : "DOWNVOTE";
-    const before = direction === "up" ? bot.votes.positive : bot.votes.negative;
+    const { positive, negative } = bot.votes;
+    const before = direction === "up" ? positive : negative;
 
-    return {
-        type: before.includes(userId) ? `REMOVE_${word}_BOT` : `${word}_BOT`,
-        executor: userId,
-        target,
-        date: Date.now(),
-        reason: "None specified.",
-        details: {
-            old: {
-                votes: {
-                    positive: bot.votes.positive,
-                    negative: bot.votes.negative
-                }
-            },
-            new: {
-                votes: {
-                    positive: votes.positive,
-                    negative: votes.negative
-                }
+    await updateRecord(
+        req,
+        "bot",
+        bot._id,
+        { votes },
+        {
+            // The ID or vanity URL the vote was sent to.
+            target: req.params.id,
+            type: before.includes(req.user.id)
+                ? `REMOVE_${word}_BOT`
+                : `${word}_BOT`,
+            details: {
+                old: { votes: { positive, negative } },
+                new: { votes }
             }
         }
-    };
+    );
+
+    res.redirect(`/bots/${bot._id}`);
 }

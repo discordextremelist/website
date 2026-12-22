@@ -21,7 +21,7 @@ import { AuthedPathRoute, PathRoute } from "../route.ts";
 import type { Request, Response } from "express";
 import { variables } from "../../Util/Middleware/variables.ts";
 import * as permission from "../../Util/Middleware/permissions.ts";
-import * as userCache from "../../Util/Services/cache/userCaching.ts";
+import { userCache } from "../../Util/Services/cache/caches.ts";
 import { recordAudit } from "../../Util/Function/staff/recordAudit.ts";
 
 export class GetSnake extends AuthedPathRoute<"get"> {
@@ -49,7 +49,7 @@ export class GetSnakeLeaderboard extends PathRoute<"get"> {
     async handle(req: Request, res: Response) {
         res.locals.premidPageInfo = res.__("premid.snake.lb");
 
-        const users = await userCache.getAllUsers();
+        const users = await userCache.getAll();
 
         res.render("templates/users/snakeLB", {
             title: res.__("common.nav.me.snakeLB"),
@@ -127,7 +127,7 @@ export class PostProfileSnakes extends AuthedPathRoute<"post"> {
             }
         });
 
-        await userCache.updateUser(req.user.id);
+        await userCache.update(req.user.id);
 
         res.status(200).json({
             error: false,

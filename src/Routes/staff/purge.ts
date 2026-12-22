@@ -20,7 +20,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import { AuthedPathRoute } from "../route.ts";
 import type { Response } from "express";
 import * as permission from "../../Util/Middleware/permissions.ts";
-import * as userCache from "../../Util/Services/cache/userCaching.ts";
+import { userCache } from "../../Util/Services/cache/caches.ts";
 import { variables } from "../../Util/Middleware/variables.ts";
 import { ownedListings } from "../../Util/Function/users/ownedListings.ts";
 
@@ -58,7 +58,7 @@ export class PostPurge extends AuthedPathRoute<"post"> {
 
     async handle(req: AuthedRequest, res: Response) {
         let purgeCounter = 0;
-        for (const user of (await userCache.getAllUsers()).slice(0, 5000)) {
+        for (const user of (await userCache.getAll()).slice(0, 5000)) {
             if (user.auth?.expires) {
                 let date = new Date(user.auth.expires);
                 console.log(date < cutoff);
@@ -81,7 +81,7 @@ export class PostPurge extends AuthedPathRoute<"post"> {
                             await global.db
                                 .collection<delUser>("users")
                                 .deleteOne({ _id: user._id });
-                            await userCache.deleteUser(user._id);
+                            await userCache.delete(user._id);
                             purgeCounter++;
                         }
                     }

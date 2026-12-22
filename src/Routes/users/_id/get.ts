@@ -22,10 +22,12 @@ import type { Request, Response } from "express";
 import * as discord from "../../../Util/Services/discord/index.ts";
 import * as banned from "../../../Util/Services/access/banned.ts";
 import { variables } from "../../../Util/Middleware/variables.ts";
-import * as botCache from "../../../Util/Services/cache/botCaching.ts";
-import * as serverCache from "../../../Util/Services/cache/serverCaching.ts";
-import * as templateCache from "../../../Util/Services/cache/templateCaching.ts";
-import * as userCache from "../../../Util/Services/cache/userCaching.ts";
+import {
+    botCache,
+    serverCache,
+    templateCache,
+    userCache
+} from "../../../Util/Services/cache/caches.ts";
 import { renderStatus } from "../../../Util/Function/web/responses.ts";
 
 export class GetUser extends PathRoute<"get"> {
@@ -48,7 +50,7 @@ export class GetUser extends PathRoute<"get"> {
             req.params.id = req.user.id;
         }
 
-        let delUser: delUser | null = await userCache.getUser(req.params.id);
+        let delUser: delUser | null = await userCache.get(req.params.id);
         if (!delUser) {
             delUser = await global.db
                 .collection<delUser>("users")
@@ -64,7 +66,7 @@ export class GetUser extends PathRoute<"get"> {
 
         res.locals.premidPageInfo = res.__("premid.user", delUser.fullUsername);
 
-        const bots = await botCache.getAllBots();
+        const bots = await botCache.getAll();
 
         const botsOwner: delBot[] = [];
         const botsEditor: delBot[] = [];
@@ -92,7 +94,7 @@ export class GetUser extends PathRoute<"get"> {
             }
         }
 
-        const servers = await serverCache.getAllServers();
+        const servers = await serverCache.getAll();
 
         const serversOwner: delServer[] = [];
 
@@ -102,7 +104,7 @@ export class GetUser extends PathRoute<"get"> {
             }
         }
 
-        const templates = await templateCache.getAllTemplates();
+        const templates = await templateCache.getAll();
 
         const templatesOwner: delTemplate[] = [];
 

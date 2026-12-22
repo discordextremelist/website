@@ -109,22 +109,30 @@ export class PostEditTemplate extends AuthedPathRoute<"post"> {
                 linkToServerPage
             );
 
-            await updateRecord(req, "template", req.params.id, fields, {
-                type: "EDIT_TEMPLATE",
-                details: {
-                    new: { ...fields, fromGuild: dbTemplate.fromGuild },
-                    old: editedTemplateAuditBefore(
-                        template,
-                        dbTemplate,
-                        linkToServerPage
-                    )
+            await updateRecord(
+                req,
+                "template",
+                req.params.id,
+                fields,
+                {
+                    type: "EDIT_TEMPLATE",
+                    details: {
+                        new: { ...fields, fromGuild: dbTemplate.fromGuild },
+                        old: editedTemplateAuditBefore(
+                            template,
+                            dbTemplate,
+                            linkToServerPage
+                        )
+                    }
+                },
+                {
+                    beforeAudit: () =>
+                        logListingEvent(req, "template", "edited", {
+                            _id: template.code,
+                            name: template.name
+                        })
                 }
-            });
-
-            await logListingEvent(req, "template", "edited", {
-                _id: template.code,
-                name: template.name
-            });
+            );
 
             return jsonOk(res, { id: template.code });
         });

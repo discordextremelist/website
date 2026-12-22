@@ -42,8 +42,9 @@ async function saveNewToken(
         ...extra
     };
 
-    if (current) await tokens.updateOne({ _id: id }, { $set: fields });
-    else await tokens.insertOne({ _id: newId(), ...fields });
+    return current
+        ? await tokens.updateOne({ _id: id }, { $set: fields })
+        : await tokens.insertOne({ _id: newId(), ...fields });
 }
 
 export async function tokenResetAll() {

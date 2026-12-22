@@ -74,43 +74,56 @@ export class ApproveBot extends AuthedPathRoute<"get"> {
             req.params.id,
             { "status.approved": true, "date.approved": Date.now() },
             { type: "APPROVE_BOT" },
-            { staffAction: "approved" }
+            {
+                staffAction: "approved",
+                beforeAudit: async () => {
+                    await logListingEvent(req, "bot", "approved", bot).catch(
+                        (e) => {
+                            console.error(e);
+                        }
+                    );
+
+                    await messageListingOwner(
+                        bot.owner.id,
+                        "bot",
+                        "approved",
+                        bot,
+                        {
+                            note:
+                                !bot.scopes || bot.scopes.bot
+                                    ? "\n\nYour bot will be added to our server within the next 24 hours."
+                                    : ""
+                        }
+                    );
+
+                    await giveRole(
+                        bot.owner.id,
+                        settings.roles.developer,
+                        "Bot Developer",
+                        "User's bot was just approved.",
+                        "one of their bots being approved"
+                    );
+                    await giveRole(
+                        bot._id,
+                        settings.roles.bot,
+                        "Bot",
+                        "Bot was approved on the website.",
+                        "being approved on the website"
+                    );
+
+                    const botStaffServer = await discord.getTestingGuildMember(
+                        bot._id
+                    );
+                    botStaffServer
+                        ?.kick("Bot was approved on the website.")
+                        .catch(
+                            reportFailure(
+                                `kicking <@${bot._id}> \`${bot._id}\` from the Testing Server on approval.`
+                            )
+                        );
+                }
+            }
         );
-
-        await logListingEvent(req, "bot", "approved", bot).catch((e) => {
-            console.error(e);
-        });
-
-        await messageListingOwner(bot.owner.id, "bot", "approved", bot, {
-            note:
-                !bot.scopes || bot.scopes.bot
-                    ? "\n\nYour bot will be added to our server within the next 24 hours."
-                    : ""
-        });
-
-        await giveRole(
-            bot.owner.id,
-            settings.roles.developer,
-            "Bot Developer",
-            "User's bot was just approved.",
-            "one of their bots being approved"
-        );
-        await giveRole(
-            bot._id,
-            settings.roles.bot,
-            "Bot",
-            "Bot was approved on the website.",
-            "being approved on the website"
-        );
-
-        const botStaffServer = await discord.getTestingGuildMember(bot._id);
-        botStaffServer
-            ?.kick("Bot was approved on the website.")
-            .catch(
-                reportFailure(
-                    `kicking <@${bot._id}> \`${bot._id}\` from the Testing Server on approval.`
-                )
-            );
 
         res.redirect(`/bots/${req.params.id}`);
     }
@@ -147,19 +160,21 @@ export class GivePremiumBot extends AuthedPathRoute<"get"> {
             "being given premium on the website"
         );
 
-        await global.db
-            .collection("users")
-            .updateOne(
-                { _id: bot.owner.id },
-                { $set: { "status.premium": true } }
-            );
-
         await updateRecord(
             req,
             "bot",
             req.params.id,
             { "status.premium": true },
-            { type: "PREMIUM_BOT_GIVE" }
+            { type: "PREMIUM_BOT_GIVE" },
+            {
+                beforeAudit: () =>
+                    global.db
+                        .collection("users")
+                        .updateOne(
+                            { _id: bot.owner.id },
+                            { $set: { "status.premium": true } }
+                        )
+            }
         );
 
         res.redirect(`/bots/${req.params.id}`);

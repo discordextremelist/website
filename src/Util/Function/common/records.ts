@@ -69,7 +69,8 @@ export async function dropRecord(kind: RecordKind, id: string) {
 /**
  * saveRecord, plus `entry` in the audit log before the cache is refreshed.
  * `staffAction` also counts the change on the staff member's record (see
- * recordStaffAction).
+ * recordStaffAction). `beforeAudit` runs once the change is saved; if it fails,
+ * the change is neither audited nor put in the cache.
  */
 export async function updateRecord(
     by: AuthedRequest,
@@ -79,14 +80,20 @@ export async function updateRecord(
     entry: ChangeEntry,
     {
         staffAction,
+        beforeAudit,
         refreshCache = true
-    }: { staffAction?: StaffAction; refreshCache?: boolean } = {}
+    }: {
+        staffAction?: StaffAction;
+        beforeAudit?: () => Promise<unknown>;
+        refreshCache?: boolean;
+    } = {}
 ) {
     await saveRecord(kind, id, fields, { refreshCache: false });
 
     if (staffAction && kind !== "user")
         await recordStaffAction(by.user.id, kind, staffAction);
 
+    await beforeAudit?.();
     await auditChange(by, id, entry);
     if (refreshCache) await caches[kind].update(id);
 }

@@ -158,14 +158,22 @@ export class GetModUnhideBot extends AuthedPathRoute<"get"> {
             req.params.id,
             { "status.modHidden": false },
             { type: "MOD_UNHIDE_BOT" },
-            { staffAction: "other" }
+            {
+                staffAction: "other",
+                beforeAudit: async () => {
+                    logListingEvent(req, "bot", "unhidden", bot).catch((e) => {
+                        console.error(e);
+                    });
+
+                    await messageListingOwner(
+                        bot.owner.id,
+                        "bot",
+                        "unhidden",
+                        bot
+                    );
+                }
+            }
         );
-
-        logListingEvent(req, "bot", "unhidden", bot).catch((e) => {
-            console.error(e);
-        });
-
-        await messageListingOwner(bot.owner.id, "bot", "unhidden", bot);
 
         res.redirect(`/bots/${req.params.id}`);
     }

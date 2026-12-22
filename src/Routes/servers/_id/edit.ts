@@ -114,18 +114,26 @@ export class PostEditServer extends AuthedPathRoute<"post"> {
                     reviewRequired
                 );
 
-                await updateRecord(req, "server", req.params.id, fields, {
-                    type: "EDIT_SERVER",
-                    details: {
-                        new: fields,
-                        old: editedServerAuditBefore(server)
+                await updateRecord(
+                    req,
+                    "server",
+                    req.params.id,
+                    fields,
+                    {
+                        type: "EDIT_SERVER",
+                        details: {
+                            new: fields,
+                            old: editedServerAuditBefore(server)
+                        }
+                    },
+                    {
+                        beforeAudit: () =>
+                            logListingEvent(req, "server", "edited", {
+                                _id: guild.id,
+                                name: guild.name
+                            })
                     }
-                });
-
-                await logListingEvent(req, "server", "edited", {
-                    _id: guild.id,
-                    name: guild.name
-                });
+                );
 
                 return jsonOk(res, { id: guild.id });
             }

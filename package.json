@@ -76,9 +76,10 @@
     "start": "node --max-old-space-size=4096 --experimental-transform-types --import ./src/instrument.ts ./src/app.ts",
     "postinstall": "mkdir -p ./data && tsc --declaration node_modules/lib-comparison/libs.ts && cp node_modules/lib-comparison/libs.js node_modules/lib-comparison/libs.d.ts ./data/",
     "css-compile": "sass --load-path=node_modules --no-source-map --style=compressed assets/Sass/del.scss:assets/Public/css/del.css assets/Sass/listing.scss:assets/Public/css/listing.css assets/Sass/docs.scss:assets/Public/css/docs.css",
+    "js-compile": "tsc -p assets/Scripts",
     "snyk-protect": "snyk-protect",
     "prepare": "pnpm run snyk-protect",
-    "pretty": "pnpx prettier --write src/",
+    "pretty": "pnpx prettier --write src/ assets/Scripts/ scripts/ views/",
     "sentry:build": "rm -rf dist/ && tsc",
     "sentry:sourcemaps": "sentry-cli sourcemaps inject --org=delly --project=website --release=$npm_package_version ./dist && sentry-cli sourcemaps upload --org=delly --project=website --release=$npm_package_version ./dist",
     "i18n:reinstall": "pnpm remove del-i18n && pnpm i discordextremelist/i18n --save"

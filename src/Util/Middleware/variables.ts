@@ -27,6 +27,7 @@ import * as banList from "../Services/access/banned.ts";
 import { URLSearchParams } from "url";
 import { themes } from "../../../@types/enums.ts";
 import { UAParser } from "ua-parser-js";
+import { renderPage } from "../Function/web/views.ts";
 
 /** URLs that aren't pages, so logging in never goes back to them. */
 const NOT_PAGES = [
@@ -93,13 +94,6 @@ export const variables = async (
     res.locals.htmlDir =
         req.session.disableRTL !== true && rtlLanguage ? "rtl" : "ltr";
     req.session.rtlLanguage = rtlLanguage;
-
-    res.locals.pageType = {
-        server: false,
-        bot: false,
-        template: false,
-        user: false
-    };
 
     res.locals.socialMedia = {
         twitter: "https://x.com/@ExtremeList",
@@ -176,7 +170,10 @@ export const variables = async (
         }
 
         const isBanned = await banList.check(req.user.id);
-        if (isBanned) return res.status(403).render("banned", { req });
+        if (isBanned) {
+            res.status(403);
+            return renderPage(res, "banned", {});
+        }
     }
 
     // Nothing sets req.attached before this, so create it here for the *Exists

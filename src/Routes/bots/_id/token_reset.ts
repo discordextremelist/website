@@ -29,6 +29,6 @@ export class TokenReset extends AuthedPathRoute<"get"> {
             { type: "RESET_BOT_TOKEN" }
         );
 
-        return renderSuccess(req, res, "common.success.bot.tokenReset");
+        return renderSuccess(res, "common.success.bot.tokenReset");
     }
 }

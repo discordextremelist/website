@@ -23,26 +23,25 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import type { Response } from "express";
 import { updateRecord } from "../common/records.ts";
 import type { MessageKey } from "../common/types.ts";
+import { renderPage } from "../web/views.ts";
 
-/** The form `template` about the staff member userExists attached. */
+/** The `form` about the staff member userExists attached. */
 export function renderMemberForm(
     req: AuthedRequest,
     res: Response,
-    template: "warn" | "strike" | "standing" | "away",
-    text: { title: MessageKey; subtitle: MessageKey; premid?: MessageKey },
-    extra: Record<string, unknown> = {}
+    form: "warn" | "strike" | "standing" | "away",
+    text: { title: MessageKey; subtitle: MessageKey; premid?: MessageKey }
 ) {
     const user = req.attached.user!;
 
     if (text.premid)
         res.locals.premidPageInfo = res.__(text.premid, user.fullUsername);
 
-    res.render(`templates/staff/staffManagement/${template}`, {
+    renderPage(res, "staff/member", {
         title: res.__(text.title),
         subtitle: res.__(text.subtitle, user.fullUsername),
-        req,
         user,
-        ...extra
+        form
     });
 }
 

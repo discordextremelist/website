@@ -1,0 +1,10 @@
+<%~ component("form/editor", {
+    name: "longDescription",
+    id: "longDescEditor",
+    fieldId: "longDesc",
+    language: "markdown",
+    label: `${it.label} (${it.__(it.basic ? "common.form.basicHtmlMarkdown" : "common.form.htmlMarkdown")})`,
+    note: it.optional ? undefined : { text: "*", colour: "has-text-danger" },
+    details: it.details,
+    value: it.value
+}) %>

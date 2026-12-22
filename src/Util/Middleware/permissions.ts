@@ -94,7 +94,7 @@ const requireRank =
             if (req.user.db.rank[rank] === true) {
                 next();
             } else {
-                return renderStatus(req, res, 403, res.__(denied));
+                return renderStatus(res, 403, res.__(denied));
             }
         } else auth(req, res, next);
     };
@@ -143,7 +143,6 @@ export const staffHierarchy = (
         checkRoleHierarchyStaff(req.user!.db, "assistant", true)
     )
         return renderStatus(
-            req,
             res,
             403,
             res.__("page.users.modifyRank.assistantHierachyBlock.0")
@@ -185,7 +184,7 @@ export const ownerOrAssistant =
             return next();
 
         if (json) return jsonError(res, 403, [res.__(denied)]);
-        return renderStatus(req, res, 403, res.__(denied));
+        return renderStatus(res, 403, res.__(denied));
     };
 
 /**
@@ -198,7 +197,7 @@ export const ownerOnly =
         // The *Exists check attached the listing, and auth set req.user.
         if (req.user!.id === req.attached[kind]!.owner.id) return next();
 
-        return renderStatus(req, res, 403, res.__(denied));
+        return renderStatus(res, 403, res.__(denied));
     };
 
 /**
@@ -214,7 +213,7 @@ export const selfOrAssistant =
             req.user!.db.rank.assistant !== false
         )
             return next();
-        return renderStatus(req, res, 403, res.__(denied));
+        return renderStatus(res, 403, res.__(denied));
     };
 
 /** adminToken, enforced only in production. */

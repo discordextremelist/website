@@ -1,0 +1,28 @@
+<% const footer = capture(() => { %>
+    <% if (it.footer) { %>
+        <footer class="modal-card-foot">
+            <%~ it.footer %>
+        </footer>
+    <% } %>
+<% }); %>
+<div<%~ it.attributes({ class: `modal ${it.name}`, id: it.id }) %>>
+    <div class="modal-background" data-close-modal></div>
+    <div class="modal-card">
+        <header class="modal-card-head <%= it.headClass %>">
+            <p class="modal-card-title <%= it.titleClass %>">
+                <% if (it.icon) { %><%~ component("icon", { icon: it.icon }) %><% } %>
+                <%= it.title %>
+            </p>
+            <% if (it.closable) { %><button class="delete" type="button" aria-label="close" data-close-modal></button><% } %>
+        </header>
+        <% if (it.action) { %>
+            <form action="<%= it.action %>" method="POST">
+                <section class="modal-card-body <%= it.bodyClass %>"><%~ it.body %></section>
+                <%~ footer %>
+            </form>
+        <% } else { %>
+            <section class="modal-card-body <%= it.bodyClass %>"><%~ it.body %></section>
+            <%~ footer %>
+        <% } %>
+    </div>
+</div>

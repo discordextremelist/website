@@ -26,8 +26,9 @@ import type {
     BotQueryTagFilterParams
 } from "../../Util/Function/common/types.ts";
 import { paginate } from "../../Util/Function/common/array.ts";
-import { BOT_TAGS } from "../../Util/Function/bots/botListing.ts";
+import { BOT_TAGS } from "../../Util/Function/listings/tags.ts";
 import { isListed } from "../../Util/Function/listings/listing.ts";
+import { renderPage } from "../../Util/Function/web/views.ts";
 
 /** The bots this visitor's list can show. */
 const commonFilter = (bot: delBot, req: Request) =>
@@ -37,14 +38,11 @@ const commonFilter = (bot: delBot, req: Request) =>
     (!req.user?.db?.preferences.hideNSFW || !bot.labels?.nsfw);
 
 /** A `?tag=` filter for one of the tags on the listing form. */
-const tagFilter = (
-    tag: keyof typeof BOT_TAGS,
-    icon: string
-): BotQueryTagFilterParams => ({
-    icon,
+const tagFilter = (tag: keyof typeof BOT_TAGS): BotQueryTagFilterParams => ({
+    icon: `${BOT_TAGS[tag].icon} has-text-${BOT_TAGS[tag].colour}`,
     title: `common.bots.title.${tag}`,
     subtitle: (res) => res.__(`common.bots.subtitle.filter.${tag}`),
-    filter: (bot) => bot.tags.includes(BOT_TAGS[tag])
+    filter: (bot) => bot.tags.includes(BOT_TAGS[tag].name)
 });
 
 const tagMap: Record<BotTags, BotQueryTagFilterParams> = {
@@ -59,13 +57,13 @@ const tagMap: Record<BotTags, BotQueryTagFilterParams> = {
             }),
         filter: (bot, req) => bot.scopes?.slashCommands ?? false
     },
-    fun: tagFilter("fun", "fa-grin-squint-tears has-text-link"),
-    social: tagFilter("social", "fa-comments-alt has-text-info"),
-    economy: tagFilter("economy", "fa-comments-dollar has-text-success"),
-    utility: tagFilter("utility", "fa-cogs has-text-orange"),
-    moderation: tagFilter("moderation", "fa-gavel has-text-danger"),
-    multipurpose: tagFilter("multipurpose", "fa-ball-pile has-text-magenta"),
-    music: tagFilter("music", "fa-comment-music has-text-pink")
+    fun: tagFilter("fun"),
+    social: tagFilter("social"),
+    economy: tagFilter("economy"),
+    utility: tagFilter("utility"),
+    moderation: tagFilter("moderation"),
+    multipurpose: tagFilter("multipurpose"),
+    music: tagFilter("music")
 };
 
 /** The bot list, optionally filtered by `?tag=`. */
@@ -95,13 +93,11 @@ export class GetBots extends PathRoute<"get"> {
             }
         }
         const { shown, pagination } = paginate(req, bots, pageParam);
-        res.render("templates/bots/index", {
+        renderPage(res, "bots/list", {
             title,
             subtitle,
-            req,
-            bots,
-            icon: icon,
-            botsPgArr: shown,
+            icon,
+            bots: shown,
             ...pagination
         });
     }

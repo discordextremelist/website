@@ -1,0 +1,5 @@
+<% for (const [id, { name, label, colour }] of Object.entries(it.tags)) { %>
+    <div class="field">
+        <%~ component("form/tick", { id, label: it.__(label), colour, checked: it.selected?.includes(name) }) %>
+    </div>
+<% } %>

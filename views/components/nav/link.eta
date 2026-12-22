@@ -1,0 +1,11 @@
+<a<%~ it.attributes({
+    class: it.className ? `navbar-item ${it.className}` : "navbar-item",
+    id: it.id,
+    href: it.href,
+    target: it.external && "_blank",
+    rel: it.external && "noopener",
+    tabindex: 0
+}) %>>
+    <%~ component("icon", { icon: it.icon, className: "iconalign" }) %>
+    <span<%~ it.attributes({ class: it.labelClass }) %>><%= it.label %></span>
+</a>

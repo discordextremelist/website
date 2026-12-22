@@ -7,7 +7,7 @@ import { type APIApplication, OAuth2Scopes } from "discord.js";
 import { addListing } from "../../Util/Function/listings/addListing.ts";
 import { jsonError } from "../../Util/Function/web/responses.ts";
 import {
-    botFormLocals,
+    botLibraries,
     validateBotListing,
     withPublicApp,
     formAppId
@@ -16,6 +16,7 @@ import {
     submittedBot,
     submittedBotAudit
 } from "../../Util/Function/bots/botRecords.ts";
+import { renderPage } from "../../Util/Function/web/views.ts";
 
 export class GetSubmit extends AuthedPathRoute<"get"> {
     constructor() {
@@ -38,15 +39,12 @@ export class GetSubmit extends AuthedPathRoute<"get"> {
 
         res.locals.premidPageInfo = res.__("premid.bots.submit");
 
-        res.render("templates/bots/submit", {
+        renderPage(res, "bots/form", {
             title: res.__("common.nav.me.submitBot"),
             subtitle: res.__("common.nav.me.submitBot.subtitle"),
-            showResubmitNote,
-            ...botFormLocals(req),
-            joinServerNotice: res.__("common.form.joinServer.full", {
-                a: '<a href="https://discord.gg/WeCer3J" rel="noopener" target="_blank">',
-                ea: "</a>"
-            })
+            ...botLibraries(),
+            mode: "submit",
+            showResubmitNote: showResubmitNote > 0
         });
     }
 }

@@ -1,0 +1,69 @@
+<%
+    const { __, linkPrefix } = it;
+    const { preferences } = it.req.user.db;
+    const themes = /** @type {const} */ (["black", "dark", "light"]);
+
+    layout("/layouts/base", {
+        head: component("head/editor", {}),
+        scripts: ["editForm"],
+        pageData: { editor: { theme: it.monacoTheme } }
+    });
+%>
+<% const themeOptions = capture(() => { %>
+    <option disabled><%= __("common.select") %></option>
+    <% themes.forEach((theme, index) => { %>
+        <option<%~ it.attributes({ value: theme, selected: preferences.theme === index }) %>><%= __(`common.theme.${theme}`) %></option>
+    <% }); %>
+<% }); %>
+<% const body = capture(() => { %>
+    <label class="label has-text-default"><%= __("page.account.preferences.snake") %></label>
+    <div class="field">
+        <%~ component("form/tick", { id: "noGames", label: __("common.disable"), colour: "danger", checked: !preferences.enableGames }) %>
+    </div>
+    <br />
+    <label class="label has-text-default"><%= __("page.account.preferences.experiments") %></label>
+    <div class="field">
+        <%~ component("form/tick", { id: "experiments", label: __("common.allow"), colour: "success", checked: preferences.experiments }) %>
+        <br />
+        <label class="is-size-7 has-text-danger"><%= __("page.account.preferences.experiments.warning") %></label>
+    </div>
+    <br />
+    <%~ component("form/switch", {
+        id: "hideNSFW",
+        name: "hideNSFW",
+        label: __("page.account.preferences.hideNSFW"),
+        details: __("page.account.preferences.hideNSFW.details"),
+        detailsAfter: true,
+        detailsColour: "pink",
+        colour: "pink",
+        checked: preferences.hideNSFW
+    }) %>
+    <br />
+    <label class="label has-text-default"><%= __("page.account.preferences.accent") %></label>
+    <div class="field">
+        <input class="backdrop colour-input" name="iconColour" type="color" value="<%= preferences.defaultColour %>">
+    </div>
+    <br />
+    <%~ component("form/select", { name: "theme", label: __("page.account.preferences.theme"), icon: "fas fa-palette", required: true, options: themeOptions }) %>
+    <br />
+    <%~ component("form/editor", {
+        name: "customCss",
+        id: "profileCssEditor",
+        fieldId: "profileCss",
+        language: "css",
+        label: __("page.account.preferences.customCSS"),
+        note: { text: `(${__("page.account.preferences.customCSS.danger")})`, colour: "has-text-danger" },
+        value: it.css,
+        after: `<label class="is-size-7 has-text-default">${__("page.account.preferences.customCSS.note")}</label>`
+    }) %>
+<% }); %>
+<%~ component("hero", { icon: "fad fa-swatchbook has-text-default fa-1x", title: it.title, subtitle: it.subtitle }) %>
+<%~ component("form/plain", {
+    guard: true,
+    body,
+    submit: __("common.save"),
+    buttons: [
+        { href: `${linkPrefix}/users/account/preferences/reset`, className: "is-orange", icon: "fas fa-minus-circle", label: __("page.account.preferences.revert") },
+        { href: `${linkPrefix}/users/${it.req.user.id}`, className: "is-danger", icon: "fas fa-times-circle", label: __("common.cancel") }
+    ]
+}) %>

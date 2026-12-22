@@ -20,19 +20,17 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import express from "express";
 import type { Request, Response } from "express";
 
-import settings from "../../settings.json" with { type: "json" };
 import { variables } from "../Util/Middleware/variables.ts";
+import { renderPage } from "../Util/Function/web/views.ts";
 
 const router = express.Router();
 
 router.get("/", variables, async (req: Request, res: Response) => {
     res.locals.premidPageInfo = res.__("premid.docs");
 
-    res.render("templates/docs/index", {
+    renderPage(res, "docs", {
         title: res.__("common.nav.more.docs"),
-        subtitle: res.__("docs.subtitle"),
-        req,
-        settings
+        subtitle: res.__("docs.subtitle")
     });
 });
 

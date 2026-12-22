@@ -1,0 +1,1 @@
+<a class="has-text-inherit" href="<%= it.linkPrefix %>/users/<%= it.id %>"><%= it.name ?? "Unknown#0000" %></a>

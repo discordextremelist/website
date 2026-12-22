@@ -1,0 +1,15 @@
+<% const details = capture(() => { %>
+    <% if (it.details) { %>
+        <p class="is-size-7 has-text-<%= it.detailsColour ?? it.textColour ?? "default" %> has-padding-below"><%= it.details %></p>
+    <% } %>
+<% }); %>
+<div class="field">
+    <label for="<%= it.id %>" class="label has-text-<%= it.textColour ?? "default" %>"><%= it.label %></label>
+    <% if (!it.detailsAfter) { %><%~ details %><% } %>
+    <input<%~ it.attributes({ id: it.id, type: "checkbox", name: it.name, class: `switch is-rounded is-${it.colour}`, checked: it.checked }) %>>
+    <label for="<%= it.id %>"></label>
+    <% if (it.detailsAfter) { %>
+        <br />
+        <%~ details %>
+    <% } %>
+</div>

@@ -1,0 +1,32 @@
+<%/* Warning a staff member, or changing their standing or leave. */%>
+<%
+    layout("/layouts/base", {});
+
+    const { __, user, form } = it;
+    const { details } = user.staffTracking;
+    const manager = `${it.linkPrefix}/staff/staff-manager`;
+    const icons = {
+        warn: "fad fa-exclamation-triangle",
+        strike: "fad fa-ban",
+        away: "fad fa-lights-holiday",
+        standing: "fas fa-star"
+    };
+%>
+<% const standings = capture(() => { %>
+    <option value="" disabled><%= __("common.select") %></option>
+    <% for (const [name, label] of Object.entries(it.STANDINGS)) { %>
+        <option<%~ it.attributes({ value: name, selected: name === details.standing }) %>><%= __(label) %></option>
+    <% } %>
+<% }); %>
+<%~ component("hero", { icon: `${icons[form]} has-text-default`, title: it.title, subtitle: it.subtitle }) %>
+<%~ component("form/plain", {
+    id: "form",
+    body:
+        form === "standing" ? component("form/select", { name: "standing", label: __("page.staff.manager.setStanding.standings"), required: true, options: standings })
+        : form === "away" ? component("form/input", { name: "reason", label: __("page.staff.manager.setAway.reason"), icon: "fas fa-comment-lines", value: details.away.message, placeholder: __("page.staff.manager.setAway.reason.placeholder") })
+        : component("form/input", { name: "reason", label: __(`page.staff.manager.${form}.reason`), icon: "fas fa-comment-lines", placeholder: __(`page.staff.manager.${form}.reason.placeholder`) }),
+    buttons: [
+        form === "away" && { href: `${manager}/away/${user._id}/reset`, className: "is-orange", icon: "fas fa-minus-circle", label: __("page.staff.announcer.reset") },
+        { href: manager, className: "is-danger", icon: "fas fa-times-circle", label: __("common.cancel") }
+    ]
+}) %>

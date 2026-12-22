@@ -1,0 +1,62 @@
+<%
+    const { __, userProfile } = it;
+    const { links, bio } = userProfile.profile;
+    const isSelf = userProfile._id === it.req.user.db._id;
+    const socials = /** @type {const} */ ([
+        ["github", "fab fa-github"],
+        ["gitlab", "fab fa-gitlab"],
+        ["twitter", "fab fa-x-twitter"],
+        ["instagram", "fab fa-instagram"],
+        ["snapchat", "fab fa-snapchat-ghost"]
+    ]);
+
+    layout("/layouts/base", {
+        head: component("head/editor", {}),
+        scripts: ["editForm"],
+        pageData: { editor: { theme: it.monacoTheme } }
+    });
+%>
+<% const body = capture(() => { %>
+    <%~ component("form/input", { name: "bio", label: __("page.account.edit.bio"), icon: "fas fa-comment-dots", value: bio, placeholder: __("page.account.edit.bio.placeholder") }) %>
+    <br />
+    <%~ component("form/input", { name: "website", label: __("common.website"), icon: "fas fa-globe", value: links.website, placeholder: __("page.account.edit.website.placeholder") }) %>
+    <br />
+    <% for (const [name, icon] of socials) { %>
+        <%~ component("form/input", {
+            name,
+            label: __(`common.social.${name}`),
+            note: { text: `(${__("page.account.edit.social.notice")})` },
+            icon,
+            value: links[name],
+            placeholder: __("page.account.edit.social.placeholder")
+        }) %>
+        <br />
+    <% } %>
+    <% if (userProfile.rank.premium || userProfile.rank.mod) { %>
+        <%~ component("form/editor", {
+            name: "profileCss",
+            id: "profileCssEditor",
+            fieldId: "profileCss",
+            language: "css",
+            label: __("page.account.edit.customCSS"),
+            note: { text: `(${__("page.account.edit.customCSS.notice")})` },
+            value: it.css
+        }) %>
+    <% } else { %>
+        <div class="field">
+            <%~ component("form/label", { label: __("page.account.edit.customCSS"), note: { text: `(${__("page.account.edit.customCSS.notice")})` } }) %>
+            <p class="has-text-danger"><%= __("page.account.edit.customCSS.notPermitted") %></p>
+        </div>
+    <% } %>
+<% }); %>
+<%~ component("hero", {
+    icon: "fad fa-pen has-text-default fa-1x",
+    title: it.title,
+    subtitle: isSelf ? __("page.account.edit.subtitle.me") : __("page.account.edit.subtitle.other", userProfile.fullUsername)
+}) %>
+<%~ component("form/plain", {
+    guard: true,
+    body,
+    submit: __("common.save"),
+    buttons: [{ href: `${it.linkPrefix}/users/${isSelf ? "@me" : userProfile._id}`, className: "is-danger", icon: "fas fa-times-circle", label: __("common.cancel") }]
+}) %>

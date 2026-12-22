@@ -1,0 +1,29 @@
+<%
+    layout("/layouts/base", {
+        scripts: ["audit"],
+        head: '<script src="https://cdn.jsdelivr.net/gh/google/code-prettify@master/loader/run_prettify.js" defer></script>'
+    });
+
+    const { page, pages, pageParam } = it;
+    const pagination = component("pagination", { path: "staff/audit", page, pages, pageParam });
+    const options = it.types.map((type) => `<option${it.attributes({ value: type, selected: type === it.type })}>${type}</option>`).join("");
+%>
+<%~ component("hero", {
+    icon: "fad fa-archive has-text-default fa-1x",
+    title: it.title,
+    subtitle: it.subtitle,
+    extra: component("form/select", { id: "form_auditType", name: "form_auditType", label: "Audit Log Type", note: { text: "*", colour: "has-text-danger" }, options })
+}) %>
+<div class="container is-fluid">
+    <div class="section is-fluid">
+        <%~ pagination %>
+        <br />
+        <% if (it.logs.length) { %>
+            <%~ it.logs.map((log) => component("staff/log", { log })).join("") %>
+        <% } else { %>
+            <h2 class="is-size-3"><%= it.__("common.error.fetchFail.logs") %></h2>
+        <% } %>
+        <br />
+        <%~ pagination %>
+    </div>
+</div>

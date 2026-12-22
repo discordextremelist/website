@@ -1,0 +1,3 @@
+<div class="<%= it.kind === "tags" ? "field is-grouped is-grouped-multiline" : "buttons page" %> <%= it.mobile ? (it.kind === "tags" ? "is-grouped-centered" : "is-centered") : "" %>">
+    <%~ it.body %>
+</div>

@@ -20,10 +20,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import { PathRoute } from "../../route.ts";
 import type { Request, Response } from "express";
 
-import settings from "../../../../settings.json" with { type: "json" };
-
 import { renderStatus } from "../../../Util/Function/web/responses.ts";
-import * as functions from "../../../Util/Function/web/viewHelpers.ts";
 import {
     userCache,
     templateCache
@@ -31,6 +28,7 @@ import {
 import { variables } from "../../../Util/Middleware/variables.ts";
 import { sanitizeMinimalHtml } from "../../../Util/Function/web/sanitize.ts";
 import { renderLongDescription } from "../../../Util/Function/web/markdown.ts";
+import { renderPage } from "../../../Util/Function/web/views.ts";
 
 export class GetTemplate extends PathRoute<"get"> {
     constructor() {
@@ -38,21 +36,9 @@ export class GetTemplate extends PathRoute<"get"> {
     }
 
     async handle(req: Request, res: Response) {
-        res.locals.pageType = {
-            server: false,
-            bot: false,
-            template: true
-        };
-
         const template = await templateCache.find(req.params.id);
         if (!template)
-            return renderStatus(
-                req,
-                res,
-                404,
-                res.__("common.error.template.404"),
-                { pageType: { template: false, bot: false, server: false } }
-            );
+            return renderStatus(res, 404, res.__("common.error.template.404"));
 
         res.locals.premidPageInfo = res.__(
             "premid.templates.view",
@@ -61,7 +47,7 @@ export class GetTemplate extends PathRoute<"get"> {
 
         const templateOwner = await userCache.find(template.owner.id);
 
-        res.render("templates/serverTemplates/view", {
+        renderPage(res, "templates/view", {
             title: `${template.name} | ${res.__("common.templates.discord")}`,
             subtitle: template.shortDesc,
             template,
@@ -71,10 +57,7 @@ export class GetTemplate extends PathRoute<"get"> {
             templateOwner,
             creatorHasProfile: !!(
                 template.creator && (await userCache.get(template.creator.id))
-            ),
-            webUrl: settings.website.url,
-            req,
-            functions
+            )
         });
     }
 }

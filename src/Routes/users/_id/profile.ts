@@ -23,6 +23,8 @@ import { variables } from "../../../Util/Middleware/variables.ts";
 import * as permission from "../../../Util/Middleware/permissions.ts";
 import { resolveMe, userExists } from "../../../Util/Middleware/checks.ts";
 import { updateRecord } from "../../../Util/Function/common/records.ts";
+import { renderPage } from "../../../Util/Function/web/views.ts";
+import * as entities from "html-entities";
 
 export class GetEditProfile extends AuthedPathRoute<"get"> {
     constructor() {
@@ -43,14 +45,14 @@ export class GetEditProfile extends AuthedPathRoute<"get"> {
             userProfile.fullUsername
         );
 
-        res.render("templates/users/editProfile", {
+        renderPage(res, "users/edit", {
             title: res.__("page.users.edit.title"),
             subtitle: res.__(
                 "page.users.edit.subtitle",
                 req.user.db.fullUsername
             ),
-            req,
-            userProfile: userProfile
+            userProfile,
+            css: entities.decode(userProfile.profile.css ?? "")
         });
     }
 }

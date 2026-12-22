@@ -1,0 +1,38 @@
+<% const { name, description, options } = it.command; %>
+<% if (options?.[0]) { %>
+    <% if (options[0].type < 3) { %>
+        <%/* Its subcommands and subcommand groups. */%>
+        <% for (const subcommand of options) { %>
+            <%~ component("bots/command", { command: { ...subcommand, name: `${name} ${subcommand.name}` } }) %>
+        <% } %>
+    <% } else { %>
+        <%
+            const tags = (/** @type {boolean} */ required) => options
+                .filter((option) => !!option.required === required)
+                .map((option) => capture(() => { %><span class="tag option is-dark"><%= option.name %></span><% }))
+                .join(" ");
+            const optional = tags(false);
+        %>
+        <details class="mb-4">
+            <summary class="command">
+                /<%= name %>
+                <%~ tags(true) %>
+                <% if (optional) { %><span class="command-note"> | <span class="is-uppercase command-optional"><%= it.__("common.optional") %></span> </span><%~ optional %><% } %>
+                <br>
+                <%= description %>
+            </summary>
+            <ul class="command-options">
+                <% for (const option of options) { %>
+                    <li>
+                        <span class="tag option is-dark"><%= option.name %></span>: <%= option.description %>
+                    </li>
+                <% } %>
+            </ul>
+        </details>
+    <% } %>
+<% } else { %>
+    <p class="mb-4">
+        /<%= name %><br>
+        <%= description %>
+    </p>
+<% } %>

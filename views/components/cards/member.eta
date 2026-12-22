@@ -1,0 +1,21 @@
+<% const { id, avatar, username, discriminator, rank } = it.member; %>
+<div class="column is-one-third" is-user-card>
+    <div class="box has-background-contrib-<%= rank %> is-clipped is-full-height">
+        <article class="media">
+            <div class="media-left">
+                <figure class="image is-64x64">
+                    <img width="64" height="64" class="is-rounded" loading="lazy" src="https://cdn.discordapp.com/avatars/<%= id %>/<%= avatar %>.<%= avatar?.startsWith("a_") ? "gif" : "webp" %>" alt="<%= it.__("common.img.profilePicture", `${username}#${discriminator}`) %>" draggable="false" data-fallback>
+                </figure>
+            </div>
+            <div class="media-content is-clipped">
+                <div class="content">
+                    <a href="<%= it.linkPrefix %>/users/<%= id %>" class="has-text-white is-mobile">
+                        <span class="is-size-4">@<%= username %></span>
+                        <br />
+                        <span><%= it.__(/** @type {import("../../types.ts").Label} */ (`common.rank.${rank}`)) %></span>
+                    </a>
+                </div>
+            </div>
+        </article>
+    </div>
+</div>

@@ -1,0 +1,4 @@
+<% layout("/layouts/bare", {}); %>
+<h1><%= it.__("page.banned") %></h1>
+<h2><%= it.__("page.banned.message") %></h2>
+<button data-go="mailto:mailroom@discordextremelist.xyz"><%= it.__("page.banned.appeal") %></button>

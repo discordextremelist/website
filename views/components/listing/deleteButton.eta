@@ -1,0 +1,1 @@
+<%~ component("button", { href: "", mirrored: true, className: "is-danger", icon: "fas fa-trash", label: it.__("common.delete"), attrs: { id: "deleteModal", "data-modal": "deleteModal" } }) %>

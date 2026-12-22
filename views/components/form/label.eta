@@ -1,0 +1,6 @@
+<% if (it.label) { %>
+    <label class="label has-text-default"><span<%~ it.attributes({ id: it.labelId }) %>><%= it.label %></span><% if (it.note) { %> <span class="<%= it.note.colour ?? "has-text-default" %>"><%= it.note.text %></span><% } %></label>
+<% } %>
+<% if (it.details) { %>
+    <p<%~ it.attributes({ id: it.detailsId }) %> class="is-size-7 has-text-default has-padding-below"><%~ it.details %></p>
+<% } %>

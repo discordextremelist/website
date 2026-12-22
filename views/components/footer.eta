@@ -1,0 +1,25 @@
+<%
+    const socials = /** @type {const} */ ([
+        { name: "twitter", icon: "fab fa-x-twitter", title: "X: Where the CEO's midlife crisis is a feature, not a bug." },
+        { name: "github", icon: "fab fa-github", title: it.__("common.social.github") },
+        { name: "patreon", icon: "fab fa-patreon", title: it.__("common.social.patreon") }
+    ]);
+%>
+<div id="siteFooter" class="has-text-centered has-background-black">
+    <!-- This is a license notice, removing or modifying this is a breach of the DEL Open Source license. -->
+    <a title="<%= it.__("common.footer.copyright.title.0") %>" id="licenseNotice" class="has-text-default has-padding-below" target="_blank" rel="noopener"><%~ it.__("common.footer.copyright", { currentYear: new Date().getFullYear(), names: "Carolina Mitchell, John Burke, Advaith Jagathesan;" }) %></a>
+    <!-- END -->
+    <div class="starts-hidden" id="generalLicenseInfo">
+        <%= it.__("common.footer.trademark", { name: "Carolina Mitchell" }) %>
+        <br />
+        <%= it.__("common.footer.discordDisclaimer") %>
+    </div>
+    <br id="footerBreak" />
+    <% for (const { name, icon, title } of socials) { %>
+        <a href="<%= it.socialMedia[name] %>" aria-label="<%= it.__(`common.social.${name}.del`) %>" title="<%= title %>" target="_blank" rel="noopener" class="icon <%= it.mobile ? "is-medium" : "" %> has-text-primary-invert">
+            <i class="<%= icon %> fa-del-social" aria-hidden="true"></i>
+        </a>
+    <% } %>
+    <br />
+    <span class="is-hidden" id="premidPageInfo"><%= it.premidPageInfo || it.__("common.page") %></span>
+</div>

@@ -1,0 +1,40 @@
+<%
+    layout("/layouts/base", {});
+
+    const { __, targetUser } = it;
+    const { rank } = targetUser;
+    const highest = rank.admin ? "admin" : rank.assistant ? "assistant" : rank.mod ? "mod" : "user";
+
+    const ranks = /** @type {const} */ ([
+        { id: "admin", label: "common.rank.admin.short", colour: "danger", adminOnly: true },
+        { id: "assistant", label: "common.rank.assistant.short", colour: "orange", adminOnly: true },
+        { id: "mod", label: "common.rank.mod.short", colour: "success", adminOnly: true },
+        { id: "user", label: "common.rank.user", colour: "light", adminOnly: false }
+    ]);
+    const extras = /** @type {const} */ ([
+        { name: "translator", id: "translatorSwitch", label: "common.rank.translator", colour: "info" },
+        { name: "tester", id: "testerSwitch", label: "common.rank.tester", colour: "link" },
+        { name: "covid", id: "covidSwitch", label: "common.rank.covid", colour: "magenta" },
+        { name: "premium", id: "verifySwitch", label: "common.rank.donator", colour: "red" }
+    ]);
+%>
+<% const body = capture(() => { %>
+    <div class="field">
+        <label class="label has-text-default"><%= __("page.users.modifyRank.primary") %></label>
+        <% for (const { id, label, colour, adminOnly } of ranks) { %>
+            <% if (it.req.user.db.rank.admin || !adminOnly) { %>
+                <%~ component("form/tick", { type: "radio", id, name: "rank", value: id, label: __(label), colour, checked: id === highest }) %>
+            <% } %>
+        <% } %>
+    </div>
+    <% for (const { name, id, label, colour } of extras) { %>
+        <br />
+        <%~ component("form/switch", { id, name, label: __(label), colour, checked: rank[name] }) %>
+    <% } %>
+<% }); %>
+<%~ component("hero", { icon: "fad fa-crown has-text-default fa-1x", title: it.title, subtitle: it.subtitle }) %>
+<%~ component("form/plain", {
+    body,
+    submit: __("common.set"),
+    buttons: [{ href: `/users/${targetUser._id}`, className: "is-danger", icon: "fas fa-times-circle", label: __("common.cancel") }]
+}) %>

@@ -1,0 +1,18 @@
+<%
+    const icon = component("icon", { icon: it.icon });
+    const arrow = component("icon", { icon: "fas fa-angle-down", className: "is-small" });
+%>
+<div class="dropdown is-hoverable">
+    <div class="dropdown-trigger">
+        <button class="button is-ltr <%= it.className %>" aria-haspopup="true" aria-controls="dropdown-ui-actions">
+            <%~ it.rtl ? arrow : icon %>
+            <span><%= it.label %></span>
+            <%~ it.rtl ? icon : arrow %>
+        </button>
+    </div>
+    <div class="dropdown-menu" id="dropdown-ui-actions" role="menu">
+        <div class="dropdown-content">
+            <%~ it.items %>
+        </div>
+    </div>
+</div>

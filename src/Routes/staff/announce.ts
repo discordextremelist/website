@@ -23,17 +23,13 @@ import * as permission from "../../Util/Middleware/permissions.ts";
 import { getForeground } from "../../Util/Function/common/format.ts";
 import * as announcementCache from "../../Util/Services/cache/announcementCaching.ts";
 import { variables } from "../../Util/Middleware/variables.ts";
+import { renderPage } from "../../Util/Function/web/views.ts";
 
 /** The announcement form, with `notification` above it if there is one. */
-const renderAnnouncer = (
-    req: AuthedRequest,
-    res: Response,
-    notification?: string
-) =>
-    res.render("templates/staff/announce", {
+const renderAnnouncer = (res: Response, notification?: string) =>
+    renderPage(res, "staff/announce", {
         title: res.__("page.staff.announcer"),
         subtitle: res.__("page.staff.announcer.subtitle"),
-        req,
         notification
     });
 
@@ -45,7 +41,7 @@ export class GetAnnounce extends AuthedPathRoute<"get"> {
     async handle(req: AuthedRequest, res: Response) {
         res.locals.premidPageInfo = res.__("premid.staff.announcer");
 
-        renderAnnouncer(req, res);
+        renderAnnouncer(res);
     }
 }
 
@@ -77,7 +73,7 @@ export class PostAnnounce extends AuthedPathRoute<"post"> {
             req
         );
 
-        renderAnnouncer(req, res, res.__("page.staff.announcer.setSuccess"));
+        renderAnnouncer(res, res.__("page.staff.announcer.setSuccess"));
     }
 }
 
@@ -97,6 +93,6 @@ export class ResetAnnounce extends AuthedPathRoute<"get"> {
             req
         );
 
-        renderAnnouncer(req, res, res.__("page.staff.announcer.resetSuccess"));
+        renderAnnouncer(res, res.__("page.staff.announcer.resetSuccess"));
     }
 }

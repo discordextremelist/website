@@ -1,0 +1,13 @@
+<%~ component("cards/listing", {
+    kind: "user",
+    name: it.user.fullUsername,
+    description: it.user.profile.bio,
+    image: it.imageURL(it.user.avatar),
+    alt: it.__("common.img.avatar", it.user.fullUsername),
+    buttons: [{
+        href: `${it.linkPrefix}/users/${it.user._id}`,
+        className: "is-default is-outlined",
+        icon: "fas fa-user",
+        label: it.__("common.view.user")
+    }]
+}) %>

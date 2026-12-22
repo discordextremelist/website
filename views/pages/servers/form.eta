@@ -1,0 +1,80 @@
+<%
+    const { __, server, linkPrefix } = it;
+    const required = { text: "*", colour: "has-text-danger" };
+
+    layout("/layouts/base", {
+        head: component("head/editor", { sanitizer: true }),
+        scripts: ["inviteForm"],
+        pageData: {
+            editor: { theme: it.monacoTheme },
+            inviteForm: server ? undefined : {
+                kind: "server",
+                messages: {
+                    invalid: __("common.error.listing.arr.invite.invalid"),
+                    tooLong: __("common.error.listing.arr.invite.tooLong"),
+                    isLink: __("common.error.server.arr.invite.dgg"),
+                    expires: __("common.error.server.invite.expires"),
+                    conflict: __("common.error.server.conflict")
+                }
+            }
+        }
+    });
+%>
+<% const body = capture(() => { %>
+    <%~ component("form/heading", { text: __("page.form.category.generalInfo") }) %>
+    <%~ component("form/code", {
+        id: "form_inviteCode",
+        name: "invite",
+        label: __("page.servers.code"),
+        note: required,
+        prefix: "https://discord.gg/",
+        value: server?.inviteCode,
+        placeholder: "WeCer3J",
+        after: server ? "" : '<p id="codeName" class="is-size-7 has-text-default has-space-above"></p>'
+    }) %>
+    <br />
+    <%~ component("form/communityTags", { tags: it.SERVER_TAGS, selected: server?.tags }) %>
+    <% if (server) { %>
+        <p class="is-size-7 has-text-default has-padding-below"><%= __("page.servers.lgbtTagNotice") %></p>
+    <% } %>
+    <br />
+    <br />
+    <%~ component("form/heading", { text: __("page.form.category.links") }) %>
+    <%~ component("form/input", { id: "form_website", name: "website", label: __("page.servers.website"), icon: "fas fa-globe", value: server?.links.website, placeholder: "https://watchanimeattheoffice.com" }) %>
+    <br />
+    <%~ component("form/input", { id: "form_donationUrl", name: "donationUrl", label: __("page.servers.donate"), icon: "fas fa-dollar-sign", value: server?.links.donation, placeholder: "https://bigbeans.solutions" }) %>
+    <br />
+    <br />
+    <% if (it.req.user.db.preferences.experiments) { %>
+        <h3 class="is-size-3 has-text-default"><%= __("page.servers.preview") %></h3>
+        <p class="mb-2"><%= __("page.servers.preview.details") %></p>
+        <%~ component("form/widgetbotInvite", {
+            className: "mb-3",
+            href: server && `https://discord.com/oauth2/authorize?client_id=543225764036870167&scope=bot&permissions=537218112&guild_id=${server._id}`
+        }) %>
+        <%~ component("form/input", {
+            id: "form_previewChannel",
+            name: "previewChannel",
+            label: __("page.servers.preview.id"),
+            note: { text: `* (${__("common.widgetbot.form.require")})`, colour: "has-text-orange" },
+            icon: "fas fa-hashtag",
+            value: server?.previewChannel,
+            placeholder: "569679825988485130"
+        }) %>
+        <br />
+        <br />
+    <% } %>
+    <%~ component("form/heading", { text: __("page.form.category.descriptions") }) %>
+    <%~ component("form/input", { id: "form_shortDescription", name: "shortDescription", label: __("page.servers.shortDesc"), note: required, icon: "fas fa-comment-dots", value: server?.shortDesc, placeholder: __("page.servers.shortDesc.placeholder"), attrs: { required: true, maxlength: 200 } }) %>
+    <br />
+    <%~ component("form/longDescription", { label: __("page.servers.longDesc"), basic: true, value: server?.longDesc }) %>
+    <br />
+<% }); %>
+<%~ component("hero", { icon: `${server ? "fad fa-pen" : "fas fa-plus"} has-text-default`, title: it.title, subtitle: it.subtitle }) %>
+<%~ component("form/listing", {
+    action: server ? `${linkPrefix}/servers/${server._id}/edit` : `${linkPrefix}/servers/submit`,
+    cancelURL: server ? `${linkPrefix}/servers/${server._id}` : `${linkPrefix}/users/@me`,
+    listings: "/servers",
+    listing: server?._id,
+    body
+}) %>

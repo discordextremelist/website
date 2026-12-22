@@ -20,11 +20,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import express from "express";
 import type { Request, Response } from "express";
 
-import settings from "../../settings.json" with { type: "json" };
 import * as featuring from "../Util/Services/cache/featuring.ts";
 import * as legalCache from "../Util/Services/cache/legalCaching.ts";
 import { variables } from "../Util/Middleware/variables.ts";
 import { aboutPageMembers } from "../Util/Function/web/about.ts";
+import { renderPage } from "../Util/Function/web/views.ts";
 
 const router = express.Router();
 
@@ -42,10 +42,8 @@ router.get("/", variables, async (req: Request, res: Response) => {
     const servers = await featuring.getFeaturedServers();
     const templates = await featuring.getFeaturedTemplates();
 
-    res.render("templates/index", {
+    renderPage(res, "home", {
         title: res.__("common.home"),
-        subtitle: "",
-        req,
         bots,
         servers,
         templates
@@ -56,55 +54,49 @@ router.get("/", variables, async (req: Request, res: Response) => {
  * The terms, privacy and guidelines pages, showing the cached markdown `file`.
  */
 async function renderLegal(
-    req: Request,
     res: Response,
     page: "terms" | "privacy" | "guidelines",
-    file: string
+    file: string,
+    icon: string
 ) {
     res.locals.premidPageInfo = res.__(`premid.${page}`);
 
-    res.render(`templates/legal/${page}`, {
+    renderPage(res, "legal", {
         title: res.__(`common.nav.more.${page}`),
         subtitle: res.__(`common.nav.more.${page}.subtitle`),
-        req,
-        [page]: await legalCache.getFile(file)
+        icon,
+        text: (await legalCache.getFile(file)) ?? ""
     });
 }
 
 router.get("/terms", variables, (req: Request, res: Response) =>
-    renderLegal(req, res, "terms", "terms")
+    renderLegal(res, "terms", "terms", "fad fa-balance-scale")
 );
 
 router.get("/privacy", variables, (req: Request, res: Response) =>
-    renderLegal(req, res, "privacy", "privacy")
+    renderLegal(res, "privacy", "privacy", "fad fa-user-secret")
 );
 
 router.get("/guidelines", variables, (req: Request, res: Response) =>
-    renderLegal(req, res, "guidelines", "guidelines-" + req.locale)
+    renderLegal(res, "guidelines", "guidelines-" + req.locale, "fad fa-book")
 );
 
 router.get("/widgetbot", variables, (req: Request, res: Response) => {
     res.locals.premidPageInfo = res.__("premid.widgetbot");
 
-    res.render("templates/widgetbot", {
+    renderPage(res, "widgetbot", {
         title: res.__("common.discord"),
-        subtitle: res.__("common.discord.subtitle"),
-        req,
-        settings
+        subtitle: res.__("common.discord.subtitle")
     });
 });
 
 router.get("/about", variables, async (req: Request, res: Response) => {
     res.locals.premidPageInfo = res.__("premid.about");
 
-    const { staff, donators, contributors } = aboutPageMembers();
-    res.render("templates/about", {
+    renderPage(res, "about", {
         title: res.__("common.nav.more.about"),
         subtitle: res.__("common.nav.more.about.subtitle"),
-        req,
-        staff,
-        donators,
-        contributors
+        ...aboutPageMembers()
     });
 });
 

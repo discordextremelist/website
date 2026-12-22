@@ -20,9 +20,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import { AuthedPathRoute } from "../route.ts";
 import type { Response } from "express";
 import * as permission from "../../Util/Middleware/permissions.ts";
-import * as functions from "../../Util/Function/web/viewHelpers.ts";
 import { userCache } from "../../Util/Services/cache/caches.ts";
 import { variables } from "../../Util/Middleware/variables.ts";
+import { renderPage } from "../../Util/Function/web/views.ts";
 
 export class StaffManager extends AuthedPathRoute<"get"> {
     constructor() {
@@ -54,18 +54,16 @@ export class StaffManager extends AuthedPathRoute<"get"> {
             }
         }
 
-        res.render("templates/staff/manager", {
+        renderPage(res, "staff/manager", {
             title: res.__("page.staff.manager"),
             subtitle: res.__("page.staff.manager.subtitle"),
-            req,
             admin: users.filter(({ rank }) => rank.admin),
             assistant: users.filter(
                 ({ rank }) => rank.assistant && !rank.admin
             ),
             mod: users.filter(
                 ({ rank }) => rank.mod && !rank.assistant && !rank.admin
-            ),
-            functions
+            )
         });
     }
 }

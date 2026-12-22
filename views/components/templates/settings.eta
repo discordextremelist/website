@@ -1,0 +1,19 @@
+<%
+    const { afkTimeout, verificationLevel, defaultMessageNotifications, explicitContent } = it.template;
+    /* Each has messages for the values Discord uses. */
+    const isOneOf = /** @type {<Value extends number>(value: number, values: readonly Value[]) => value is Value} */ (
+        (value, values) => /** @type {readonly number[]} */ (values).includes(value)
+    );
+%>
+<div id="otherInfo">
+    <p><strong><%= it.__("page.templates.otherInfo.afkTimeout") %></strong> <%= Math.floor(afkTimeout / 60) %>m</p>
+    <% if (isOneOf(verificationLevel, [0, 1, 2, 3, 4])) { %>
+        <p><strong><%= it.__("partials.verificationLevel") %></strong> <span title="<%= it.__(`partials.verificationLevel.${verificationLevel}.title`) %>"> <%= it.__(`partials.verificationLevel.${verificationLevel}.name`) %></span></p>
+    <% } %>
+    <% if (isOneOf(defaultMessageNotifications, [0, 1])) { %>
+        <p><strong><%= it.__("partials.msgNotifications") %></strong> <%= it.__(`partials.msgNotifications.${defaultMessageNotifications}`) %></p>
+    <% } %>
+    <% if (isOneOf(explicitContent, [0, 1, 2])) { %>
+        <p><strong><%= it.__("partials.explicitFilter") %></strong> <%= it.__(`partials.explicitFilter.${explicitContent}`) %></p>
+    <% } %>
+</div>

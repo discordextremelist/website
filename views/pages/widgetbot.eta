@@ -1,0 +1,16 @@
+<% layout("/layouts/base", { breadcrumbs: [["DEL Discord Server", "/widgetbot"]] }); %>
+<%~ component("hero", {
+    icon: "fab fa-discord has-text-default fa-1x",
+    title: it.title,
+    subtitle: it.subtitle,
+    extra: component("buttons", { className: "page is-centered", buttons: [
+        { href: it.discordServer, external: true, mirrored: true, className: "is-default", icon: "fas fa-user-plus", label: it.__("common.discord.direct") },
+        { href: `${it.linkPrefix}/bots/543225764036870167`, external: true, mirrored: true, className: "is-default", icon: "fas fa-info-circle", label: it.__("common.widgetbot.del") }
+    ] })
+}) %>
+<div class="container">
+    <div class="section">
+        <widgetbot server="<%= it.guild.main %>" channel="<%= it.channels.default %>" width="100%" height="600" shard="<%= it.widgetbotv3 %>"></widgetbot>
+        <script src="https://cdn.jsdelivr.net/npm/@widgetbot/html-embed"></script>
+    </div>
+</div>

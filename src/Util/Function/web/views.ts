@@ -17,18 +17,17 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-// The site's template engine: Eta, rendering the templates in views/.
-// See docs/VIEWS.md.
+// Renders the templates in views/ with Eta. See docs/VIEWS.md.
 
 import path from "path";
 import { Eta } from "eta";
-import type { Express } from "express";
+import type { Response } from "express";
 import settings from "../../../../settings.json" with { type: "json" };
-
-const VIEWS_DIR = path.resolve("views");
+import type { Components, Pages } from "../../../../views/types.ts";
+import { viewGlobals } from "./viewGlobals.ts";
 
 const eta = new Eta({
-    views: VIEWS_DIR,
+    views: path.resolve("views"),
     // In development, templates change while the site is running.
     cache: !settings.website.dev,
     // Errors name the template and line they came from.
@@ -36,22 +35,38 @@ const eta = new Eta({
     autoTrim: false,
     // Eta prints null and undefined as words. A missing value should be blank.
     autoFilter: true,
-    filterFunction: (value) => String(value ?? "")
+    filterFunction: (value) => String(value ?? ""),
+    // Eta's include() also passes on everything the calling template was
+    // given. component() only passes the globals and the props it's called with.
+    functionHeader:
+        "const component = (name, props) => this.render(`/components/${name}`, { ...it.globals, globals: it.globals, ...props }, options);"
 });
 
-/** Render the template `name`, a path from views/ without its extension. */
-export const renderView = (name: string, data: object) =>
-    eta.render(name, data);
+/** Render `template` with `props` and the globals every template has. */
+function render(res: Response, template: string, props: object) {
+    const globals = viewGlobals(res);
+    return eta.render(template, { ...globals, globals, ...props });
+}
 
-/** Make res.render use Eta. */
-export function useViews(app: Express) {
-    app.engine("eta", (file, data, done) => {
-        try {
-            done(null, renderView(path.relative(VIEWS_DIR, file), data));
-        } catch (error) {
-            done(error);
-        }
-    });
-    app.set("views", VIEWS_DIR);
-    app.set("view engine", "eta");
+/** The HTML of the component views/components/`name`. */
+export const renderComponent = <Name extends keyof Components>(
+    res: Response,
+    name: Name,
+    props: Components[Name]
+): string => render(res, `/components/${name}`, props);
+
+/** Answer with the page views/pages/`name`. */
+export function renderPage<Name extends keyof Pages>(
+    res: Response,
+    name: Name,
+    props: Omit<Pages[Name], "req">
+) {
+    let html: string;
+    try {
+        html = render(res, `/pages/${name}`, props);
+    } catch (error) {
+        // As res.render does, so an async handler's error is still answered.
+        return res.req.next!(error);
+    }
+    res.send(html);
 }

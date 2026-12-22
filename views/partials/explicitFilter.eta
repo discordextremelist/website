@@ -1,7 +1,0 @@
-<% if (it.template.explicitContent === 0) { %>
-    <p><strong><%= it.__("partials.explicitFilter") %></strong> <%= it.__("partials.explicitFilter.0") %></p>
-<% } else if (it.template.explicitContent === 1) { %>
-    <p><strong><%= it.__("partials.explicitFilter") %></strong> <%= it.__("partials.explicitFilter.1") %></p>
-<% } else if (it.template.explicitContent === 2) { %>
-    <p><strong><%= it.__("partials.explicitFilter") %></strong> <%= it.__("partials.explicitFilter.2") %></p>
-<% } %>

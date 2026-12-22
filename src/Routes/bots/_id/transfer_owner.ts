@@ -24,7 +24,6 @@ export class TransferOwner extends AuthedPathRoute<"post"> {
 
         if (!newOwnerExists)
             return renderStatus(
-                req,
                 res,
                 422,
                 res.__("common.error.bot.transferOwnership.422")

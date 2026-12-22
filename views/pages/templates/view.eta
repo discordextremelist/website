@@ -1,0 +1,83 @@
+<%
+    const { template, req, __ } = it;
+    const { creator, roles, channels } = template;
+    const user = req.user;
+    const isOwner = user?.id === template.owner.id;
+    const path = `${it.linkPrefix}/templates/${template._id}`;
+    const icon = it.imageURL(template.icon);
+    /* Discord puts the lowest role first. */
+    const shownRoles = roles.toReversed().filter(({ name }) => name !== "@everyone");
+
+    layout("/layouts/base", {
+        breadcrumbs: [["Templates", "/templates"], [template.name, `/templates/${template._id}`]],
+        about: { image: icon, path: `/templates/${template._id}`, author: it.templateOwner?.fullUsername ?? "Unknown" },
+        head: component("head/listing", { toasts: !!user }),
+        scripts: ["listing"],
+        pageData: { template: { id: template._id, locale: req.locale, uses: __("page.templates.used.times") } }
+    });
+%>
+<% const body = capture(() => { %>
+    <%~ component("listing/name", { id: "templateName", name: template.name, subtitle: template.shortDesc }) %>
+    <%~ component("listing/manage", { id: template._id, ownerId: template.owner.id, path }) %>
+    <% const buttons = capture(() => { %>
+        <%~ component("button", { href: template.links.template, external: true, className: "is-link", icon: "fas fa-clone", label: __("page.templates.useTemplate") }) %>
+        <% if (user && !isOwner) { %><%~ component("listing/reportButton", {}) %><% } %>
+    <% }); %>
+    <%~ component("listing/row", { kind: "buttons", body: buttons }) %>
+    <%
+        const creatorName = creator && `${creator.username}#${creator.discriminator}`;
+        const creatorTag = { name: __("common.creator"), colour: "is-info" };
+    %>
+    <% const details = capture(() => { %>
+        <%~ component("tag", { name: __("common.listingOwner"), colour: "is-link", html: component("userLink", { id: template.owner.id, name: it.templateOwner?.fullUsername }) }) %>
+        <% if (creator && it.creatorHasProfile) { %>
+            <%~ component("tag", { ...creatorTag, html: component("userLink", { id: creator.id, name: creatorName }) }) %>
+        <% } else { %>
+            <%~ component("tag", { ...creatorTag, value: creatorName ?? "Unknown#0000" }) %>
+        <% } %>
+        <%~ component("tag", { id: "uses", name: __("page.templates.used"), colour: "is-success", value: __("page.templates.used.times", template.usageCount.toLocaleString(req.locale)) }) %>
+    <% }); %>
+    <%~ component("listing/row", { kind: "tags", body: details }) %>
+    <%~ component("communityTags", { tags: template.tags }) %>
+<% }); %>
+<% const info = capture(() => { %>
+    <div class="columns">
+        <%~ component("templates/column", {
+            id: "channelListBody",
+            arrowId: "channelListArrow",
+            title: __("page.templates.channels"),
+            body: `<div id="channelList">${channels.map((channel) => component("templates/channel", { channel })).join("")}</div>`
+        }) %>
+        <%~ component("templates/column", {
+            id: "rolesListBody",
+            arrowId: "rolesArrow",
+            title: __("page.templates.roles"),
+            body: `<div>${roles.length === 1 ? "None" : shownRoles.map((role) => component("templates/role", { role })).join("")}</div>`
+        }) %>
+        <%~ component("templates/column", {
+            id: "optionsBody",
+            arrowId: "optionsArrow",
+            title: __("page.templates.otherInfo"),
+            body: component("templates/settings", { template })
+        }) %>
+    </div>
+<% }); %>
+<%~ component("listing/hero", {
+    avatar: { image: `${icon}.webp?size=512`, title: `${template.name}'s Icon'`, alt: `${template.name}'s Icon`, draggable: false },
+    body
+}) %>
+<div class="container is-clipped">
+    <br />
+    <%~ component("tabs", { tabs: [
+        ...(it.longDesc ? [{ label: __("common.description"), icon: "fas fa-align-center", body: it.longDesc, className: "content is-pre-wrap" }] : []),
+        { label: __("page.templates.details"), icon: "fas fa-info-circle", body: info }
+    ] }) %>
+</div>
+<% if (isOwner) { %>
+    <%~ component("listing/deleteModal", {
+        warning: __("page.templates.warning.delete"),
+        buttons: [{ href: `${path}/delete`, className: "is-success", icon: "fas fa-check-circle", label: __("common.delete") }]
+    }) %>
+<% } else if (user) { %>
+    <%~ component("listing/report", { name: template.name, url: `${path}/report` }) %>
+<% } %>

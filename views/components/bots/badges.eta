@@ -1,0 +1,18 @@
+<%
+    const { status, labels } = it.bot;
+
+    const badges = /** @type {const} */ ([
+        [status.premium, "common.rank.premium.bot", "fas fa-star has-text-warning"],
+        [labels?.ai, "common.labels.ai", "fad fa-microchip-ai has-text-shadow-blue"],
+        [labels?.nsfw, "common.labels.nsfw", "fad fa-square-heart has-text-pink-05-invert"],
+        [status.siteBot, "common.rank.siteBot", "fad fa-cogs has-text-grey-lighter"],
+        [!status.approved && !status.archived, "common.rank.unapproved", "fad fa-exclamation-triangle has-text-danger"],
+        [status.archived, "common.rank.archived", "fad fa-archive has-text-warning"],
+        [status.hidden || status.modHidden, "common.rank.hidden", "fad fa-eye-slash has-text-inherit"],
+        [it.large && status.blacklist, "common.rank.blacklist", "fad fa-lock-keyhole has-text-red"],
+        [status.pendingTicket, "page.staff.queue.pendingTicket", "fad fa-ticket has-text-pink"]
+    ]);
+%>
+<% for (const [shown, title, icon] of badges) { %>
+    <% if (shown) { %><%~ component("badge", { title: it.__(title), icon, large: it.large }) %><% } %>
+<% } %>

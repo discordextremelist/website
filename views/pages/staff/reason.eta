@@ -1,0 +1,23 @@
+<% layout("/layouts/base", { scripts: ["reason"] }); %>
+<% const { __ } = it; %>
+<% const required = { text: "*", colour: "has-text-danger" }; %>
+<% const body = capture(() => { %>
+    <div class="field">
+        <%~ component("form/label", { label: __("page.remove.reasonType"), note: required }) %>
+        <div class="buttons" id="typeButtons">
+            <% for (const { id, type, text, label } of it.reasons) { %>
+                <%~ component("button", { label: __(label), className: "is-dark", attrs: { type: "button", id, "data-type": type, "data-reason": text } }) %>
+            <% } %>
+        </div>
+    </div>
+    <div id="reasonInput" class="starts-hidden">
+        <br />
+        <%~ component("form/input", { id: "reason", name: "reason", label: __("common.reason"), note: required, icon: "fas fa-comment-dots", placeholder: it.placeholder }) %>
+    </div>
+    <input id="type" name="type" hidden>
+<% }); %>
+<%~ component("hero", { icon: `fad fa-${it.icon} has-text-default`, title: it.title, subtitle: it.subtitle }) %>
+<%~ component("form/plain", {
+    body,
+    buttons: [{ href: it.cancelURL, className: "is-danger", icon: "fas fa-times-circle", label: __("common.cancel") }]
+}) %>

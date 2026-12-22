@@ -1,0 +1,12 @@
+<% layout("/layouts/base", { breadcrumbs: [["Templates", "/templates"]] }); %>
+<% const { page, pages, pageParam } = it; %>
+<%~ component("hero", {
+    icon: "fad fa-clone has-text-default fa-1x",
+    title: it.title,
+    subtitle: it.subtitle,
+    extra: component("buttons", { className: "is-centered", buttons: [
+        { href: `${it.linkPrefix}/search/`, className: "is-default", icon: "fas fa-search", label: it.__("common.search") },
+        { href: `${it.linkPrefix}/templates/submit`, className: "is-default", icon: "fas fa-plus", label: it.__("common.nav.me.submitTemplate") }
+    ] })
+}) %>
+<%~ component("listing/list", { listings: "templates", cards: it.templates.map((template) => component("cards/template", { template })), page, pages, pageParam }) %>

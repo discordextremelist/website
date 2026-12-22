@@ -1,0 +1,22 @@
+<div class="field">
+    <%~ component("form/label", { label: it.label, note: it.note, details: it.details }) %>
+    <div class="control">
+        <div class="field has-addons <%= it.rtl ? "has-addons-right" : "" %> is-ltr">
+            <p class="control" aria-hidden="true">
+                <a class="button is-rounded is-static"><%= it.prefix %></a>
+            </p>
+            <p class="control">
+                <input<%~ it.attributes({
+                    id: it.id,
+                    class: "input is-rounded",
+                    type: "text",
+                    name: it.name,
+                    value: it.value,
+                    placeholder: it.placeholder,
+                    "data-strip": it.prefix
+                }) %>>
+            </p>
+        </div>
+    </div>
+    <%~ it.after %>
+</div>

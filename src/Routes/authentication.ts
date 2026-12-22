@@ -156,7 +156,6 @@ router.get(
                     !req.user.impersonator
                 ) {
                     return renderStatus(
-                        req,
                         res,
                         403,
                         res.__("common.error.notMember")

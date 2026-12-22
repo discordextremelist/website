@@ -1,0 +1,27 @@
+<% layout("/layouts/base", { breadcrumbs: [["Login", "/login"]], scripts: ["login"] }); %>
+<%~ component("hero", { icon: "fad fa-sign-in-alt has-text-default fa-1x", title: it.title, subtitle: it.subtitle }) %>
+<div class="container">
+    <div class="section">
+        <%~ component("button", {
+            href: "/auth/login/callback",
+            className: "is-default is-large is-fullwidth",
+            icon: "fad fa-arrow-circle-right fa-1x",
+            label: it.__("common.login.continue"),
+            attrs: { id: "continueButton" }
+        }) %>
+        <p class="has-text-default pt-4 has-padding-below">
+            <%~ it.__("common.login.notice", {
+                TOpen: '<a href="/terms">',
+                TClose: "</a>",
+                POpen: '<a href="/privacy">',
+                PClose: "</a>",
+                GOpen: '<a href="/guidelines">',
+                GClose: "</a>"
+            }) %>&nbsp;
+            <label class="checkbox">
+                <input id="joinGuild" type="checkbox">
+                <%= it.__("common.login.join") %>
+            </label>
+        </p>
+    </div>
+</div>

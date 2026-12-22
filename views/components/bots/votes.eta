@@ -1,0 +1,24 @@
+<%
+    const { bot, votes } = it;
+    const userId = it.req.user?.id;
+    const page = it.rtl ? "page" : "";
+    const directions = /** @type {const} */ ({
+        upvote: { icon: "fas fa-arrow-alt-up", colour: "is-success", voters: bot.votes.positive },
+        downvote: { icon: "fas fa-arrow-alt-down", colour: "is-danger", voters: bot.votes.negative }
+    });
+    const colour = votes > 0 ? "has-text-success" : votes < 0 ? "has-text-danger" : "has-text-grey-light";
+%>
+<% const arrow = (/** @type {keyof typeof directions} */ direction) => { %>
+    <% const { icon, colour, voters } = directions[direction]; %>
+    <a href="<%= it.linkPrefix %>/bots/<%= bot._id %>/<%= direction %>" rel="nofollow" class="button <%= page %> <%= userId && voters.includes(userId) ? colour : "is-dark" %>">
+        <%~ component("icon", { icon }) %>
+    </a>
+<% }; %>
+<div class="buttons <%= page %> <%= it.mobile ? "is-centered" : "" %>">
+    <% arrow("upvote"); %>
+    <span class="button <%= page %> is-black is-hovered <%= colour %>" title="<%= it.__("common.votes") %>"><%= votes %></span>
+    <% arrow("downvote"); %>
+    <% if (userId && userId !== bot.owner.id) { %>
+        <%~ component("listing/reportButton", {}) %>
+    <% } %>
+</div>

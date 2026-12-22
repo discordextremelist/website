@@ -1,0 +1,64 @@
+<%
+    layout("/layouts/base", { scripts: ["announce"] });
+
+    const { __, announcement } = it;
+    const required = { text: "*", colour: "has-text-danger" };
+    const isCustom = !announcement.default.includes(announcement.colour);
+    const colours = /** @type {const} */ ([
+        { id: "link", value: "#3273dc", colour: "link", label: "blue" },
+        { id: "info", value: "#3298dc", colour: "info", label: "lightBlue" },
+        { id: "success", value: "#0dbf04", colour: "success", label: "green" },
+        { id: "orange", value: "#f24405", colour: "orange", label: "orange" },
+        { id: "red", value: "#cd0930", colour: "danger", label: "red" },
+        { id: "magenta", value: "#BA2EFF", colour: "magenta", label: "magenta" },
+        { id: "preferred", value: "preferred", colour: "light", label: "preferred", plain: true },
+        { id: "custom", value: "custom", colour: "light", label: "custom", plain: true }
+    ]);
+%>
+<% const notification = capture(() => { %>
+    <% if (it.notification) { %>
+        <article class="message is-success">
+            <div class="message-body content has-background-primary">
+                <ul class="mt-0">
+                    <li><%= it.notification %></li>
+                </ul>
+            </div>
+        </article>
+    <% } %>
+<% }); %>
+<% const body = capture(() => { %>
+    <%~ component("form/input", { name: "message", label: __("page.staff.announcer.message"), note: required, icon: "fas fa-comment-dots", value: announcement.message, placeholder: __("page.staff.announcer.message.placeholder") }) %>
+    <br />
+    <div class="field">
+        <%~ component("form/label", { label: __("page.staff.announcer.colour"), note: required }) %>
+        <% for (const { id, value, colour, label, ...rest } of colours) { %>
+            <%~ component("form/tick", {
+                type: "radio",
+                id,
+                name: "colour",
+                value,
+                colour,
+                textColour: "plain" in rest ? "inherit" : undefined,
+                label: __(`page.staff.announcer.colours.${label}`),
+                checked: id === "custom" ? isCustom : announcement.colour === value
+            }) %>
+        <% } %>
+    </div>
+    <div class="<%= isCustom ? "" : "starts-hidden" %>" id="colourPicker">
+        <br />
+        <%~ component("form/input", {
+            type: "color",
+            name: "customColour",
+            label: __("page.staff.announcer.colours.customPicker"),
+            icon: "fas fa-palette",
+            value: announcement.colour === "none" ? "#FFFFFF" : announcement.colour
+        }) %>
+    </div>
+<% }); %>
+<%~ component("hero", { icon: "fad fa-megaphone has-text-default fa-1x", title: it.title, subtitle: it.subtitle }) %>
+<%~ component("form/plain", {
+    before: notification,
+    body,
+    submit: __("common.set"),
+    buttons: [{ href: `${it.linkPrefix}/staff/announce/reset`, className: "is-danger", icon: "fas fa-minus-circle", label: __("page.staff.announcer.reset"), attrs: { disabled: !announcement.active } }]
+}) %>

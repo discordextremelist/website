@@ -1,0 +1,18 @@
+<% layout("/layouts/base", { breadcrumbs: [["Bots", "/bots"]] }); %>
+<% const { linkPrefix, page, pages, pageParam } = it; %>
+<%~ component("hero", {
+    icon: `fad ${it.icon} fa-1x`,
+    title: it.title,
+    subtitleHTML: it.subtitle,
+    extra:
+        component("buttons", { className: "is-centered", buttons: [
+            { href: `${linkPrefix}/search/`, className: "is-default", icon: "fas fa-search", label: it.__("common.search") },
+            { href: `${linkPrefix}/bots/submit`, className: "is-default", icon: "fas fa-plus", label: it.__("common.nav.me.submitBot") }
+        ] }) +
+        component("buttons", { className: "is-centered", buttons: [
+            { href: `${linkPrefix}/bots`, className: "is-dark", label: it.__("common.all") },
+            { href: "?tag=slashcommands", className: "is-blurple", icon: "fas fa-slash fa-flip-horizontal", label: it.__("common.applicationCommands") },
+            ...Object.entries(it.BOT_TAGS).map(([id, { label, colour, icon }]) => ({ href: `?tag=${id}`, className: `is-${colour}`, icon: `fas ${icon}`, label: it.__(label) }))
+        ] })
+}) %>
+<%~ component("listing/list", { listings: "bots", cards: it.bots.map((bot) => component("cards/bot", { bot })), page, pages, pageParam }) %>

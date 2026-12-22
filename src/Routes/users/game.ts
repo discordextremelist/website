@@ -24,6 +24,7 @@ import * as permission from "../../Util/Middleware/permissions.ts";
 import { userCache } from "../../Util/Services/cache/caches.ts";
 import { recordAudit } from "../../Util/Function/staff/recordAudit.ts";
 import { jsonMessage } from "../../Util/Function/web/responses.ts";
+import { renderPage } from "../../Util/Function/web/views.ts";
 
 export class GetSnake extends AuthedPathRoute<"get"> {
     constructor() {
@@ -33,11 +34,9 @@ export class GetSnake extends AuthedPathRoute<"get"> {
     async handle(req: AuthedRequest, res: Response) {
         res.locals.premidPageInfo = res.__("premid.snake");
 
-        res.render("templates/users/snake", {
+        renderPage(res, "users/snake", {
             title: res.__("common.nav.me.playSnake"),
-            subtitle: res.__("common.nav.me.playSnake.subtitle"),
-            req,
-            res
+            subtitle: res.__("common.nav.me.playSnake.subtitle")
         });
     }
 }
@@ -52,10 +51,9 @@ export class GetSnakeLeaderboard extends PathRoute<"get"> {
 
         const users = await userCache.getAll();
 
-        res.render("templates/users/snakeLB", {
+        renderPage(res, "users/leaderboard", {
             title: res.__("common.nav.me.snakeLB"),
             subtitle: res.__("common.nav.me.snakeLB.subtitle", "25"),
-            req,
             users: users
                 .sort((a, b) => b.game.snakes.maxScore - a.game.snakes.maxScore)
                 .splice(0, 25)

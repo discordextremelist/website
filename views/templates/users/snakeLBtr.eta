@@ -1,5 +1,0 @@
-<tr <% if (it.req.user && (it.req.user.id === it.user._id)) { %>class="has-text-default"<% } %>>
-    <td><a <% if (it.req.user && (it.req.user.id === it.user._id)) { %>class="has-text-default"<% } else { %>class="has-text-inherit"<% } %> href="/users/<%= it.user._id %>"><%= it.user.fullUsername %></a></td>
-    <td>#<%= it.user.position %></td>
-    <td><%= it.user.game.snakes.maxScore %></td>
-</tr>

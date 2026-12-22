@@ -1,0 +1,49 @@
+<%
+    layout("/layouts/base", {
+        breadcrumbs: [["Search", "/search"]],
+        scripts: ["search"],
+        pageData: {
+            search: {
+                url: `${it.linkPrefix}/search`,
+                query: it.search,
+                noResults: it.__("common.error.fetchFail.search.noResults")
+            }
+        }
+    });
+%>
+<%
+    /** @type {{ id: string; label: import("../types.ts").Label; checked?: boolean }[]} */
+    const kinds = [
+        { id: "bots", label: "common.bots", checked: true },
+        { id: "servers", label: "common.servers", checked: true },
+        { id: "templates", label: "common.templates", checked: true }
+    ];
+    if (it.req.user?.db.rank.mod) kinds.unshift({ id: "users", label: "common.users" });
+%>
+<% const search = capture(() => { %>
+    <br />
+    <p class="control has-icons-left has-icons-right">
+        <input class="input is-rounded is-dark" id="searchInput" placeholder="<%= it.__("page.search.input") %>" type="text">
+        <%~ component("icon", { icon: "fas fa-search", className: "is-small is-left" }) %>
+    </p>
+    <br />
+    <div id="searchKinds">
+        <% for (const { id, label, checked } of kinds) { %>
+            <%~ component("form/tick", { id, colour: "default", label: it.__(label), checked }) %>
+        <% } %>
+    </div>
+<% }); %>
+<%~ component("hero", { icon: "fad fa-search has-text-default fa-1x", title: it.title, subtitle: it.subtitle, extra: search }) %>
+<div class="container is-fluid">
+    <div class="section is-fluid" id="display">
+        <div>
+            <h2 class="is-size-3" id="noticeMsg"><%= it.__("page.search.initial") %></h2>
+            <div class="columns is-multiline is-centred starts-hidden" id="loader" alt="<%= it.__("common.loading") %>">
+                <% for (let i = 0; i < 5; i++) { %>
+                    <div class="column is-one-third"><div class="box has-background-primary is-skeleton card-placeholder"></div></div>
+                <% } %>
+            </div>
+            <div class="columns is-multiline is-centered" id="renderingDiv"></div>
+        </div>
+    </div>
+</div>

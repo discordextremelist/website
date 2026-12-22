@@ -1,0 +1,200 @@
+<%
+    const { bot, req, __ } = it;
+    const { status, links, widgetbot } = bot;
+    const user = req.user;
+    const isOwner = user?.id === bot.owner.id;
+    const isAdmin = !!user?.db.rank.admin;
+    const isMod = !!user?.db.rank.mod;
+    const isEditor = !!user && bot.editors.includes(user.id);
+    const path = `${it.linkPrefix}/bots/${bot._id}`;
+
+    const hasChat = !!widgetbot && widgetbot.server !== "" && widgetbot.channel !== "";
+    const canHide = !status.hidden && !status.modHidden && status.approved;
+    /* The start of its name, without emoji, as an example of a vanity URL. */
+    const vanity = bot.name.toLowerCase().replace(/ .*/, "").replace(/([\u2700-\u27BF]|[\uE000-\uF8FF]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|[\u2011-\u26FF]|\uD83E[\uDD10-\uDDFF])/g, "");
+    const commands = (bot.commands ?? [])
+        .filter(({ type }) => type === 1)
+        .sort((a, b) => a.name.localeCompare(b.name));
+%>
+<% const head = capture(() => { %>
+    <%~ component("head/listing", { toasts: !!user }) %>
+    <% if (hasChat) { %><script src="https://cdn.jsdelivr.net/npm/@widgetbot/crate@3" no-eval defer></script><% } %>
+<% }); %>
+<%
+    layout("/layouts/base", {
+        breadcrumbs: [["Bots", "/bots"], [bot.name, `/bots/${bot._id}`]],
+        about: {
+            image: it.botImageURL(bot),
+            path: `/bots/${bot.vanityUrl || bot._id}`,
+            author: it.botOwner?.fullUsername ?? "Unknown"
+        },
+        accentBot: bot,
+        head,
+        scripts: hasChat ? ["listing", "crate"] : ["listing"],
+        pageData: hasChat ? { crate: { server: widgetbot.server, channel: widgetbot.channel, options: widgetbot.options } } : {}
+    });
+%>
+<% const body = capture(() => { %>
+    <%~ component("listing/name", { id: "botName", name: bot.name, badges: component("bots/badges", { bot, large: true }), subtitle: bot.shortDesc }) %>
+    <%~ component("bots/votes", { bot, votes: it.votes }) %>
+    <% if (user) { %>
+        <div class="buttons <%= it.mobile ? "is-centered" : "page" %>">
+            <% if (isOwner && status.approved) { %>
+                <%~ component("button", { href: "", mirrored: true, className: "is-link", icon: "fas fa-link", label: __("page.bots.setVanity"), attrs: { id: "setVanity", "data-modal": "setVanity" } }) %>
+            <% } %>
+            <% if (isOwner || isEditor) { %>
+                <%~ component("listing/ownerButtons", { path }) %>
+            <% } %>
+            <% if (isOwner || isAdmin) { %>
+                <%~ component("dropdown", {
+                    className: "is-orange",
+                    icon: "fas fa-key",
+                    label: __("page.bots.manageToken"),
+                    items:
+                        component("menuItem", { copy: bot.token, icon: "fas fa-copy", label: __("page.bots.copyToken") }) +
+                        component("menuItem", { href: `/bots/${bot._id}/tokenreset`, icon: "fas fa-redo-alt", label: __("page.bots.resetToken") })
+                }) %>
+                <% if (!status.blacklist && status.hidden && status.approved) { %>
+                    <%~ component("button", { href: `${path}/unhide`, mirrored: true, className: "is-white is-greyed", icon: "fas fa-eye", label: __("common.unhide") }) %>
+                <% } %>
+                <%~ component("listing/deleteButton", {}) %>
+            <% } %>
+            <% if (isMod) { %>
+                <%~ component("bots/staffMenu", { bot, scopes: it.scopes }) %>
+            <% } %>
+        </div>
+    <% } %>
+    <% const buttons = [
+        { href: links.invite, className: "is-magenta", icon: "fas fa-plus", label: __("common.invite.full") },
+        links.website && { href: links.website, className: "is-link", icon: "fas fa-globe", label: __("common.website") },
+        bot.social?.twitter && { href: `https://x.com/${bot.social.twitter}`, className: "is-light", icon: "fab fa-x-twitter", label: `@${bot.social.twitter}` },
+        links.donation && { href: links.donation, className: "is-success", icon: "fas fa-dollar-sign", label: __("common.donate") },
+        links.privacyPolicy && it.privacyIsURL && { href: links.privacyPolicy, className: "is-warning", icon: "fas fa-user-secret", label: __("common.nav.more.privacy") },
+        links.repo && { href: links.repo, className: "is-orange", icon: "fas fa-code", label: __("page.bots.git.view") },
+        links.support && { href: links.support, className: "is-danger", icon: "fas fa-comments-question-check", label: __("page.bots.supportServer.view") }
+    ]; %>
+    <%~ component("listing/row", {
+        kind: "buttons",
+        body: buttons.map((button) => button ? component("button", { ...button, external: true, mirrored: true }) : "").join("")
+    }) %>
+    <% const details = capture(() => { %>
+        <% if (bot.prefix) { %>
+            <%~ component("tag", { name: __("page.bots.generalInfo.prefix.view"), colour: "is-link", value: bot.prefix }) %>
+        <% } %>
+        <%~ component("tag", { name: __("page.bots.generalInfo.library.view"), colour: "is-info", value: bot.library }) %>
+        <% if (!bot.scopes || bot.scopes.bot) { %>
+            <%~ component("tag", { name: __("common.servers"), colour: "is-success", value: bot.serverCount ? bot.serverCount.toLocaleString(req.locale) : "???" }) %>
+            <% if (bot.shardCount) { %>
+                <%~ component("tag", { name: __("page.bots.shards"), colour: "is-orange", value: bot.shardCount.toLocaleString(req.locale) }) %>
+            <% } %>
+        <% } %>
+        <% if (links.privacyPolicy && !it.privacyIsURL) { %>
+            <%~ component("tag", { name: __("common.nav.more.privacy"), colour: "is-warning", value: links.privacyPolicy }) %>
+        <% } %>
+        <%~ component("tag", { name: __("common.owner"), colour: "is-danger", html: component("userLink", { id: bot.owner.id, name: it.botOwner?.fullUsername }) }) %>
+        <% if (it.editors.length) { %>
+            <%~ component("tag", {
+                name: __("common.editors"),
+                colour: "is-magenta",
+                html: it.editors.map(({ _id, fullUsername }) => component("userLink", { id: _id, name: fullUsername })).join(",&nbsp;")
+            }) %>
+        <% } %>
+    <% }); %>
+    <%~ component("listing/row", { kind: "tags", body: details }) %>
+    <% const tags = capture(() => { %>
+        <% if (bot.scopes?.slashCommands) { %>
+            <%~ component("labelTag", { href: `${it.linkPrefix}/bots?tag=slashcommands`, className: "hover is-blurple", icon: "fas fa-slash fa-flip-horizontal", label: __("common.applicationCommands") }) %>
+        <% } %>
+        <% for (const [id, { name, label, colour, icon }] of Object.entries(it.BOT_TAGS)) { %>
+            <% if (bot.tags.includes(name)) { %>
+                <%~ component("labelTag", { href: `${it.linkPrefix}/bots?tag=${id}`, className: `hover is-${colour}`, icon: `fas ${icon}`, label: __(label) }) %>
+            <% } %>
+        <% } %>
+    <% }).trim(); %>
+    <% if (tags) { %><%~ component("listing/row", { kind: "tags", body: tags }) %><% } %>
+<% }); %>
+<% const notes = capture(() => { %>
+    <br />
+    <% if (isMod && !status.approved) { %>
+        <% if (bot.modNotes) { %>
+            <div class="container">
+                <%~ component("message", { colour: "is-warning", title: __("page.bots.modNotes.view"), text: bot.modNotes }) %>
+            </div>
+            <br />
+        <% } %>
+        <% if (bot.lastDenyReason) { %>
+            <div class="container">
+                <%~ component("message", { colour: "is-danger", title: __("page.bots.lastDenyReason.view"), text: bot.lastDenyReason }) %>
+            </div>
+            <br />
+        <% } %>
+    <% } %>
+<% }); %>
+<%~ component("listing/hero", {
+    className: bot.theme?.banner && "has-banner",
+    banner: bot.theme?.banner,
+    centred: true,
+    avatar: {
+        image: `${it.botImageURL(bot)}.webp?size=512`,
+        alt: __("common.img.avatar", bot.name),
+        status: it.showStatus ? it.botStatus : undefined,
+        title: it.showStatus ? __(/** @type {import("../../types.ts").Label} */ (`page.bots.status.${it.botStatus}`)) : undefined
+    },
+    body,
+    after: notes
+}) %>
+<div class="container is-clipped">
+    <div id="content" class="section content"><%~ it.longDesc %></div>
+</div>
+<% if (bot.commands?.length) { %>
+    <div class="container commands">
+        <div class="section pt-4">
+            <h1 class="title"><%= __("common.slashCommands") %></h1>
+            <ul>
+                <% for (const command of commands) { %>
+                    <li class="command-<%= command.id %> command-<%= command.name %>">
+                        <%~ component("bots/command", { command }) %>
+                    </li>
+                <% } %>
+            </ul>
+        </div>
+    </div>
+<% } %>
+<% if (isOwner || isAdmin) { %>
+    <%~ component("listing/deleteModal", {
+        warning: __("page.bots.warning.delete"),
+        cancelClass: "is-dark",
+        buttons: [
+            { href: `${path}/delete`, className: "is-danger", icon: "fas fa-trash", label: __("common.delete") },
+            { ...(status.archived ? { attrs: { disabled: true } } : { href: `${path}/archive` }), className: "is-warning", icon: "fas fa-archive", label: __("common.archive") },
+            { ...(canHide ? { href: `${path}/hide` } : { attrs: { disabled: true } }), className: "is-white is-greyed", icon: "fas fa-eye-slash", label: __("common.hide") }
+        ]
+    }) %>
+<% } %>
+<% if (isOwner || user?.db.rank.assistant) { %>
+    <%~ component("bots/actionModal", {
+        name: "setVanity",
+        title: __("page.bots.setVanity"),
+        warning: __("page.bots.setVanity.warning"),
+        action: `${path}/setvanity`,
+        field: "vanity",
+        placeholder: __("page.bots.setVanity.placeholder", vanity),
+        icon: "fas fa-link",
+        colour: "link"
+    }) %>
+<% } %>
+<% if (user?.db.rank.assistant) { %>
+    <%~ component("bots/actionModal", {
+        name: "transferOwner",
+        title: __("page.bots.transferOwner"),
+        warning: __("page.bots.transferOwner.warning"),
+        action: `${path}/transfer-owner`,
+        field: "newOwner",
+        placeholder: __("page.bots.transferOwner.placeholder"),
+        icon: "fas fa-crown",
+        colour: "pink"
+    }) %>
+<% } %>
+<% if (user && !isOwner) { %>
+    <%~ component("listing/report", { name: bot.name, url: `${path}/report`, bot: true }) %>
+<% } %>

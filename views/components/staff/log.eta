@@ -1,0 +1,36 @@
+<%
+    const { log } = it;
+    const { name, icon } = it.parseAudit(it.__, log.type);
+    const { details } = log;
+%>
+<% const value = (/** @type {string} */ label, /** @type {unknown} */ json) => { %>
+    <div class="column is-one-half is-shrinkable">
+        <span class="is-size-5"><%= label %></span>
+        <br />
+        <pre class="has-background-primary"><code class="prettyprint"><%= JSON.stringify(json, null, 4) %></code></pre>
+    </div>
+<% }; %>
+<div class="box has-background-primary is-clipped is-full-height">
+    <p class="is-size-4">
+        <%~ component("icon", { icon, className: "is-large" }) %>
+        <span><%= name %></span>
+    </p>
+    <% for (const field of /** @type {const} */ (["_id", "executor", "target", "reason", "date"])) { %>
+        <p><span class="has-text-default"><%= it.__(`page.staff.audit.${field}`) %></span> <%= field === "date" ? it.formatDate(log.date) : log[field] %></p>
+    <% } %>
+    <% if (details) { %>
+        <br />
+        <div class="buttons">
+            <a class="button is-default is-outlined" data-toggle="rawLOG-<%= log._id %>">
+                <%~ component("icon", { icon: "fas fa-brackets-curly" }) %>
+                <span><%= it.__("page.staff.audit.jsonData") %></span>
+            </a>
+        </div>
+        <div class="starts-hidden" id="rawLOG-<%= log._id %>">
+            <div class="columns">
+                <% if (details.old) value(it.__("page.staff.audit.before"), details.old); %>
+                <% value(it.__("page.staff.audit.after"), details.new); %>
+            </div>
+        </div>
+    <% } %>
+</div>

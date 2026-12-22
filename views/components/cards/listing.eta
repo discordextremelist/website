@@ -1,0 +1,27 @@
+<div class="column <%= it.half ? "is-half" : "is-one-third" %>" is-<%= it.kind %>-card>
+    <div class="box has-background-primary is-clipped is-full-height">
+        <article class="media">
+            <div class="media-left">
+                <figure class="image is-64x64">
+                    <img width="64" height="64" class="is-rounded <%= it.imageClass %>" loading="lazy" src="<%= it.image %>.webp?size=128" alt="<%= it.alt %>" data-fallback>
+                </figure>
+            </div>
+            <div class="media-content is-clipped">
+                <div class="content">
+                    <p>
+                        <span class="is-size-4 title has-text-default is-mobile">
+                            <span><%= it.name %></span>
+                            <%~ it.badges %>
+                        </span>
+                        <br />
+                        <%= it.truncate(it.description) %>
+                    </p>
+                </div>
+                <div class="content-footer">
+                    <%~ it.extra %>
+                    <%~ component("buttons", { buttons: it.buttons }) %>
+                </div>
+            </div>
+        </article>
+    </div>
+</div>

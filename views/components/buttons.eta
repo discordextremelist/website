@@ -1,0 +1,5 @@
+<div<%~ it.attributes({ class: it.className ? `buttons ${it.className}` : "buttons", ...it.attrs }) %>>
+    <% for (const button of it.buttons) { %>
+        <% if (button) { %><%~ component("button", button) %><% } %>
+    <% } %>
+</div>

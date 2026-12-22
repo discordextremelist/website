@@ -1,0 +1,21 @@
+<div class="column is-12 tabs is-boxed">
+    <ul>
+        <% it.tabs.forEach(({ label, icon: name }, index) => { %>
+            <% const icon = component("icon", { icon: name, className: "is-small" }); %>
+            <li<%~ it.attributes({ class: index === 0 && "is-active is-ltr" }) %>>
+                <a>
+                    <% if (!it.rtl) { %><%~ icon %><% } %>
+                    <span><%= label %></span>
+                    <% if (it.rtl) { %><%~ icon %><% } %>
+                </a>
+            </li>
+        <% }); %>
+    </ul>
+</div>
+<div class="column is-12 tabs-content">
+    <% it.tabs.forEach(({ body, className }, index) => { %>
+        <div class="tab-content <%= index === 0 ? "is-active" : "" %> <%= className %>">
+            <%~ body %>
+        </div>
+    <% }); %>
+</div>

@@ -1,0 +1,8 @@
+<% const name = capture(() => { %><span class="tag is-dark"><%= it.name %></span><% }); %>
+<div class="control">
+    <div class="tags has-addons">
+        <% if (!it.rtl) { %><%~ name %><% } %>
+        <span<%~ it.attributes({ class: `tag ${it.colour}`, id: it.id }) %>><% if (it.html) { %><%~ it.html %><% } else { %><%= it.value %><% } %></span>
+        <% if (it.rtl) { %><%~ name %><% } %>
+    </div>
+</div>

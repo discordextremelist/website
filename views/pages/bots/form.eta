@@ -1,0 +1,222 @@
+<%
+    const { __, bot, linkPrefix, mode } = it;
+    const { links, social, theme, labels, scopes, widgetbot } = bot ?? {};
+    const editing = mode === "edit";
+    const heading = {
+        submit: "fas fa-plus",
+        edit: "fad fa-pen",
+        resubmit: "fad fa-redo-alt"
+    };
+
+    const required = { text: "*", colour: "has-text-danger" };
+    const widgetbotNote = { text: `* (${__("common.widgetbot.form.require")})`, colour: "has-text-orange" };
+    const knownLibrary = it.libraries.some(({ _id }) => _id === bot?.library);
+
+    layout("/layouts/base", {
+        breadcrumbs: bot ? undefined : [["Bot", "/bots"], ["Submit", "/bots/submit"]],
+        head: component("head/editor", { sanitizer: true }),
+        scripts: ["botForm"],
+        pageData: {
+            editor: { theme: it.monacoTheme },
+            botForm: {
+                bot: bot?._id,
+                tags: Object.keys(it.BOT_TAGS),
+                messages: {
+                    id: __("page.bots.generalInfo.id"),
+                    idDetails: __("page.bots.generalInfo.id.details"),
+                    clientID: __("page.bots.generalInfo.clientID"),
+                    clientIDDetails: __("page.bots.generalInfo.clientID.detailsEdit"),
+                    invalidID: __("common.error.bot.arr.invalidID"),
+                    idTooLong: __("common.error.bot.arr.idTooLong"),
+                    conflict: __("common.error.bot.conflict"),
+                    notPublic: __("common.error.bot.arr.notPublic"),
+                    noBot: __("common.error.bot.arr.noBot"),
+                    invalidClientID: __("common.error.bot.arr.invalidClientID"),
+                    clientIDTooLong: __("common.error.bot.arr.clientIDTooLong")
+                }
+            }
+        }
+    });
+%>
+<% const resubmitNote = capture(() => { %>
+    <% if (it.showResubmitNote) { %>
+        <p class="subtitle is-6">
+            <%~ __("page.bots.submit.resubmitNote", { a: `<a href="${linkPrefix}/users/@me#archived-bots" class="has-text-info">`, ea: "</a>" }) %>
+        </p>
+    <% } %>
+<% }); %>
+<% const body = capture(() => { %>
+    <%~ component("form/heading", { text: __("page.form.category.generalInfo") }) %>
+    <%~ component("form/input", {
+        id: "id",
+        name: "id",
+        labelId: "idText",
+        label: __("page.bots.generalInfo.clientID"),
+        note: bot ? { text: `(${__("common.form.readOnly")})`, colour: "has-text-danger" } : required,
+        detailsId: "idDetails",
+        details: bot ? undefined : __("page.bots.generalInfo.clientID.detailsEdit"),
+        icon: "fas fa-hashtag",
+        value: bot?._id,
+        placeholder: "568254611354419211",
+        attrs: { readonly: !!bot },
+        after: bot ? "" : '<p id="appName" class="is-size-7 has-text-default has-space-above"></p>'
+    }) %>
+    <br />
+    <label class="label has-text-default"><%= __("page.bots.generalInfo.scopes") %> <span class="has-text-danger">*</span></label>
+    <div class="field">
+        <%~ component("form/tick", { id: "bot", label: __("common.bot"), colour: "default", checked: scopes?.bot }) %>
+    </div>
+    <div class="field">
+        <%~ component("form/tick", { id: "slashcommands", name: "slashCommands", label: __("common.applicationCommands"), colour: "default", checked: scopes?.slashCommands }) %>
+    </div>
+    <br />
+    <div class="starts-hidden" id="clientIDBlock">
+        <%~ component("form/input", {
+            id: "clientID",
+            name: "clientID",
+            label: __("page.bots.generalInfo.clientID"),
+            details: __(bot ? "page.bots.generalInfo.clientID.detailsEdit" : "page.bots.generalInfo.clientID.details"),
+            icon: "fas fa-hashtag",
+            value: bot && (bot.clientID || bot._id),
+            placeholder: "568254611354419211"
+        }) %>
+        <br />
+    </div>
+    <%~ component("form/input", {
+        id: "form_editors",
+        name: "editors",
+        label: __("page.bots.generalInfo.editors"),
+        note: { text: `(${__("common.form.spaceSeparated")})` },
+        details: __("page.bots.generalInfo.editors.notice"),
+        icon: "fas fa-user",
+        value: bot?.editors?.join(" "),
+        placeholder: __("page.bots.generalInfo.editors.placeholder")
+    }) %>
+    <br />
+    <div id="prefixBlock" class="<%= scopes && !scopes.bot ? "starts-hidden" : "" %>">
+        <%~ component("form/input", {
+            id: "form_prefix",
+            name: "prefix",
+            label: __("page.bots.generalInfo.prefix"),
+            icon: "fas fa-paper-plane",
+            value: bot?.prefix,
+            placeholder: "!",
+            attrs: { maxlength: 32 }
+        }) %>
+        <br />
+    </div>
+    <% const libraryOptions = capture(() => { %>
+        <% if (!bot) { %>
+            <option value="" disabled selected><%= __("common.select") %></option>
+            <hr>
+        <% } else if (!knownLibrary) { %>
+            <option value="<%= bot.library %>" selected><%= bot.library %></option>
+            <hr>
+        <% } %>
+        <% for (const language of it.languages) { %>
+            <optgroup label="<%= language %>">
+                <% for (const library of it.libraries.filter((library) => library.language === language)) { %>
+                    <option<%~ it.attributes({ value: library._id, selected: library._id === bot?.library }) %>><%= library._id %></option>
+                <% } %>
+            </optgroup>
+        <% } %>
+    <% }); %>
+    <%~ component("form/select", { id: "form_library", name: "library", label: __("page.bots.generalInfo.library"), note: required, icon: "fas fa-book", required: true, options: libraryOptions }) %>
+    <br />
+    <label class="label has-text-default"><%= __("common.tags") %></label>
+    <%~ component("form/tags", { tags: it.BOT_TAGS, selected: bot?.tags }) %>
+    <br />
+    <br />
+    <%~ component("form/heading", { text: __("common.labels") }) %>
+    <%~ component("form/switch", { id: "form_aiLabelSwitch", name: "ai", label: __("page.bots.labels.ai.question"), details: __("page.bots.labels.ai.details"), colour: "shadow-blue", textColour: "shadow-blue", checked: labels?.ai }) %>
+    <%~ component("form/switch", { id: "form_nsfwLabelSwitch", name: "nsfw", label: __("page.bots.labels.nsfw.question"), details: __("page.bots.labels.nsfw.details"), colour: "pink", textColour: "pink", checked: labels?.nsfw }) %>
+    <br />
+    <br />
+    <%~ component("form/heading", { text: __("page.form.category.links") }) %>
+    <%~ component("form/input", { id: "form_invite", name: "invite", label: __("page.bots.invite"), icon: "fas fa-link", value: links?.invite, placeholder: __("page.bots.invite.placeholder") }) %>
+    <br />
+    <%~ component("form/input", { id: "form_website", name: "website", label: __("page.bots.website"), icon: "fas fa-globe", value: links?.website, placeholder: "https://watchanimeattheoffice.com" }) %>
+    <br />
+    <%~ component("form/input", { id: "form_donationUrl", name: "donationUrl", label: __("page.bots.donate"), icon: "fas fa-dollar-sign", value: links?.donation, placeholder: "https://bigbeans.solutions" }) %>
+    <br />
+    <%~ component("form/input", { id: "form_supportServer", name: "supportServer", label: __("page.bots.supportServer"), icon: "fas fa-comments-question-check", value: links?.support, placeholder: "https://discord.gg/someawesumsupportservhor" }) %>
+    <br />
+    <%~ component("form/input", { id: "form_repo", name: "repo", label: __("page.bots.git"), icon: "fas fa-code-branch", value: links?.repo, placeholder: "https://github.com/awsumpersunorpage/awsumrepo" }) %>
+    <br />
+    <%~ component("form/input", {
+        id: "form_privacyPolicy",
+        name: "privacyPolicy",
+        label: __("page.bots.privacyPolicy"),
+        note: required,
+        details: __("page.bots.privacyPolicy.required", {
+            a: '<a class="has-text-info" target="blank" rel="noopener" href="https://gist.github.com/advaith1/58c61df8f4c7ba984fc72945f0aa5f9c">',
+            ea: "</a>"
+        }),
+        icon: "fas fa-user-secret",
+        value: links?.privacyPolicy,
+        placeholder: "!privacy or https://discord.bot/privacy"
+    }) %>
+    <br />
+    <br />
+    <%~ component("form/heading", { text: __("common.social") }) %>
+    <%~ component("form/input", { id: "form_twitter", name: "twitter", label: __("common.social.twitter"), icon: "far fa-at", value: social?.twitter, placeholder: "Y", attrs: { maxlength: 15 } }) %>
+    <%~ component("form/input", { id: "form_mastodon", name: "mastodon", label: __("common.social.mastodon"), icon: "far fa-at", value: social?.mastodon, placeholder: "@del@discordextremelist.xyz", attrs: { pattern: "@[A-Za-z0-9\\.]+@[A-Za-z0-9\\.]+" } }) %>
+    <%~ component("form/input", { id: "form_bluesky", name: "bluesky", label: __("common.social.bluesky"), icon: "far fa-at", value: social?.bluesky, placeholder: "@discordextremelist.xyz", attrs: { pattern: "@[A-Za-z0-9\\.]+" } }) %>
+    <%~ component("form/input", { id: "form_gitlab", name: "gitlab", label: __("common.social.gitlab"), icon: "far fa-at", value: social?.gitlab, placeholder: "https://gitlab.com/example", attrs: { pattern: "https://[A-Za-z0-9\\.]+/[A-Za-z0-9\\._-]+" } }) %>
+    <%~ component("form/input", { id: "form_forgejo", name: "forgejo", label: __("common.social.forgejo"), icon: "far fa-at", value: social?.forgejo, placeholder: "Y", attrs: { pattern: "https://[A-Za-z0-9\\.]+/[A-Za-z0-9\\._-]+" } }) %>
+    <br />
+    <br />
+    <%~ component("form/heading", { text: __("page.form.category.theme") }) %>
+    <%~ component("form/switch", { id: "form_customColourSwitch", name: "useCustomColour", label: __("page.bots.theme.useCustomColor"), details: __("page.bots.theme.useCustomColor.details"), colour: "info", checked: theme?.useCustomColour }) %>
+    <% if (bot) { %>
+        <%~ component("form/switch", { id: "form_useAutoAccentSwitch", name: "useAutoAccent", label: __("page.bots.theme.useAutoAccent"), details: __("page.bots.theme.useAutoAccent.details"), colour: "info" }) %>
+    <% } %>
+    <br />
+    <div class="field <%= theme?.useCustomColour ? "" : "starts-hidden" %>" id="customColor">
+        <%~ component("form/label", { label: __("page.bots.theme.color"), details: __("page.bots.theme.color.details") }) %>
+        <p class="control">
+            <input id="form_colour" class="backdrop colour-input" name="colour" type="color" value="<%= theme?.colour || "#BA2EFF" %>">
+        </p>
+        <br />
+    </div>
+    <%~ component("form/input", { id: "form_banner", name: "banner", label: __("page.bots.theme.bannerURL"), icon: "fas fa-image", value: theme?.banner, placeholder: "https://discord.bot/files/banner.png" }) %>
+    <br />
+    <br />
+    <h3 class="is-size-3 has-text-default"><%= __("common.widgetbot") %></h3>
+    <%~ component("form/widgetbotInvite", {}) %>
+    <br />
+    <%~ component("form/input", { id: "form_widgetServer", name: "widgetServer", label: __("common.widgetbot.form.guildID"), note: widgetbotNote, icon: "fas fa-users", value: widgetbot?.server, placeholder: "568567800910839811" }) %>
+    <br />
+    <%~ component("form/input", { id: "form_widgetChannel", name: "widgetChannel", label: __("common.widgetbot.form.channelID"), note: widgetbotNote, icon: "fas fa-comments-alt", value: widgetbot?.channel, placeholder: "625554238596186112" }) %>
+    <br />
+    <%~ component("form/input", {
+        id: "form_widgetOptions",
+        name: "widgetOptions",
+        label: __("common.widgetbot.form.moreOptions"),
+        details: `<a class="has-text-default" href="https://docs.widgetbot.io/embed/crate/options/" target="_blank" rel="noopener">${__("common.widgetbot.form.docs")}</a>`,
+        icon: "fas fa-cogs",
+        value: widgetbot?.options,
+        placeholder: ""
+    }) %>
+    <br />
+    <br />
+    <%~ component("form/heading", { text: __("page.form.category.descriptions") }) %>
+    <%~ component("form/input", { id: "form_shortDescription", name: "shortDescription", label: __("page.bots.shortDesc"), note: required, icon: "fas fa-comment-dots", value: bot?.shortDesc, placeholder: __("page.bots.shortDesc.placeholder"), attrs: { required: true, maxlength: 200 } }) %>
+    <br />
+    <%~ component("form/longDescription", { label: __("page.bots.longDesc"), details: bot && __("page.bots.longDesc.charMin", "150"), value: bot?.longDesc }) %>
+    <% if (!editing) { %>
+        <br />
+        <%~ component("form/editor", { name: "modNotes", id: "modNotesEditor", fieldId: "modNotes", short: !bot, label: __("page.bots.modNotes"), details: __("page.bots.modNotes.placeholder") }) %>
+        <div class="has-padding-below">
+            <span class="has-text-default is-size-7"><%~ __("common.form.joinServer.full", { a: "", ea: "" }) %></span>
+        </div>
+    <% } %>
+<% }); %>
+<%~ component("hero", { icon: `${heading[mode]} has-text-default`, title: it.title, subtitle: it.subtitle, extra: resubmitNote }) %>
+<%~ component("form/listing", {
+    action: bot ? `${linkPrefix}/bots/${bot._id}/${mode}` : `${linkPrefix}/bots/submit`,
+    cancelURL: mode === "resubmit" ? `${linkPrefix}/bots/${bot?._id}` : bot ? `${linkPrefix}/users/@me` : "/users/@me",
+    listings: "/bots",
+    listing: bot?._id,
+    body
+}) %>

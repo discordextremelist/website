@@ -1,0 +1,10 @@
+<a<%~ it.attributes({
+    class: it.className ? `dropdown-item ${it.className}` : "dropdown-item",
+    href: it.href,
+    target: it.external && "_blank",
+    "data-copy": it.copy,
+    ...it.attrs
+}) %>>
+    <%~ component("icon", { icon: it.icon }) %>
+    <span><%= it.label %></span>
+</a>

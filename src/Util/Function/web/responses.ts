@@ -17,38 +17,33 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import type { Request, Response } from "express";
+import type { Response } from "express";
 import type { DiscordAPIError, RESTJSONErrorCodes } from "discord.js";
 import type { MessageKey } from "../common/types.ts";
+import { renderPage } from "./views.ts";
 
-/**
- * Render the standard error page. Equivalent to
- *
- *     res.status(status).render("status", {
- *         res, title: res.__("common.error"), status, subtitle, req,
- *         type: "Error", ...extra
- *     });
- *
- * `extra` carries the occasional additional template local, such as `user` or
- * `pageType`.
- */
-export function renderStatus(
-    req: Request,
+/** Answer with the status page, for an error or for something that worked. */
+function renderStatusPage(
     res: Response,
+    type: "Error" | "Success",
     status: number,
-    subtitle: string,
-    extra: Record<string, unknown> = {}
+    subtitle: string
 ) {
-    return res.status(status).render("status", {
-        res,
-        title: res.__("common.error"),
+    const kind = type === "Error" ? "error" : "success";
+    res.locals.premidPageInfo = res.__(`premid.${kind}`, String(status));
+
+    res.status(status);
+    renderPage(res, "status", {
+        title: res.__(`common.${kind}`),
         status,
         subtitle,
-        req,
-        type: "Error",
-        ...extra
+        type
     });
 }
+
+/** Answer with the error page. */
+export const renderStatus = (res: Response, status: number, subtitle: string) =>
+    renderStatusPage(res, "Error", status, subtitle);
 
 /**
  * If `refused`, answer with the 400 error page showing `message`. Returns
@@ -56,25 +51,16 @@ export function renderStatus(
  */
 export function refuseIf(
     refused: boolean,
-    req: Request,
     res: Response,
     message: MessageKey
 ): boolean {
-    if (refused) renderStatus(req, res, 400, res.__(message));
+    if (refused) renderStatus(res, 400, res.__(message));
     return refused;
 }
 
 /** The status page for something that worked, showing `message`. */
-export function renderSuccess(
-    req: Request,
-    res: Response,
-    message: MessageKey
-) {
-    return renderStatus(req, res, 200, res.__(message), {
-        title: res.__("common.success"),
-        type: "Success"
-    });
-}
+export const renderSuccess = (res: Response, message: MessageKey) =>
+    renderStatusPage(res, "Success", 200, res.__(message));
 
 /**
  * Answer with the JSON error body the listing forms and JSON endpoints use:
@@ -121,17 +107,15 @@ export function discordErrorJson(
  * error's details on one line. `knownCode` is optional.
  */
 export function discordErrorPage(
-    req: Request,
     res: Response,
     error: DiscordAPIError,
     knownCode?: RESTJSONErrorCodes,
     known?: string
 ) {
     if (knownCode !== undefined && error.code === knownCode)
-        return renderStatus(req, res, 400, known!);
+        return renderStatus(res, 400, known!);
 
     return renderStatus(
-        req,
         res,
         400,
         `${error.name}: ${error.message} | ${error.code} ${error.method} ${error.url}`

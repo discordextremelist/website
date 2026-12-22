@@ -24,6 +24,7 @@ import * as permission from "../../../Util/Middleware/permissions.ts";
 import { renderStatus } from "../../../Util/Function/web/responses.ts";
 import { userExists } from "../../../Util/Middleware/checks.ts";
 import { updateRecord } from "../../../Util/Function/common/records.ts";
+import { renderPage } from "../../../Util/Function/web/views.ts";
 
 export class GetUserRank extends AuthedPathRoute<"get"> {
     constructor() {
@@ -44,15 +45,13 @@ export class GetUserRank extends AuthedPathRoute<"get"> {
             targetUser.fullUsername
         );
 
-        res.render("templates/users/staffActions/modifyRank", {
+        renderPage(res, "users/rank", {
             title: res.__("page.users.modifyRank"),
             subtitle: res.__(
                 "page.users.modifyRank.subtitle",
                 targetUser.fullUsername
             ),
-            user: req.user,
-            req: req,
-            targetUser: targetUser
+            targetUser
         });
     }
 }
@@ -78,7 +77,6 @@ export class PostUserRank extends AuthedPathRoute<"post"> {
             ["assistant", "admin"].includes(body.rank)
         )
             return renderStatus(
-                req,
                 res,
                 403,
                 res.__("page.users.modifyRank.assistantHierachyBlock.1")

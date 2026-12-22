@@ -1,0 +1,1 @@
+<span<%~ it.attributes({ title: it.title, class: it.className ? `icon ${it.className}` : "icon" }) %>><i aria-hidden="true" class="<%= it.icon %>"></i></span>

@@ -1,0 +1,9 @@
+<% layout("/layouts/bare", {}); %>
+<h1><%= it.__("page.error.critical") %></h1>
+<h2><%= it.error.message %></h2>
+<h3><%= it.error.status %></h3>
+<pre><%= it.error.stack %></pre>
+<br />
+<button data-go="<%= it.linkPrefix || "/en-US" %>/"><%= it.__("common.home") %></button>
+<button data-go="back"><%= it.__("common.goback") %></button>
+<p id="premidPageInfo" style="display: none;"><%= it.__("premid.error.critical") %></p>

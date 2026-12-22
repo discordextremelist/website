@@ -50,20 +50,16 @@ export class SyncServer extends AuthedPathRoute<"get"> {
                 // A group-DM invite has no guild, so there's no server to sync.
                 if (!invite.guild)
                     return renderStatus(
-                        req,
                         res,
                         400,
                         res.__("common.error.listing.arr.invite.invalid")
                     );
 
                 if (invite.guild.id !== server._id)
-                    // Sent as a 400, though the page says 404.
                     return renderStatus(
-                        req,
                         res,
                         400,
-                        res.__("common.error.server.arr.invite.sameServer"),
-                        { status: 404 }
+                        res.__("common.error.server.arr.invite.sameServer")
                     );
 
                 if (invite.expires_at)
@@ -85,7 +81,6 @@ export class SyncServer extends AuthedPathRoute<"get"> {
             })
             .catch((error: DiscordAPIError) =>
                 discordErrorPage(
-                    req,
                     res,
                     error,
                     RESTJSONErrorCodes.UnknownInvite,

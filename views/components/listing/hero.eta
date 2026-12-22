@@ -1,0 +1,19 @@
+<section<%~ it.attributes({
+    class: `hero is-primary ${it.className ?? ""}`.trim(),
+    style: it.banner && `background-image: url(${it.banner})`
+}) %>>
+    <div class="hero-body">
+        <br />
+        <div class="container">
+            <div class="columns">
+                <div class="column is-2">
+                    <%~ component("listing/avatar", it.avatar) %>
+                </div>
+                <div class="column is-10 <%= it.centred && it.mobile ? "has-text-centered" : "" %>">
+                    <%~ it.body %>
+                </div>
+            </div>
+            <%~ it.after %>
+        </div>
+    </div>
+</section>

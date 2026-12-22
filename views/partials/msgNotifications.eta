@@ -1,5 +1,0 @@
-<% if (it.template.defaultMessageNotifications === 0) { %>
-    <p><strong><%= it.__("partials.msgNotifications") %></strong>  <%= it.__("partials.msgNotifications.0") %></p>
-<% } else if (it.template.defaultMessageNotifications === 1) { %>
-    <p><strong><%= it.__("partials.msgNotifications") %></strong>  <%= it.__("partials.msgNotifications.1") %></p>
-<% } %>

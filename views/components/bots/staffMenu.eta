@@ -1,0 +1,49 @@
+<%
+    const { bot } = it;
+    const { status } = bot;
+    const path = `${it.linkPrefix}/bots/${bot._id}`;
+    const rank = it.req.user?.db.rank;
+    const invite = (/** @type {string} */ scopes, /** @type {string} */ guild) =>
+        `https://discord.com/api/oauth2/authorize?client_id=${bot.clientID || bot._id}&scope=${scopes}&guild_id=${guild}`;
+%>
+<% const items = capture(() => { %>
+    <%~ component("menuItem", { href: `${path}/sync`, className: "has-text-success", icon: "fas fa-sync-alt", label: it.__("common.sync") }) %>
+    <% if (rank?.assistant) { %>
+        <% if (it.req.user?.id !== bot.owner.id && !status.archived) { %>
+            <%~ component("menuItem", { className: "has-text-link", icon: "fas fa-link", label: it.__("page.bots.setVanity"), attrs: { id: "setVanity", "data-modal": "setVanity" } }) %>
+        <% } %>
+        <%~ component("menuItem", { className: "has-text-pink", icon: "fas fa-crown", label: it.__("page.bots.transferOwner"), attrs: { id: "transferOwner", "data-modal": "transferOwner" } }) %>
+        <% if (status.premium) { %>
+            <%~ component("menuItem", { href: `${path}/take-premium`, className: "has-text-magenta", icon: "fas fa-heart-broken", label: it.__("common.staff.takePremium") }) %>
+        <% } else { %>
+            <%~ component("menuItem", { href: `${path}/give-premium`, className: "has-text-magenta", icon: "fas fa-heart", label: it.__("common.staff.givePremium") }) %>
+        <% } %>
+        <%~ component("menuItem", { href: `${path}/edit`, className: "has-text-warning", icon: "fas fa-pencil", label: it.__("common.edit") }) %>
+        <%~ component("menuItem", { href: `${path}/blacklist`, className: "has-text-danger", icon: status.blacklist ? "fas fa-lock-keyhole-open" : "fas fa-lock-keyhole", label: status.blacklist ? "Remove Blacklist" : "Blacklist" }) %>
+    <% } %>
+    <% if (!status.blacklist && status.approved) { %>
+        <% if (status.modHidden) { %>
+            <%~ component("menuItem", { href: `${path}/modunhide`, className: "has-text-grey-light", icon: "fas fa-eye", label: it.__("common.unhide") }) %>
+        <% } else { %>
+            <%~ component("menuItem", { href: `${path}/modhide`, className: "has-text-grey-light", icon: "fas fa-eye-slash", label: it.__("common.hide") }) %>
+        <% } %>
+    <% } %>
+    <% if (!status.archived) { %>
+        <% if (status.approved) { %>
+            <%~ component("menuItem", { href: `${path}/unapprove`, className: "has-text-orange", icon: "fas fa-minus", label: it.__("common.staff.unapprove") }) %>
+            <%~ component("menuItem", { href: `${path}/remove`, className: "has-text-danger", icon: "fas fa-trash", label: it.__("common.staff.remove") }) %>
+        <% } else { %>
+            <%~ component("menuItem", { href: `${path}/approve`, className: "has-text-success", icon: "fas fa-check", label: it.__("common.staff.approve") }) %>
+            <%~ component("menuItem", { href: `${path}/decline`, className: "has-text-danger", icon: "fas fa-times", label: it.__("common.staff.decline") }) %>
+        <% } %>
+    <% } %>
+    <hr class="dropdown-divider">
+    <%~ component("menuItem", { href: invite(it.scopes, it.guild.staff), external: true, className: "has-text-success", icon: "fas fa-vial", label: it.__("page.bots.invite.staff") }) %>
+    <%~ component("menuItem", { href: invite("bot", it.guild.bot), external: true, className: "has-text-info", icon: "fas fa-shield-alt", label: it.__("page.bots.invite.bot") }) %>
+    <%~ component("menuItem", { copy: bot._id, icon: "fas fa-copy", label: it.__("common.copyID") }) %>
+    <% if (bot.clientID && bot._id !== bot.clientID) { %>
+        <%~ component("menuItem", { copy: bot.clientID, icon: "fas fa-copy", label: it.__("page.bots.copyClientID") }) %>
+    <% } %>
+    <%~ component("menuItem", { copy: bot.owner.id, icon: "fas fa-copy", label: it.__("common.copyOwnerID") }) %>
+<% }); %>
+<%~ component("dropdown", { className: "is-dark", icon: "fas fa-cogs", label: it.__("common.staffManagement"), items }) %>

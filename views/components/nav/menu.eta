@@ -1,0 +1,10 @@
+<div class="navbar-item has-dropdown is-hoverable">
+    <div class="navbar-link" tabindex="0">
+        <%~ component("icon", { icon: it.icon, className: "iconalign" }) %>
+        <span<%~ it.attributes({ id: it.labelId }) %>><%= it.label %></span>
+    </div>
+
+    <div id="<%= it.id %>" class="navbar-dropdown is-hidden-touch">
+        <%~ it.body %>
+    </div>
+</div>

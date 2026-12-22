@@ -1,0 +1,141 @@
+<%
+    const title = `${it.title || "Page"} | Discord Extreme List`;
+    const description = it.subtitle || "Discord Extreme List, Discord's unbiased list, giving Discord bots and Discord servers of all sizes an extreme chance!";
+    const credits = "Carolina Mitchell, John Burke, Advaith Jagathesan";
+
+    const preferences = it.req.user?.db.preferences;
+    const theme = it.accentBot?.theme;
+    const themeColour = (theme?.useCustomColour ? theme.colour : preferences?.defaultColour) || "#BA2EFF";
+
+    const image = it.about?.image ?? `${it.baseURL}/img/logo`;
+    const url = it.about?.path && it.baseURL + it.linkPrefix + it.about.path;
+
+    const pageData = {
+        site: {
+            ...it.del,
+            responseTime: Date.now() - it.requestedAt,
+            lightTheme: it.preferredTheme === "light",
+            licenceTitle: it.__("common.footer.copyright.title.1")
+        },
+        ...it.pageData
+    };
+%>
+<!doctype HTML>
+<html lang="<%= it.req.locale || it.defaultLang %>" dir="<%= it.htmlDir %>" data-theme="<%= it.preferredTheme === "light" ? "light" : "dark" %>" data-deltheme="<%= it.preferredTheme %>">
+<head>
+    <meta charset="utf-8">
+
+    <title><%= title %></title>
+
+    <link href="/img/logo.png" type="image/png" rel="shortcut-icon">
+    <link href="/img/logo.png" type="image/png" rel="icon">
+    <link rel="preload" href="/fonts/lexend-deca/lexend-deca-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link href="<%= it.asset("/css/del.css") %>" media="screen, print" rel="stylesheet">
+    <style><%= it.accentStyle(preferences, it.accentBot) %></style>
+    <% if (preferences) { %><style><%= preferences.customGlobalCss %></style><% } %>
+
+    <%/* The site script makes this a stylesheet, so icons don't hold the page up. */%>
+    <link href="<%= it.asset("/fonts/fa/css/all.css") %>" media="screen" rel="preload" as="style" data-late-stylesheet>
+    <% for (const font of ["fa-solid-900", "fa-brands-400", "fa-duotone-900"]) { %>
+        <link rel="preload" href="/fonts/fa/webfonts/<%= font %>.woff2" as="font" type="font/woff2" crossorigin>
+    <% } %>
+
+    <link rel="manifest" href="/manifest.json">
+    <link rel="search" title="Search" href="<%= it.linkPrefix %>/search">
+    <link rel="preconnect" href="https://cdn.discordapp.com">
+    <link rel="preconnect" href="https://unpkg.com">
+
+    <% for (const { code, hreflang } of it.LANGUAGES) { %>
+        <% for (const language of hreflang) { %>
+            <link rel="alternate" href="<%= it.baseURL %><%= it.inLanguage(it.req, code) %>" hreflang="<%= language %>">
+        <% } %>
+    <% } %>
+    <link rel="alternate" href="<%= it.baseURL %><%= it.inLanguage(it.req, it.defaultLang) %>" hreflang="x-default">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="keywords" content="Discord Extreme List, Discord Bots, Discord Bot List, Discord Servers, Discord Templates, Discord Template List, Discord Server List">
+    <meta name="robots" content="index,follow">
+    <meta name="distribution" content="global">
+    <meta name="revisit-after" content="1 day">
+    <meta name="theme-color" content="<%= themeColour %>">
+    <% if (it.dev) { %><meta name="robots" content="noindex"><% } %>
+
+    <meta name="description" content="<%= description %>">
+    <meta name="author" content="<%= it.about?.author ?? credits %>">
+    <meta name="copyright" content="<%= credits %>">
+    <% if (url) { %><link rel="canonical" href="<%= url %>"><% } %>
+
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:site" content="@ExtremeList">
+    <meta name="twitter:creator" content="@ExtremeList">
+    <meta name="twitter:title" content="<%= title %>">
+    <meta name="twitter:description" content="<%= description %>">
+    <meta property="twitter:image" content="<%= image %>.<%= url ? "webp" : "png" %>">
+    <meta property="twitter:image:alt" content="DEL's Logo">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Discord Extreme List">
+    <meta property="og:title" content="<%= title %>">
+    <% if (url) { %><meta property="og:url" content="<%= url %>"><% } %>
+    <meta property="og:description" content="<%= description %>">
+    <meta property="og:image" content="<%= image %>.png">
+    <meta property="og:image:alt" content="DEL's Logo">
+
+    <meta itemprop="name" content="<%= title %>">
+    <meta itemprop="description" content="<%= description %>">
+    <meta itemprop="image" content="<%= image %>.png">
+
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="Discord Extreme List">
+    <link rel="apple-touch-icon" href="/img/logo-192px.png">
+
+    <meta name="msapplication-TileColor" content="#0a0a0a">
+    <meta name="msapplication-TileImage" content="/img/logo-144px.png">
+    <meta name="msapplication-config" content="/browserconfig.xml">
+
+    <script type="application/ld+json"><%~ it.json({
+        "@context": "http://schema.org",
+        "@type": "WebSite",
+        url: it.baseURL,
+        potentialAction: {
+            "@type": "SearchAction",
+            target: `${it.baseURL}/search?q={query}`,
+            "query-input": "required name=query"
+        }
+    }) %></script>
+    <% if (it.breadcrumbs) { %>
+        <script type="application/ld+json"><%~ it.json({
+            "@context": "http://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [["Home", ""], ...it.breadcrumbs].map(([name, path], index) => ({
+                "@type": "ListItem",
+                position: index + 1,
+                name,
+                item: it.baseURL + it.linkPrefix + path
+            }))
+        }) %></script>
+    <% } %>
+
+    <script src="https://js.sentry-cdn.com/1fcecc392aa0480cb106746fe7fb50e4.min.js" crossorigin="anonymous"></script>
+    <script src="<%= it.asset("/js/sentry.js") %>" data-release="website@<%= it.del.version %>"></script>
+
+    <script type="application/json" id="pageData"><%~ it.json(pageData) %></script>
+    <script type="module" src="<%= it.asset("/js/site.js") %>"></script>
+    <%~ it.head %>
+    <% for (const script of it.scripts ?? []) { %>
+        <script type="module" src="<%= it.asset(`/js/${script}.js`) %>"></script>
+    <% } %>
+</head>
+<body>
+<%~ component("nav/index", { title: it.title }) %>
+<div id="siteContent">
+    <%~ it.body %>
+    <br />
+</div>
+<%~ component("footer", {}) %>
+<script src="https://cdn.jsdelivr.net/npm/@twemoji/api@15.1.0/dist/twemoji.min.js" crossorigin="anonymous"></script>
+<script src="<%= it.asset("/js/status.js") %>" defer></script>
+</body>
+</html>

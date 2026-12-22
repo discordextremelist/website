@@ -68,8 +68,6 @@ export class SyncUser extends AuthedPathRoute<"get"> {
 
                 res.redirect(`/users/${req.params.id}`);
             })
-            .catch((error: DiscordAPIError) =>
-                discordErrorPage(req, res, error)
-            );
+            .catch((error: DiscordAPIError) => discordErrorPage(res, error));
     }
 }

@@ -32,11 +32,9 @@ export const botExists = async (
     // TODO: For the aforementioned to work, I need to confirm all update operations call botCache.update
     const bot = await findBot(req.params.id);
 
-    if (!bot)
-        return renderStatus(req, res, 404, res.__("common.error.bot.404"));
+    if (!bot) return renderStatus(res, 404, res.__("common.error.bot.404"));
     if (bot.status.blacklist)
         return renderStatus(
-            req,
             res,
             403,
             // @ts-ignore
@@ -67,7 +65,7 @@ const exists =
             .findOne({ _id: req.params.id });
         if (!doc) {
             if (json) return jsonError(res, 404, [res.__(notFound)]);
-            return renderStatus(req, res, 404, res.__(notFound));
+            return renderStatus(res, 404, res.__(notFound));
         }
         req.attached = { ...req.attached, [kind]: doc };
         next();

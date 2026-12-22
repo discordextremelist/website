@@ -1,0 +1,20 @@
+<%
+    const { name, type } = it.channel;
+    const icons = /** @type {Partial<Record<number, string>>} */ ({
+        0: "far fa-hashtag",
+        2: "fas fa-volume"
+    });
+    const icon = icons[type];
+%>
+<% if (icon) { %>
+    <p>
+        <%~ component("icon", { icon }) %>
+        <span><%= name %></span>
+    </p>
+<% } else if (type === 4) { %>
+    <br />
+    <p class="is-outdented">
+        <%~ component("icon", { icon: "far fa-chevron-down" }) %>
+        <span class="is-size-5"><%= name %></span>
+    </p>
+<% } %>

@@ -1,0 +1,5 @@
+<tr>
+    <td><%= it.name %></td>
+    <td><%= it.__(it.available ? "docs.reference.available" : "docs.reference.discontinued") %></td>
+    <td><%~ component("icon", { icon: it.available ? "fas fa-check has-text-success" : "fas fa-times has-text-danger" }) %></td>
+</tr>

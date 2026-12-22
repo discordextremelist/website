@@ -61,7 +61,6 @@ export class ApproveBot extends AuthedPathRoute<"get"> {
         if (
             refuseIf(
                 bot.status.approved === true,
-                req,
                 res,
                 "common.error.bot.alreadyApproved"
             )
@@ -145,7 +144,6 @@ export class GivePremiumBot extends AuthedPathRoute<"get"> {
         if (
             refuseIf(
                 bot.status.premium === true,
-                req,
                 res,
                 "common.error.bot.alreadyPremium"
             )
@@ -197,7 +195,6 @@ export class TakePremiumBot extends AuthedPathRoute<"get"> {
         if (
             refuseIf(
                 bot.status.premium === false,
-                req,
                 res,
                 "common.error.noPremiumTake"
             )
@@ -232,7 +229,6 @@ export class GetUnapproveBot extends AuthedPathRoute<"get"> {
         if (
             refuseIf(
                 !bot.status.approved,
-                req,
                 res,
                 "common.error.bot.alreadyNotApproved"
             )
@@ -257,12 +253,7 @@ export class PostUnapproveBot extends AuthedPathRoute<"post"> {
         const bot = req.attached.bot!;
 
         if (
-            refuseIf(
-                !bot.status.approved,
-                req,
-                res,
-                "common.error.bot.inQueue"
-            ) ||
+            refuseIf(!bot.status.approved, res, "common.error.bot.inQueue") ||
             reasonMissing(req, res)
         )
             return;

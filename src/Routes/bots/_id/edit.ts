@@ -6,7 +6,6 @@ import e from "express";
 import { type APIApplication } from "discord.js";
 
 import { botExists } from "../../../Util/Middleware/checks.ts";
-import { sanitizeBotHtml } from "../../../Util/Function/web/sanitize.ts";
 import { logListingEvent } from "../../../Util/Function/listings/websiteLog.ts";
 import { jsonError, jsonOk } from "../../../Util/Function/web/responses.ts";
 import {
@@ -37,7 +36,7 @@ export class GetEdit extends AuthedPathRoute<"get"> {
     async handle(req: AuthedRequest, res: e.Response, next: e.NextFunction) {
         const bot = req.attached.bot!;
 
-        renderBotEditForm(req, res, bot, "edit", sanitizeBotHtml(bot.longDesc));
+        renderBotEditForm(res, bot, "edit");
     }
 }
 

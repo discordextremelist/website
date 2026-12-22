@@ -35,7 +35,6 @@ export class SetVanity extends AuthedPathRoute<"post"> {
                             | string[]
                             | undefined
                     )?.includes(vanity.toLowerCase()) === true,
-                req,
                 res,
                 "common.error.bot.vanity.blacklisted"
             )
@@ -45,7 +44,6 @@ export class SetVanity extends AuthedPathRoute<"post"> {
         const bots = await botCache.getAll();
         if (bots.some((other) => other.vanityUrl === vanity))
             return renderStatus(
-                req,
                 res,
                 409,
                 res.__("common.error.bot.vanity.conflict")
@@ -54,13 +52,11 @@ export class SetVanity extends AuthedPathRoute<"post"> {
         if (
             refuseIf(
                 vanity.split(" ").length !== 1,
-                req,
                 res,
                 "common.error.bot.vanity.tooLong"
             ) ||
             refuseIf(
                 !!bot.vanityUrl && vanity === bot.vanityUrl,
-                req,
                 res,
                 "common.error.bot.vanity.same"
             )

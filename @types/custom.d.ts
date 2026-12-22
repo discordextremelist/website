@@ -22,6 +22,22 @@ import { Redis } from "ioredis";
 import strings from "del-i18n/website/en-NZ.json" with { type: "json" };
 import express from "express";
 
+/**
+ * Messages the site shows that del-i18n doesn't have, so people see their keys
+ * instead. Take each one out once it's been added there.
+ */
+type MissingMessage =
+    | "common.error.fetchFail.logs"
+    | "common.rank.blacklist"
+    | "common.social.bluesky"
+    | "common.social.forgejo"
+    | "common.social.mastodon"
+    | "page.account.admin.delete.user.confirm"
+    | "page.account.admin.delete.user.pre.confirm"
+    | "page.account.admin.delete.user.text"
+    | "page.bots.theme.useAutoAccent"
+    | "page.bots.theme.useAutoAccent.details";
+
 declare global {
     var redis: Redis;
     var announcement: announcement;
@@ -80,6 +96,6 @@ declare module "express-serve-static-core" {
          * https://github.com/discordextremelist/i18n/tree/master/website
          * https://translate.discordextremelist.xyz
          */
-        __(key: keyof typeof strings, args?: any): string;
+        __(key: keyof typeof strings | MissingMessage, args?: any): string;
     }
 }

@@ -1,0 +1,7 @@
+<% layout("/layouts/base", { scripts: ["snake"] }); %>
+<%~ component("hero", { icon: "fad fa-snake has-text-default fa-1x", title: it.title, subtitle: it.subtitle }) %>
+<div class="container">
+    <div class="section has-text-centered">
+        <%~ component("snake", {}) %>
+    </div>
+</div>

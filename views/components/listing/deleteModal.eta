@@ -1,0 +1,12 @@
+<% const buttons = component("buttons", { buttons: [
+    ...it.buttons,
+    { label: it.__("common.cancel"), className: it.cancelClass ?? "is-danger", icon: "fas fa-times-circle", attrs: { type: "button", id: "close-modal", "data-close-modal": true } }
+] }); %>
+<%~ component("modal", {
+    name: "deleteModal",
+    title: it.__("common.warning"),
+    titleClass: "has-text-danger",
+    bodyClass: "has-text-danger",
+    body: it.warning,
+    footer: buttons
+}) %>

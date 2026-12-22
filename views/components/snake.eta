@@ -1,0 +1,16 @@
+<% const user = it.req.user?.db; %>
+<% if (it.mobile) { %>
+    <p class="is-size-5 backdrop"><%= it.__("page.snake.desktopOnly") %></p>
+<% } else if (user && !user.preferences.enableGames) { %>
+    <h2 class="is-size-4 backdrop"><%= it.__("page.snake.emptiness") %></h2>
+<% } else { %>
+    <div id="snake_game">
+        <% if (user) { %>
+            <p class="is-size-5 has-text-warning"><span><%= it.__("page.snake.highscore") %></span> <span id="highScore"><%= user.game.snakes.maxScore %></span></p>
+        <% } %>
+        <p class="is-size-5 has-text-success"><span><%= it.__("page.snake.score") %> </span><span id="score"></span></p>
+        <p id="lastScore" class="is-size-5 has-text-info starts-hidden"><span><%= it.__("page.snake.lastScore") %> </span><span id="lastScoreCount"></span></p>
+        <br />
+        <canvas class="snakeNormal" width="400" height="400" id="game"></canvas>
+    </div>
+<% } %>

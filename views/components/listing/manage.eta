@@ -1,0 +1,14 @@
+<%/* A server's or template's owner's buttons, and staff's menu. */%>
+<% const user = it.req.user; %>
+<% if (user) { %>
+    <% const body = capture(() => { %>
+        <% if (user.id === it.ownerId) { %>
+            <%~ component("listing/ownerButtons", { path: it.path }) %>
+            <%~ component("listing/deleteButton", {}) %>
+        <% } %>
+        <% if (user.db.rank.mod) { %>
+            <%~ component("listing/staffMenu", { id: it.id, ownerId: it.ownerId, path: it.path, inReview: it.inReview }) %>
+        <% } %>
+    <% }); %>
+    <%~ component("listing/row", { kind: "buttons", body }) %>
+<% } %>

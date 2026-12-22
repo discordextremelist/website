@@ -1,0 +1,3 @@
+<h4 class="is-size-6 <%= it.className %>">
+    <a class="has-text-info" rel="noopener" target="_blank" href="<%= it.href ?? "https://add.widgetbot.io/" %>" data-popup><%= it.__("common.widgetbot.invite") %></a>
+</h4>

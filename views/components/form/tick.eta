@@ -1,0 +1,9 @@
+<input<%~ it.attributes({
+    class: `is-checkradio is-circle has-background-color is-${it.colour}`,
+    type: it.type ?? "checkbox",
+    id: it.id,
+    name: it.name ?? it.id,
+    value: it.value,
+    checked: it.checked
+}) %>>
+<label class="has-text-<%= it.textColour ?? it.colour %>" for="<%= it.id %>"><%= it.label %></label>

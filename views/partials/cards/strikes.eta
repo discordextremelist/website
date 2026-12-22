@@ -1,9 +1,0 @@
-<article class="message is-danger">
-    <div class="message-body content has-background-primary">
-        <ul class="mt-0">
-            <li><strong><%= it.__("page.staff.manager.punish.executor") %></strong> <%= it.strike.executorName %></li>
-            <li><strong><%= it.__("page.staff.manager.punish.reason") %></strong> <%= it.strike.reason %></li>
-            <li><strong><%= it.__("page.staff.manager.punish.date") %></strong> <%= it.functions.parseDate(it.__, it.req.locale, it.strike.date) %></li>
-        </ul>
-    </div>
-</article>

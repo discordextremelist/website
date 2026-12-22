@@ -1,0 +1,19 @@
+<%
+    const { template, search, profile } = it;
+    const path = `${it.linkPrefix}/templates/${template._id}`;
+    const isOwner = profile && "owner" in template && template.owner.id === it.req.user?.id;
+
+    const view = { href: path, className: "is-default is-outlined", icon: "fas fa-eye", label: it.__("common.view") };
+%>
+<%~ component("cards/listing", {
+    kind: "template",
+    name: template.name,
+    description: template.shortDesc,
+    image: it.imageURL(template.icon),
+    alt: it.__("common.img.icon", template.name),
+    buttons: search ? [{ ...view, icon: "fas fa-clone", label: it.__("common.view.template") }] : [
+        view,
+        isOwner && { href: `${path}/edit`, className: "is-warning is-outlined", icon: "fas fa-pencil", label: it.__("common.edit") },
+        { href: template.links.template, external: true, className: "is-blurple is-outlined", icon: "fas fa-clone", label: it.__("common.use") }
+    ]
+}) %>

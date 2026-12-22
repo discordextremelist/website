@@ -1,0 +1,19 @@
+<div class="stats has-background-primary">
+    <nav class="level stats-header">
+        <div class="level-item has-text-centered">
+            <div>
+                <p class="heading main"><%= it.title %></p>
+            </div>
+        </div>
+    </nav>
+    <nav class="level">
+        <% for (const { name, value, html } of it.stats) { %>
+            <div class="level-item body-item has-text-centered">
+                <div>
+                    <p class="heading"><%= name %></p>
+                    <% if (html) { %><%~ html %><% } else { %><p class="title"><%= value %></p><% } %>
+                </div>
+            </div>
+        <% } %>
+    </nav>
+</div>

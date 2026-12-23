@@ -21,7 +21,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import metrics from "datadog-metrics";
 import settings from "../../../../settings.json" with { type: "json" };
-import moment from "moment";
+import { daysSince } from "../../Function/common/format.ts";
 import { guilds } from "./guilds.ts";
 
 // If someone is to self-host or contribute, setting datadog metrics is a lot,
@@ -120,9 +120,7 @@ export async function postTodaysGrowth() {
             lastPosted: Date.now()
         });
 
-    const date = moment().diff(moment(todaysGrowth.lastPosted), "days");
-
-    if (date >= 1) {
+    if (daysSince(todaysGrowth.lastPosted) >= 1) {
         websiteGauge("addedBotsToday", todaysGrowth.count);
 
         await global.db.collection("webOptions").updateOne(

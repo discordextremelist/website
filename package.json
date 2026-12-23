@@ -30,7 +30,6 @@
     "ioredis": "^6.2.0",
     "lib-comparison": "github:advaith1/libs",
     "markdown-it": "^15.2.0",
-    "moment": "^2.29.4",
     "mongodb": "^8.0.0",
     "morgan": "~1.12.1",
     "node-vibrant": "^4.0.4",

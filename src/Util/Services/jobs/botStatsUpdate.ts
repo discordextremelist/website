@@ -17,7 +17,7 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import moment from "moment";
+import { daysSince } from "../../Function/common/format.ts";
 
 /**
  * What starting a new week changes on a staff member's record: this week's
@@ -62,8 +62,7 @@ export async function botStatsUpdate() {
         });
     }
 
-    const date = moment().diff(moment(botStats.lastUpdate), "days");
-    if (date >= 7) {
+    if (daysSince(botStats.lastUpdate) >= 7) {
         const users: delUser[] = await global.db
             .collection<delUser>("users")
             .find({ "rank.mod": true })

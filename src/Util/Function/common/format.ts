@@ -49,6 +49,14 @@ export function getForeground(inputColour: string) {
     return L > 0.179 ? "#000000" : "#FFFFFF";
 }
 
+/** How many whole days ago `time` was, in milliseconds since 1970. */
+export const daysSince = (time: number) =>
+    Math.trunc(
+        Temporal.Now.instant()
+            .since(Temporal.Instant.fromEpochMilliseconds(time))
+            .total("days")
+    );
+
 export function parseDate(
     __: Response["__"],
     locale: string,

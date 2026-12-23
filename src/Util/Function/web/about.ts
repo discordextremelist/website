@@ -29,13 +29,29 @@ type NamedMember = { nick?: string | null; user: { username: string } };
 const nickSorter = (a: NamedMember, b: NamedMember) =>
     (a.nick || a.user.username).localeCompare(b.nick || b.user.username);
 
-/** Copy the user fields the About page shows onto the member. */
-function showUser(member: GuildMember) {
-    const user = member.user;
-    member.avatar = user.avatar;
-    member.username = user.username;
-    member.discriminator = user.discriminator;
-}
+/**
+ * The three lists, and the roles that put a member in each: the role's name,
+ * its ID and its place in the list. A member is in the first list they have a
+ * role for, under the first of its roles they have.
+ */
+const { roles } = settings;
+const GROUPS = {
+    staff: [
+        ["admin", roles.admin, 3],
+        ["assistant", roles.assistant, 2],
+        ["mod", roles.mod, 1]
+    ],
+    donators: [
+        ["booster", roles.booster, 2],
+        ["donator", roles.donator, 1]
+    ],
+    contributors: [
+        ["translator", roles.translators, 1],
+        ["tester", roles.testers, 2]
+    ]
+} satisfies Record<string, [string, string, number][]>;
+
+type Group = keyof typeof GROUPS;
 
 /**
  * The staff, donators and contributors the About page credits, from the main
@@ -44,55 +60,34 @@ function showUser(member: GuildMember) {
 export function aboutPageMembers() {
     let members = discord.guilds.main.members as GuildMemberManager;
     if (!members) throw new Error("Fetching members failed!");
-    const staff: GuildMember[] = [],
-        donators: GuildMember[] = [],
-        contributors: GuildMember[] = [];
-    for (const item of members.cache.filter((m) => !m.user.bot)) {
-        const member = item[1];
-        if (
-            member.roles.cache.has(settings.roles.admin) ||
-            member.roles.cache.has(settings.roles.assistant) ||
-            member.roles.cache.has(settings.roles.mod)
-        ) {
-            const admin = member.roles.cache.has(settings.roles.admin);
-            const assistant = member.roles.cache.has(settings.roles.assistant);
-            const mod = member.roles.cache.has(settings.roles.mod);
-            member.order = admin ? 3 : assistant ? 2 : mod ? 1 : 0;
-            // One of the three is set, per the if above.
-            member.rank = admin ? "admin" : assistant ? "assistant" : "mod";
+    const lists: Record<Group, GuildMember[]> = {
+        staff: [],
+        donators: [],
+        contributors: []
+    };
 
-            showUser(member);
-            staff.push(member);
-        } else if (
-            member.roles.cache.has(settings.roles.booster) ||
-            member.roles.cache.has(settings.roles.donator)
-        ) {
-            const booster = member.roles.cache.has(settings.roles.booster);
-            const donator = member.roles.cache.has(settings.roles.donator);
-            member.order = booster ? 2 : donator ? 1 : 0;
-            member.rank = booster ? "booster" : "donator";
-            showUser(member);
-            donators.push(member);
-        } else if (
-            member.roles.cache.has(settings.roles.translators) ||
-            member.roles.cache.has(settings.roles.testers)
-        ) {
-            const translator = member.roles.cache.has(
-                settings.roles.translators
+    for (const member of members.cache.filter((m) => !m.user.bot).values())
+        for (const group of Object.keys(GROUPS) as Group[]) {
+            const role = GROUPS[group].find(([, id]) =>
+                member.roles.cache.has(id)
             );
-            const tester = member.roles.cache.has(settings.roles.testers);
-            member.order = translator ? 1 : tester ? 2 : 0;
-            member.rank = translator ? "translator" : "tester";
-            showUser(member);
-            contributors.push(member);
+            if (!role) continue;
+
+            [member.rank, , member.order] = role;
+
+            // The user fields the page shows.
+            const { avatar, username, discriminator } = member.user;
+            Object.assign(member, { avatar, username, discriminator });
+
+            lists[group].push(member);
+            break;
         }
-    }
+
     // Every member in these lists had order set above.
+    const byRank = (a: GuildMember, b: GuildMember) => a.order! - b.order!;
     return {
-        staff: staff.sort(nickSorter).sort((a, b) => b.order! - a.order!),
-        donators: donators.sort(nickSorter).sort((a, b) => b.order! - a.order!),
-        contributors: contributors
-            .sort(nickSorter)
-            .sort((a, b) => a.order! - b.order!)
+        staff: lists.staff.sort(nickSorter).sort((a, b) => byRank(b, a)),
+        donators: lists.donators.sort(nickSorter).sort((a, b) => byRank(b, a)),
+        contributors: lists.contributors.sort(nickSorter).sort(byRank)
     };
 }

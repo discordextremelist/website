@@ -19,13 +19,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import { AuthedPathRoute } from "../../route.ts";
 import type { Response } from "express";
-import type { APIInvite, DiscordAPIError } from "discord.js";
-import { RESTJSONErrorCodes } from "discord.js";
-
-import * as discord from "../../../Util/Services/discord/index.ts";
 import * as permission from "../../../Util/Middleware/permissions.ts";
-import { listingCodeError } from "../../../Util/Function/listings/listingCode.ts";
-import * as serverCache from "../../../Util/Services/cache/serverCaching.ts";
 import { variables } from "../../../Util/Middleware/variables.ts";
 import {
     serverExists,
@@ -36,18 +30,15 @@ import { logListingEvent } from "../../../Util/Function/listings/websiteLog.ts";
 import {
     reviewRequired,
     serverListingErrors,
-    tagHandler
+    tagHandler,
+    withServerInvite
 } from "../../../Util/Function/servers/serverListing.ts";
-import {
-    discordErrorJson,
-    jsonError,
-    jsonOk
-} from "../../../Util/Function/web/responses.ts";
+import { jsonError, jsonOk } from "../../../Util/Function/web/responses.ts";
 import {
     editedServerAuditBefore,
     editedServerFields
 } from "../../../Util/Function/servers/serverRecords.ts";
-import { recordAudit } from "../../../Util/Function/staff/recordAudit.ts";
+import { updateRecord } from "../../../Util/Function/common/records.ts";
 
 export class GetEditServer extends AuthedPathRoute<"get"> {
     constructor() {
@@ -94,93 +85,58 @@ export class PostEditServer extends AuthedPathRoute<"post"> {
     }
 
     async handle(req: AuthedRequest, res: Response) {
-        let error = false;
-        let errors: string[] = [];
-
-        const server: delServer = req.attached.server!;
+        const server = req.attached.server!;
 
         res.locals.premidPageInfo = res.__("premid.servers.edit", server.name);
 
-        const codeError = listingCodeError(req.body.invite, res, "invite", 32);
-        if (codeError) {
-            error = true;
-            errors.push(codeError);
-        }
+        const errors = await serverListingErrors(req.body, res, 32);
+        const tags = tagHandler(req, server);
 
-        for (const message of await serverListingErrors(req.body, res)) {
-            error = true;
-            errors.push(message);
-        }
+        if (errors.length > 0) return jsonError(res, 400, errors);
 
-        let tags: string[] = tagHandler(req, server);
-
-        if (error === true) return jsonError(res, 400, errors);
-
-        discord
-            .fetchInvite(req.body.invite)
-            .then(async (invite: APIInvite) => {
-                // A group-DM invite has no guild, so there's no server to list.
-                if (!invite.guild)
-                    return jsonError(res, 400, [
-                        res.__("common.error.listing.arr.invite.invalid")
-                    ]);
-
-                if (invite.guild.id !== server._id)
-                    return jsonError(res, 400, [
+        withServerInvite(
+            req,
+            res,
+            (guild) => {
+                const other = guild.id !== server._id;
+                if (other)
+                    jsonError(res, 400, [
                         res.__("common.error.server.arr.invite.sameServer")
                     ]);
+                return other;
+            },
+            async (invite, guild) => {
+                const fields = editedServerFields(
+                    req,
+                    invite,
+                    guild,
+                    tags,
+                    reviewRequired
+                );
 
-                if (invite.expires_at)
-                    return jsonError(res, 400, [
-                        res.__("common.error.server.invite.expires")
-                    ]);
-
-                await global.db.collection("servers").updateOne(
-                    { _id: req.params.id },
+                await updateRecord(
+                    req,
+                    "server",
+                    req.params.id,
+                    fields,
                     {
-                        $set: editedServerFields(
-                            req,
-                            invite,
-                            invite.guild,
-                            tags,
-                            reviewRequired
-                        )
+                        type: "EDIT_SERVER",
+                        details: {
+                            new: fields,
+                            old: editedServerAuditBefore(server)
+                        }
+                    },
+                    {
+                        beforeAudit: () =>
+                            logListingEvent(req, "server", "edited", {
+                                _id: guild.id,
+                                name: guild.name
+                            })
                     }
                 );
 
-                await logListingEvent(req, "server", "edited", {
-                    _id: invite.guild.id,
-                    name: invite.guild.name
-                });
-
-                await recordAudit({
-                    type: "EDIT_SERVER",
-                    executor: req.user.id,
-                    target: req.params.id,
-                    reason: "None specified.",
-                    details: {
-                        new: editedServerFields(
-                            req,
-                            invite,
-                            invite.guild,
-                            tags,
-                            reviewRequired
-                        ),
-                        old: editedServerAuditBefore(server)
-                    }
-                });
-
-                await serverCache.updateServer(req.params.id);
-
-                return jsonOk(res, { id: invite.guild.id });
-            })
-            .catch((error: DiscordAPIError) =>
-                discordErrorJson(
-                    res,
-                    error,
-                    RESTJSONErrorCodes.UnknownInvite,
-                    res.__("common.error.listing.arr.invite.invalid")
-                )
-            );
+                return jsonOk(res, { id: guild.id });
+            }
+        );
     }
 }

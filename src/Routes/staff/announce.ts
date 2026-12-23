@@ -24,6 +24,19 @@ import { getForeground } from "../../Util/Function/common/format.ts";
 import * as announcementCache from "../../Util/Services/cache/announcementCaching.ts";
 import { variables } from "../../Util/Middleware/variables.ts";
 
+/** The announcement form, with `notification` above it if there is one. */
+const renderAnnouncer = (
+    req: AuthedRequest,
+    res: Response,
+    notification?: string
+) =>
+    res.render("templates/staff/announce", {
+        title: res.__("page.staff.announcer"),
+        subtitle: res.__("page.staff.announcer.subtitle"),
+        req,
+        notification
+    });
+
 export class GetAnnounce extends AuthedPathRoute<"get"> {
     constructor() {
         super("get", "/announce", [variables, permission.assistant]);
@@ -32,11 +45,7 @@ export class GetAnnounce extends AuthedPathRoute<"get"> {
     async handle(req: AuthedRequest, res: Response) {
         res.locals.premidPageInfo = res.__("premid.staff.announcer");
 
-        res.render("templates/staff/announce", {
-            title: res.__("page.staff.announcer"),
-            subtitle: res.__("page.staff.announcer.subtitle"),
-            req: req
-        });
+        renderAnnouncer(req, res);
     }
 }
 
@@ -68,12 +77,7 @@ export class PostAnnounce extends AuthedPathRoute<"post"> {
             req
         );
 
-        res.render("templates/staff/announceWithNotif", {
-            title: res.__("page.staff.announcer"),
-            subtitle: res.__("page.staff.announcer.subtitle"),
-            req: req,
-            notification: res.__("page.staff.announcer.setSuccess")
-        });
+        renderAnnouncer(req, res, res.__("page.staff.announcer.setSuccess"));
     }
 }
 
@@ -93,11 +97,6 @@ export class ResetAnnounce extends AuthedPathRoute<"get"> {
             req
         );
 
-        res.render("templates/staff/announceWithNotif", {
-            title: res.__("page.staff.announcer"),
-            subtitle: res.__("page.staff.announcer.subtitle"),
-            req: req,
-            notification: res.__("page.staff.announcer.resetSuccess")
-        });
+        renderAnnouncer(req, res, res.__("page.staff.announcer.resetSuccess"));
     }
 }

@@ -23,11 +23,44 @@ import color from "color";
 import settings from "../../../settings.json" with { type: "json" };
 import pkg from "../../../package.json" with { type: "json" };
 import * as announcementCache from "../Services/cache/announcementCaching.ts";
-import * as userCache from "../Services/cache/userCaching.ts";
+import { userCache } from "../Services/cache/caches.ts";
 import * as banList from "../Services/access/banned.ts";
 import { URLSearchParams } from "url";
 import { themes } from "../../../@types/enums.ts";
 import { UAParser } from "ua-parser-js";
+
+/** What each theme sets for the views. */
+const THEME_LOCALS: Record<themes, Record<string, string>> = {
+    [themes.black]: {
+        preferredTheme: "black",
+        siteThemeColour: "#0e0e0e",
+        siteThemeColourDarker: "#000000",
+        monacoTheme: "vs-dark"
+    },
+    [themes.dark]: {
+        preferredTheme: "dark",
+        siteThemeColour: "#131313",
+        siteThemeColourDarker: "#131313",
+        monacoTheme: "vs-dark"
+    },
+    [themes.light]: {
+        preferredTheme: "light",
+        siteThemeColour: "#ECECEC",
+        siteThemeColourDarker: "#ECECEC",
+        monacoTheme: "vs-light"
+    }
+};
+
+/** URLs that aren't pages, so logging in never goes back to them. */
+const NOT_PAGES = [
+    "/audio/",
+    "/auth/",
+    "/css/",
+    "/fonts/",
+    "/img/",
+    "/js/",
+    "/favicon.ico"
+];
 
 export const variables = async (
     req: Request,
@@ -69,15 +102,7 @@ export const variables = async (
         "preferred"
     ];
 
-    if (
-        !req.originalUrl.includes("/audio/") &&
-        !req.originalUrl.includes("/auth/") &&
-        !req.originalUrl.includes("/css/") &&
-        !req.originalUrl.includes("/fonts/") &&
-        !req.originalUrl.includes("/img/") &&
-        !req.originalUrl.includes("/js/") &&
-        !req.originalUrl.includes("/favicon.ico")
-    )
+    if (!NOT_PAGES.some((path) => req.originalUrl.includes(path)))
         req.session.redirectTo = req.originalUrl;
 
     res.locals.del = {
@@ -89,16 +114,10 @@ export const variables = async (
     res.locals.premidPageInfo = "";
     res.locals.hideLogin = false;
 
-    if (req.session.disableRTL && req.session.disableRTL === true) {
-        res.locals.htmlDir = "ltr";
-    } else
-        settings.website.locales.isRTL.includes(req.locale)
-            ? (res.locals.htmlDir = "rtl")
-            : (res.locals.htmlDir = "ltr");
-
-    settings.website.locales.isRTL.includes(req.locale)
-        ? (req.session.rtlLanguage = true)
-        : (req.session.rtlLanguage = false);
+    const rtlLanguage = settings.website.locales.isRTL.includes(req.locale);
+    res.locals.htmlDir =
+        req.session.disableRTL !== true && rtlLanguage ? "rtl" : "ltr";
+    req.session.rtlLanguage = rtlLanguage;
 
     res.locals.pageType = {
         server: false,
@@ -142,33 +161,13 @@ export const variables = async (
 
     if (req.query.theme) theme = themes[req.query.theme as keyof typeof themes];
 
-    switch (theme) {
-        case themes.dark:
-            res.locals.preferredTheme = "dark";
-            res.locals.siteThemeColour = "#131313";
-            res.locals.siteThemeColourDarker = "#131313";
-            res.locals.monacoTheme = "vs-dark";
-            break;
-        case themes.light:
-            res.locals.preferredTheme = "light";
-            res.locals.siteThemeColour = "#ECECEC";
-            res.locals.siteThemeColourDarker = "#ECECEC";
-            res.locals.monacoTheme = "vs-light";
-            break;
-        default:
-            res.locals.preferredTheme = "black";
-            res.locals.siteThemeColour = "#0e0e0e";
-            res.locals.siteThemeColourDarker = "#000000";
-            res.locals.monacoTheme = "vs-dark";
-            break;
-    }
+    Object.assign(
+        res.locals,
+        THEME_LOCALS[theme as themes] ?? THEME_LOCALS[themes.black]
+    );
 
     if (req.user) {
-        const user =
-            (await userCache.getUser(req.user.id)) ??
-            (await global.db
-                .collection<delUser>("users")
-                .findOne({ _id: req.user.id }));
+        const user = await userCache.find(req.user.id);
 
         if (user) {
             req.user.db = user;
@@ -215,15 +214,9 @@ export const variables = async (
         : (req.session.logoutJustCont = false);
     req.session.logoutJust = false;
 
-    res.locals.defaultColour = "#BA2EFF";
-    res.locals.foreground = "#ffffff";
-
-    if (req.user) {
-        res.locals.defaultColour =
-            req.user.db.preferences.defaultColour || "#BA2EFF";
-        res.locals.foreground =
-            req.user.db.preferences.defaultForegroundColour || "#ffffff";
-    }
+    const preferences = req.user?.db.preferences;
+    res.locals.defaultColour = preferences?.defaultColour || "#BA2EFF";
+    res.locals.foreground = preferences?.defaultForegroundColour || "#ffffff";
 
     res.setHeader(
         "Content-Security-Policy",

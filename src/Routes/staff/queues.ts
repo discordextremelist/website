@@ -19,9 +19,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import { AuthedPathRoute } from "../route.ts";
 import type { Response } from "express";
-import settings from "../../../settings.json" with { type: "json" };
 import * as permission from "../../Util/Middleware/permissions.ts";
 import { parseScopes } from "../../Util/Function/listings/listing.ts";
+import { SERVER_IDS } from "../../Util/Function/web/viewHelpers.ts";
 import { variables } from "../../Util/Middleware/variables.ts";
 import * as discord from "../../Util/Services/discord/index.ts";
 
@@ -82,9 +82,7 @@ export class BotQueue extends AuthedPathRoute<"get"> {
             bots: bots.filter(
                 ({ status }) => !status.approved && !status.archived
             ),
-            mainServer: settings.guild.main,
-            staffServer: settings.guild.staff,
-            botServer: settings.guild.bot,
+            ...SERVER_IDS,
             parseScopes: parseScopes
         });
     }
@@ -157,9 +155,7 @@ export class InviteQueue extends AuthedPathRoute<"get"> {
             bots: bots.filter(
                 ({ inServer, scopes }) => !inServer && (!scopes || scopes.bot)
             ),
-            mainServer: settings.guild.main,
-            staffServer: settings.guild.staff,
-            botServer: settings.guild.bot
+            ...SERVER_IDS
         });
     }
 }

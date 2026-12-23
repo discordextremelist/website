@@ -60,45 +60,25 @@ export function parseDate(
     const dateFormat = require(
         `../../../../node_modules/del-i18n/website/${locale}.json`
     );
-    if (dateFormat["common.dateFormat"].includes("{{amPM}}")) {
-        let amPM: string;
-        let hour = date.getUTCHours();
-        let minute: any = date.getUTCMinutes();
+    const pad = (value: number) => (value <= 9 ? `0${value}` : value);
+    const hour = date.getUTCHours();
+    const fields = {
+        minutes: pad(date.getUTCMinutes()),
+        dateInMonth: date.getUTCDate(),
+        monthNumber: date.getUTCMonth() + 1,
+        year: date.getUTCFullYear()
+    };
 
-        if (hour === 0) hour = 24;
-        if (minute <= 9) minute = `0${minute}`;
-
-        if (hour >= 12 && hour !== 24) {
-            amPM = __("common.dateFormat.pm");
-            if (hour > 12) hour = hour - 12;
-        } else {
-            amPM = __("common.dateFormat.am");
-            if (hour === 24) hour = hour - 12;
-        }
-
+    if (dateFormat["common.dateFormat"].includes("{{amPM}}"))
         return __("common.dateFormat", {
-            hours: hour,
-            minutes: minute,
-            dateInMonth: date.getUTCDate(),
-            monthNumber: date.getUTCMonth() + 1,
-            amPM: amPM,
-            year: date.getUTCFullYear()
+            ...fields,
+            hours: hour % 12 || 12,
+            amPM: __(
+                hour >= 12 ? "common.dateFormat.pm" : "common.dateFormat.am"
+            )
         });
-    } else {
-        let hour: any = date.getUTCHours();
-        let minute: any = date.getUTCMinutes();
 
-        if (hour <= 9) hour = `0${hour}`;
-        if (minute <= 9) minute = `0${minute}`;
-
-        return __("common.dateFormat", {
-            hours: hour,
-            minutes: minute,
-            dateInMonth: date.getUTCDate(),
-            monthNumber: date.getUTCMonth() + 1,
-            year: date.getUTCFullYear()
-        });
-    }
+    return __("common.dateFormat", { ...fields, hours: pad(hour) });
 }
 
 export function grabFullUser(user: authUser | APIUser) {

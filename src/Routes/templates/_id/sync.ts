@@ -21,7 +21,6 @@ import { AuthedPathRoute } from "../../route.ts";
 import type { Response } from "express";
 import * as discord from "../../../Util/Services/discord/index.ts";
 import * as permission from "../../../Util/Middleware/permissions.ts";
-import * as templateCache from "../../../Util/Services/cache/templateCaching.ts";
 import { variables } from "../../../Util/Middleware/variables.ts";
 import type { APITemplate, DiscordAPIError } from "discord.js";
 import { RESTJSONErrorCodes, Routes } from "discord.js";
@@ -31,7 +30,7 @@ import {
     syncedTemplateAuditBefore,
     syncedTemplateFields
 } from "../../../Util/Function/templates/templateRecords.ts";
-import { recordAudit } from "../../../Util/Function/staff/recordAudit.ts";
+import { updateRecord } from "../../../Util/Function/common/records.ts";
 
 export class SyncTemplate extends AuthedPathRoute<"get"> {
     constructor() {
@@ -44,25 +43,15 @@ export class SyncTemplate extends AuthedPathRoute<"get"> {
         await discord
             .restGet<APITemplate>(Routes.template(req.params.id))
             .then(async (template: APITemplate) => {
-                await global.db.collection("templates").updateOne(
-                    { _id: req.params.id },
-                    {
-                        $set: syncedTemplateFields(template)
-                    }
-                );
+                const fields = syncedTemplateFields(template);
 
-                await recordAudit({
+                await updateRecord(req, "template", req.params.id, fields, {
                     type: "SYNC_TEMPLATE",
-                    executor: req.user.id,
-                    target: req.params.id,
-                    reason: "None specified.",
                     details: {
-                        new: syncedTemplateFields(template),
+                        new: fields,
                         old: syncedTemplateAuditBefore(template, dbTemplate)
                     }
                 });
-
-                await templateCache.updateTemplate(req.params.id);
 
                 res.redirect(`/templates/${req.params.id}`);
             })

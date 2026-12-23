@@ -42,29 +42,25 @@ export function sanitizeBotHtml(dirty: string): string {
     });
 }
 
+/** The options for the minimal tag set, for servers and templates. */
+const MINIMAL = {
+    allowedTags: htmlRef.minimal.tags,
+    allowedAttributes: htmlRef.minimal.attributes,
+    allowVulnerableTags: true
+};
+
 /**
  * Server and template long descriptions on their public pages: the minimal
  * tag set, with disallowed tags discarded (sanitize-html's default mode).
  * This differs from sanitizeMinimalHtmlEscaped on purpose, to keep the current
  * behaviour. See ISSUES I-10.
  */
-export function sanitizeMinimalHtml(dirty: string): string {
-    return sanitizeHtml(dirty, {
-        allowedTags: htmlRef.minimal.tags,
-        allowedAttributes: htmlRef.minimal.attributes,
-        allowVulnerableTags: true
-    });
-}
+export const sanitizeMinimalHtml = (dirty: string): string =>
+    sanitizeHtml(dirty, MINIMAL);
 
 /**
  * Server and template long descriptions on their edit pages: the minimal
  * tag set, with disallowed tags escaped.
  */
-export function sanitizeMinimalHtmlEscaped(dirty: string): string {
-    return sanitizeHtml(dirty, {
-        allowedTags: htmlRef.minimal.tags,
-        allowedAttributes: htmlRef.minimal.attributes,
-        allowVulnerableTags: true,
-        disallowedTagsMode: "recursiveEscape"
-    });
-}
+export const sanitizeMinimalHtmlEscaped = (dirty: string): string =>
+    sanitizeHtml(dirty, { ...MINIMAL, disallowedTagsMode: "recursiveEscape" });

@@ -20,6 +20,15 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // The helpers the EJS views call. Routes pass this module to res.render as
 // `functions`, which is the name the templates use.
 
+import settings from "../../../../settings.json" with { type: "json" };
+
+/** The DEL servers' IDs, as the views that link to bots' invites take them. */
+export const SERVER_IDS = {
+    mainServer: settings.guild.main,
+    staffServer: settings.guild.staff,
+    botServer: settings.guild.bot
+};
+
 export { getForeground, parseDate } from "../common/format.ts";
 export { parseAudit } from "../staff/audit.ts";
 export { standingParseEmoji } from "../staff/staff.ts";

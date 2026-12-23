@@ -3,11 +3,13 @@ import { variables } from "../../../Util/Middleware/variables.ts";
 import * as permission from "../../../Util/Middleware/permissions.ts";
 import * as checks from "../../../Util/Middleware/checks.ts";
 import e from "express";
-import * as botCache from "../../../Util/Services/cache/botCaching.ts";
+import { botCache } from "../../../Util/Services/cache/caches.ts";
 import settings from "../../../../settings.json" with { type: "json" };
-import { botExists } from "../../../Util/Middleware/checks.ts";
-import { renderStatus } from "../../../Util/Function/web/responses.ts";
-import { recordAudit } from "../../../Util/Function/staff/recordAudit.ts";
+import {
+    refuseIf,
+    renderStatus
+} from "../../../Util/Function/web/responses.ts";
+import { updateRecord } from "../../../Util/Function/common/records.ts";
 
 export class SetVanity extends AuthedPathRoute<"post"> {
     constructor() {
@@ -21,109 +23,67 @@ export class SetVanity extends AuthedPathRoute<"post"> {
 
     async handle(req: AuthedRequest, res: e.Response, next: e.NextFunction) {
         const bot = req.attached.bot!;
+        const vanity: string = req.body.vanity;
 
         if (
-            req.body.vanity.includes(".") ||
-            req.body.vanity.includes("/") ||
-            req.body.vanity.includes("\\") ||
-            // All digits is a Discord ID, which could be another bot's.
-            /^\d+$/.test(req.body.vanity) ||
-            (settings.website.bannedVanityURLs &&
-                // The list is empty in settings.example.json, so the JSON
-                // import types it never[]; real configs list strings.
-                (settings.website.bannedVanityURLs as string[]).includes(
-                    req.body.vanity.toLowerCase()
-                ))
+            refuseIf(
+                ["/", "\\", "."].some((char) => vanity.includes(char)) ||
+                    // All digits is a Discord ID, which could be another bot's.
+                    /^\d+$/.test(vanity) ||
+                    // The list is empty in settings.example.json, so the JSON
+                    // import types it never[]; real configs list strings.
+                    (
+                        settings.website.bannedVanityURLs as
+                            | string[]
+                            | undefined
+                    )?.includes(vanity.toLowerCase()) === true,
+                req,
+                res,
+                "common.error.bot.vanity.blacklisted"
+            )
         )
+            return;
+
+        const bots = await botCache.getAll();
+        if (bots.some((other) => other.vanityUrl === vanity))
             return renderStatus(
                 req,
                 res,
-                400,
-                res.__("common.error.bot.vanity.blacklisted")
+                409,
+                res.__("common.error.bot.vanity.conflict")
             );
 
-        const bots = await botCache.getAllBots();
-        for (const bot of bots) {
-            if (req.body.vanity === bot.vanityUrl)
-                return renderStatus(
-                    req,
-                    res,
-                    409,
-                    res.__("common.error.bot.vanity.conflict")
-                );
-        }
+        if (
+            refuseIf(
+                vanity.split(" ").length !== 1,
+                req,
+                res,
+                "common.error.bot.vanity.tooLong"
+            ) ||
+            refuseIf(
+                !!bot.vanityUrl && vanity === bot.vanityUrl,
+                req,
+                res,
+                "common.error.bot.vanity.same"
+            )
+        )
+            return;
 
-        if (bot.vanityUrl) {
-            if (req.body.vanity.split(" ").length !== 1)
-                return renderStatus(
-                    req,
-                    res,
-                    400,
-                    res.__("common.error.bot.vanity.tooLong")
-                );
-
-            if (req.body.vanity === bot.vanityUrl)
-                return renderStatus(
-                    req,
-                    res,
-                    400,
-                    res.__("common.error.bot.vanity.same")
-                );
-
-            await global.db.collection("bots").updateOne(
-                { _id: req.params.id },
-                {
-                    $set: {
-                        vanityUrl: req.body.vanity.toLowerCase()
-                    }
-                }
-            );
-
-            await recordAudit({
-                type: "MODIFY_VANITY",
-                executor: req.user.id,
-                target: req.params.id,
-                reason: req.body.reason || "None specified.",
+        await updateRecord(
+            req,
+            "bot",
+            req.params.id,
+            { vanityUrl: vanity.toLowerCase() },
+            {
+                type: bot.vanityUrl ? "MODIFY_VANITY" : "SET_VANITY",
+                reason: req.body.reason,
                 details: {
-                    old: bot.vanityUrl,
-                    new: req.body.vanity
+                    old: bot.vanityUrl || "Not available.",
+                    new: vanity
                 }
-            });
-            await botCache.updateBot(req.params.id);
+            }
+        );
 
-            res.redirect(`/bots/${req.params.id}`);
-        } else if (!bot.vanityUrl) {
-            if (req.body.vanity.split(" ").length !== 1)
-                return renderStatus(
-                    req,
-                    res,
-                    400,
-                    res.__("common.error.bot.vanity.tooLong")
-                );
-
-            await global.db.collection("bots").updateOne(
-                { _id: req.params.id },
-                {
-                    $set: {
-                        vanityUrl: req.body.vanity.toLowerCase()
-                    }
-                }
-            );
-
-            await recordAudit({
-                type: "SET_VANITY",
-                executor: req.user.id,
-                target: req.params.id,
-                reason: req.body.reason || "None specified.",
-                details: {
-                    old: "Not available.",
-                    new: req.body.vanity
-                }
-            });
-
-            await botCache.updateBot(req.params.id);
-
-            res.redirect(`/bots/${req.params.id}`);
-        }
+        res.redirect(`/bots/${req.params.id}`);
     }
 }

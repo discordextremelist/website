@@ -40,55 +40,27 @@ export async function updateAnnouncement(
     },
     req: Request
 ) {
-    await global.db.collection("webOptions").updateOne(
-        { _id: "announcement" },
-        {
-            $set: {
-                active: announcement.active,
-                message: announcement.message,
-                colour: announcement.colour,
-                foreground: announcement.foreground
-            }
-        }
-    );
+    await global.db
+        .collection("webOptions")
+        .updateOne({ _id: "announcement" }, { $set: announcement });
 
-    let type: string;
-    announcement.active
-        ? (type = "UPDATE_ANNOUNCEMENT")
-        : (type = "RESET_ANNOUNCEMENT");
+    const { active, message, colour, foreground } = global.announcement;
 
     await recordAudit({
-        type: type,
+        type: announcement.active
+            ? "UPDATE_ANNOUNCEMENT"
+            : "RESET_ANNOUNCEMENT",
         // Only called from staff routes, which run permission.assistant first.
         executor: req.user!.id,
         target: "announcement",
-        reason: req.body.reason || "None specified.",
+        reason: req.body.reason,
         details: {
-            old: {
-                announcement: {
-                    active: global.announcement.active,
-                    message: global.announcement.message,
-                    colour: global.announcement.colour,
-                    foreground: global.announcement.foreground
-                }
-            },
-            new: {
-                announcement: {
-                    active: announcement.active,
-                    message: announcement.message,
-                    colour: announcement.colour,
-                    foreground: announcement.foreground
-                }
-            }
+            old: { announcement: { active, message, colour, foreground } },
+            new: { announcement }
         }
     });
 
-    global.announcement = {
-        active: announcement.active,
-        message: announcement.message,
-        colour: announcement.colour,
-        foreground: announcement.foreground
-    } as any;
+    global.announcement = { ...announcement } as any;
 }
 
 export async function updateCache() {

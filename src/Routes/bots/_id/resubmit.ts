@@ -4,26 +4,25 @@ import * as permission from "../../../Util/Middleware/permissions.ts";
 import e from "express";
 import { type APIApplication, OAuth2Scopes } from "discord.js";
 import * as checks from "../../../Util/Middleware/checks.ts";
-import * as libraryCache from "../../../Util/Services/cache/libCaching.ts";
-import settings from "../../../../settings.json" with { type: "json" };
 import {
     jsonError,
-    renderStatus,
+    refuseIf,
     jsonOk
 } from "../../../Util/Function/web/responses.ts";
 
-import * as botCache from "../../../Util/Services/cache/botCaching.ts";
 import { logListingEvent } from "../../../Util/Function/listings/websiteLog.ts";
 import {
+    renderBotEditForm,
     validateBotListing,
-    withPublicApp
+    withPublicApp,
+    formAppId
 } from "../../../Util/Function/bots/botListing.ts";
 import {
     botAuditAfter,
     botAuditBefore,
     resubmittedBotFields
 } from "../../../Util/Function/bots/botRecords.ts";
-import { recordAudit } from "../../../Util/Function/staff/recordAudit.ts";
+import { updateRecord } from "../../../Util/Function/common/records.ts";
 
 export class GetResubmitBot extends AuthedPathRoute<"get"> {
     constructor() {
@@ -42,28 +41,17 @@ export class GetResubmitBot extends AuthedPathRoute<"get"> {
     async handle(req: AuthedRequest, res: e.Response, next: e.NextFunction) {
         const bot = req.attached.bot!;
 
-        if (bot.status.archived === false)
-            return renderStatus(
+        if (
+            refuseIf(
+                bot.status.archived === false,
                 req,
                 res,
-                400,
-                res.__("common.error.bot.notArchived")
-            );
+                "common.error.bot.notArchived"
+            )
+        )
+            return;
 
-        res.locals.premidPageInfo = res.__("premid.bots.resubmit", bot.name);
-
-        res.render("templates/bots/edit", {
-            title: res.__("page.bots.resubmit.title"),
-            subtitle: res.__("page.bots.resubmit.subtitle", bot.name),
-            libraries: libraryCache.getLibs(),
-            languages: libraryCache.getLanguages(),
-            settings,
-            bot: bot,
-            editors: bot.editors ? bot.editors.join(" ") : "",
-            req,
-            resubmit: true,
-            longDesc: bot.longDesc
-        });
+        renderBotEditForm(req, res, bot, "resubmit", bot.longDesc);
     }
 }
 
@@ -95,26 +83,20 @@ export class PostResubmitBot extends AuthedPathRoute<"post"> {
         const { errors, ...form } = await validateBotListing(req, res, { bot });
         if (errors.length > 0) return jsonError(res, 400, errors);
 
-        withPublicApp(req, res, async (app: APIApplication) => {
-            await global.db.collection("bots").updateOne(
-                { _id: req.params.id },
+        withPublicApp(res, formAppId(req), async (app: APIApplication) => {
+            await updateRecord(
+                req,
+                "bot",
+                req.params.id,
+                resubmittedBotFields(req, app, form),
                 {
-                    $set: resubmittedBotFields(req, app, form)
+                    type: "RESUBMIT_BOT",
+                    details: {
+                        old: botAuditBefore(req, bot, { resubmit: true }),
+                        new: botAuditAfter(req, app, form, { resubmit: true })
+                    }
                 }
             );
-
-            await recordAudit({
-                type: "RESUBMIT_BOT",
-                executor: req.user.id,
-                target: req.params.id,
-                reason: "None specified.",
-                details: {
-                    old: botAuditBefore(req, bot, { resubmit: true }),
-                    new: botAuditAfter(req, app, form, { resubmit: true })
-                }
-            });
-
-            await botCache.updateBot(req.params.id);
 
             await logListingEvent(req, "bot", "resubmitted", {
                 _id: app.id,

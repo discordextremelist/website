@@ -17,18 +17,21 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { ListingCache } from "./listingCache.ts";
+// Images on Discord's CDN, as the site stores them: the hash and the URL.
 
-class TemplateCache extends ListingCache<delTemplate> {
-    constructor() {
-        super("templates");
-    }
-}
+const image = <Hash>(folder: string, id: string, hash: Hash) => ({
+    hash,
+    url: `https://cdn.discordapp.com/${folder}/${id}/${hash}`
+});
 
-const cache = new TemplateCache();
+/** An application's icon. */
+export const appIcon = <Hash>(id: string, hash: Hash) =>
+    image("app-icons", id, hash);
 
-export const getTemplate = (id: string) => cache.get(id);
-export const getAllTemplates = () => cache.getAll();
-export const updateTemplate = (id: string) => cache.update(id);
-export const uploadTemplates = () => cache.upload();
-export const deleteTemplate = (id: string) => cache.delete(id);
+/** A server's icon. */
+export const guildIcon = <Hash>(id: string, hash: Hash) =>
+    image("icons", id, hash);
+
+/** A user's avatar. */
+export const userAvatar = <Hash>(id: string, hash: Hash) =>
+    image("avatars", id, hash);

@@ -18,124 +18,32 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 // The documents and audit entries written when a server listing is
-// submitted, edited or synced. Each builder keeps the exact fields and key
-// order of the literal it replaced.
+// submitted, edited or synced.
 
 import type { APIInvite } from "discord.js";
+import { guildIcon } from "../../Services/discord/cdn.ts";
 
-type Guild = NonNullable<APIInvite["guild"]>;
-type Body = Record<string, any>;
+/** The server an invite is for. */
+export type InviteGuild = NonNullable<APIInvite["guild"]>;
 
-/** The member counts Discord reports with an invite. */
-const counts = (invite: APIInvite) => ({
-    online: invite.approximate_presence_count!,
-    members: invite.approximate_member_count!
-});
-
-/** The server's icon on Discord's CDN. */
-const icon = (guild: Guild) => ({
-    hash: guild.icon,
-    url: `https://cdn.discordapp.com/icons/${guild.id}/${guild.icon}`
-});
-
-const links = (body: Body) => ({
-    invite: `https://discord.gg/${body.invite}`,
-    website: body.website,
-    donation: body.donationUrl
-});
-
-/** The document a submitted server is stored as. */
-export function submittedServer(
-    req: AuthedRequest,
-    invite: APIInvite,
-    guild: Guild,
-    tags: string[],
-    reviewRequired: boolean
-) {
-    const body = req.body;
-    return {
-        _id: guild.id,
-        inviteCode: body.invite,
+/**
+ * What a sync $sets from Discord (the server page's sync button and
+ * AutoSync), which is also the SYNC_SERVER entry's `new` copy.
+ */
+export const syncedServerFields = (invite: APIInvite, guild: InviteGuild) =>
+    ({
         name: guild.name,
-        shortDesc: body.shortDescription,
-        longDesc: body.longDescription,
-        previewChannel: body.previewChannel,
-        tags: tags,
-        counts: counts(invite),
-        owner: {
-            id: req.user.id
+        counts: {
+            online: invite.approximate_presence_count!,
+            members: invite.approximate_member_count!
         },
-        icon: icon(guild),
-        links: links(body),
-        status: {
-            reviewRequired: reviewRequired
-        }
-    } satisfies delServer;
-}
+        icon: guildIcon(guild.id, guild.icon)
+    }) satisfies Partial<delServer>;
 
-/** The SUBMIT_SERVER audit entry's copy, which lists owner before counts. */
-export function submittedServerAudit(
-    req: AuthedRequest,
-    invite: APIInvite,
-    guild: Guild,
-    tags: string[],
-    reviewRequired: boolean
-) {
-    const body = req.body;
-    return {
-        _id: guild.id,
-        inviteCode: body.invite,
-        name: guild.name,
-        shortDesc: body.shortDescription,
-        longDesc: body.longDescription,
-        previewChannel: body.previewChannel,
-        tags: tags,
-        owner: {
-            id: req.user.id
-        },
-        counts: counts(invite),
-        icon: icon(guild),
-        links: links(body),
-        status: {
-            reviewRequired: reviewRequired
-        }
-    } satisfies delServer;
-}
-
-/** What an edit $sets, which is also the EDIT_SERVER entry's `new` copy. */
-export function editedServerFields(
-    req: AuthedRequest,
-    invite: APIInvite,
-    guild: Guild,
-    tags: string[],
-    reviewRequired: boolean
-) {
-    const body = req.body;
-    return {
-        name: guild.name,
-        shortDesc: body.shortDescription,
-        longDesc: body.longDescription,
-        inviteCode: body.invite,
-        previewChannel: body.previewChannel,
-        tags: tags,
-        counts: counts(invite),
-        icon: icon(guild),
-        links: links(body),
-        status: {
-            reviewRequired: reviewRequired
-        }
-    } satisfies Partial<delServer>;
-}
-
-/** The EDIT_SERVER entry's `old` copy of the server. */
-export function editedServerAuditBefore(server: delServer) {
-    return {
+/** The SYNC_SERVER entry's `old` copy of the server. */
+export const syncedServerAuditBefore = (server: delServer) =>
+    ({
         name: server.name,
-        shortDesc: server.shortDesc,
-        longDesc: server.longDesc,
-        inviteCode: server.inviteCode,
-        previewChannel: server.previewChannel,
-        tags: server.tags,
         counts: {
             online: server.counts.online,
             members: server.counts.members
@@ -143,7 +51,43 @@ export function editedServerAuditBefore(server: delServer) {
         icon: {
             hash: server.icon.hash,
             url: server.icon.url
+        }
+    }) satisfies Partial<delServer>;
+
+/** What an edit $sets, which is also the EDIT_SERVER entry's `new` copy. */
+export function editedServerFields(
+    req: AuthedRequest,
+    invite: APIInvite,
+    guild: InviteGuild,
+    tags: string[],
+    reviewRequired: boolean
+) {
+    const body = req.body;
+    return {
+        ...syncedServerFields(invite, guild),
+        shortDesc: body.shortDescription,
+        longDesc: body.longDescription,
+        inviteCode: body.invite,
+        previewChannel: body.previewChannel,
+        tags,
+        links: {
+            invite: `https://discord.gg/${body.invite}`,
+            website: body.website,
+            donation: body.donationUrl
         },
+        status: { reviewRequired }
+    } satisfies Partial<delServer>;
+}
+
+/** The EDIT_SERVER entry's `old` copy of the server. */
+export const editedServerAuditBefore = (server: delServer) =>
+    ({
+        ...syncedServerAuditBefore(server),
+        shortDesc: server.shortDesc,
+        longDesc: server.longDesc,
+        inviteCode: server.inviteCode,
+        previewChannel: server.previewChannel,
+        tags: server.tags,
         links: {
             invite: server.links.invite,
             website: server.links.website,
@@ -152,32 +96,23 @@ export function editedServerAuditBefore(server: delServer) {
         status: {
             reviewRequired: server.status.reviewRequired
         }
-    } satisfies Partial<delServer>;
-}
+    }) satisfies Partial<delServer>;
 
 /**
- * What a sync $sets from Discord (the server page's sync button and
- * AutoSync), which is also the SYNC_SERVER entry's `new` copy.
+ * The document a submitted server is stored as, which is also the
+ * SUBMIT_SERVER entry's `new` copy.
  */
-export function syncedServerFields(invite: APIInvite, guild: Guild) {
-    return {
-        name: guild.name,
-        counts: counts(invite),
-        icon: icon(guild)
-    } satisfies Partial<delServer>;
-}
-
-/** The SYNC_SERVER entry's `old` copy of the server. */
-export function syncedServerAuditBefore(server: delServer) {
-    return {
-        name: server.name,
-        counts: {
-            online: server.counts.online,
-            members: server.counts.members
-        },
-        icon: {
-            hash: server.icon.hash,
-            url: server.icon.url
+export const submittedServer = (
+    req: AuthedRequest,
+    invite: APIInvite,
+    guild: InviteGuild,
+    tags: string[],
+    reviewRequired: boolean
+) =>
+    ({
+        _id: guild.id,
+        ...editedServerFields(req, invite, guild, tags, reviewRequired),
+        owner: {
+            id: req.user.id
         }
-    } satisfies Partial<delServer>;
-}
+    }) satisfies delServer;

@@ -21,9 +21,36 @@ import { AuthedPathRoute } from "../route.ts";
 import type { Response } from "express";
 import * as permission from "../../Util/Middleware/permissions.ts";
 import { variables } from "../../Util/Middleware/variables.ts";
-import type { Nullable } from "../../Util/Function/common/types.ts";
 import { userExists } from "../../Util/Middleware/checks.ts";
-import { recordAudit } from "../../Util/Function/staff/recordAudit.ts";
+import {
+    renderMemberForm,
+    updateMember
+} from "../../Util/Function/staff/manageMember.ts";
+
+/** Mark the staff member as away with `message`, or as back. */
+const setAway = (
+    req: AuthedRequest,
+    res: Response,
+    type: "UPDATE_AWAY" | "RESET_AWAY",
+    status: boolean,
+    message: string
+) => {
+    const { away } = req.attached.user!.staffTracking.details;
+
+    return updateMember(
+        req,
+        res,
+        {
+            "staffTracking.details.away.status": status,
+            "staffTracking.details.away.message": message
+        },
+        type,
+        {
+            old: { away: { status: away.status, message: away.message } },
+            new: { away: { status, message } }
+        }
+    );
+};
 
 export class GetAway extends AuthedPathRoute<"get"> {
     constructor() {
@@ -36,16 +63,9 @@ export class GetAway extends AuthedPathRoute<"get"> {
     }
 
     async handle(req: AuthedRequest, res: Response) {
-        const user: Nullable<delUser> = req.attached.user!;
-
-        res.render("templates/staff/staffManagement/away", {
-            title: res.__("page.staff.manager.setAway"),
-            subtitle: res.__(
-                "page.staff.manager.setAway.subtitle",
-                user.fullUsername
-            ),
-            req,
-            user
+        renderMemberForm(req, res, "away", {
+            title: "page.staff.manager.setAway",
+            subtitle: "page.staff.manager.setAway.subtitle"
         });
     }
 }
@@ -61,45 +81,7 @@ export class PostAway extends AuthedPathRoute<"post"> {
     }
 
     async handle(req: AuthedRequest, res: Response) {
-        const user: delUser | undefined = req.attached.user!;
-
-        res.locals.premidPageInfo = res.__(
-            "premid.staff.staffManager.updateAway",
-            user.fullUsername
-        );
-
-        await global.db.collection("users").updateOne(
-            { _id: req.params.id },
-            {
-                $set: {
-                    "staffTracking.details.away.status": true,
-                    "staffTracking.details.away.message": req.body.reason
-                }
-            }
-        );
-
-        await recordAudit({
-            type: "UPDATE_AWAY",
-            executor: req.user.id,
-            target: req.params.id,
-            reason: req.body.reason || "None specified.",
-            details: {
-                old: {
-                    away: {
-                        status: user.staffTracking.details.away.status,
-                        message: user.staffTracking.details.away.message
-                    }
-                },
-                new: {
-                    away: {
-                        status: true,
-                        message: req.body.reason
-                    }
-                }
-            }
-        });
-
-        res.redirect("/staff/staff-manager");
+        await setAway(req, res, "UPDATE_AWAY", true, req.body.reason);
     }
 }
 
@@ -114,39 +96,6 @@ export class ResetAway extends AuthedPathRoute<"get"> {
     }
 
     async handle(req: AuthedRequest, res: Response) {
-        const user: delUser | undefined = req.attached.user!;
-
-        await global.db.collection("users").updateOne(
-            { _id: req.params.id },
-            {
-                $set: {
-                    "staffTracking.details.away.status": false,
-                    "staffTracking.details.away.message": ""
-                }
-            }
-        );
-
-        await recordAudit({
-            type: "RESET_AWAY",
-            executor: req.user.id,
-            target: req.params.id,
-            reason: req.body.reason || "None specified.",
-            details: {
-                old: {
-                    away: {
-                        status: user.staffTracking.details.away.status,
-                        message: user.staffTracking.details.away.message
-                    }
-                },
-                new: {
-                    away: {
-                        status: false,
-                        message: ""
-                    }
-                }
-            }
-        });
-
-        res.redirect("/staff/staff-manager");
+        await setAway(req, res, "RESET_AWAY", false, "");
     }
 }

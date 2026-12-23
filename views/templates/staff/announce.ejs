@@ -20,6 +20,15 @@
     </section>
     <div class="container">
         <div class="section">
+            <% if (notification) { %>
+            <article class="message is-success">
+                <div class="message-body content has-background-primary">
+                    <ul style="margin-top: unset;">
+                        <li><%= notification %></li>
+                    </ul>
+                </div>
+            </article>
+            <% } %>
             <form method="POST">
                 <div class="field">
                     <label class="label has-text-default"><%= __("page.staff.announcer.message") %> <span class="has-text-danger">*</span></label>

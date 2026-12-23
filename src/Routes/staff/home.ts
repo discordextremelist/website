@@ -20,10 +20,12 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import { AuthedPathRoute } from "../route.ts";
 import type { Response } from "express";
 import * as permission from "../../Util/Middleware/permissions.ts";
-import * as botCache from "../../Util/Services/cache/botCaching.ts";
-import * as serverCache from "../../Util/Services/cache/serverCaching.ts";
-import * as templateCache from "../../Util/Services/cache/templateCaching.ts";
-import * as userCache from "../../Util/Services/cache/userCaching.ts";
+import {
+    botCache,
+    serverCache,
+    templateCache,
+    userCache
+} from "../../Util/Services/cache/caches.ts";
 import { variables } from "../../Util/Middleware/variables.ts";
 
 export class StaffHome extends AuthedPathRoute<"get"> {
@@ -32,10 +34,10 @@ export class StaffHome extends AuthedPathRoute<"get"> {
     }
 
     async handle(req: AuthedRequest, res: Response) {
-        const bots = await botCache.getAllBots();
-        const users = await userCache.getAllUsers();
-        const servers = await serverCache.getAllServers();
-        const templates = await templateCache.getAllTemplates();
+        const bots = await botCache.getAll();
+        const users = await userCache.getAll();
+        const servers = await serverCache.getAll();
+        const templates = await templateCache.getAll();
 
         res.locals.premidPageInfo = res.__("premid.staff.home");
 

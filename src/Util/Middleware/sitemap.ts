@@ -21,80 +21,91 @@ import type { Request, Response } from "express";
 
 import settings from "../../../settings.json" with { type: "json" };
 
-import * as botCache from "../Services/cache/botCaching.ts";
-import * as serverCache from "../Services/cache/serverCaching.ts";
-import * as templateCache from "../Services/cache/templateCaching.ts";
-import * as userCache from "../Services/cache/userCaching.ts";
+import {
+    botCache,
+    serverCache,
+    templateCache,
+    userCache
+} from "../Services/cache/caches.ts";
+import { isListed } from "../Function/listings/listing.ts";
 import { escapeXML } from "ejs";
 
 const base = settings.website.url;
 
+/** Each page's hreflang links: the language code and the locale it opens. */
+const HREFLANGS = [
+    ["en", "en-US"],
+    ["en-us", "en-US"],
+    ["en-gb", "en-GB"],
+    ["en-nz", "en-NZ"],
+    ["de", "de-DE"],
+    ["de-de", "de-DE"],
+    ["fr", "fr-FR"],
+    ["fr-fr", "fr-FR"],
+    ["pt", "pt-PT"],
+    ["pt-pt", "pt-PT"],
+    ["es", "es-ES"],
+    ["es-es", "es-ES"],
+    ["he", "he-IL"],
+    ["he-il", "he-IL"],
+    ["hu", "hu-HU"],
+    ["hu-hu", "hu-HU"],
+    ["tr", "tr-TR"],
+    ["tr-tr", "tr-TR"],
+    ["sv", "sv-SE"],
+    ["sv-SE", "sv-SE"],
+    ["it", "it-IT"],
+    ["it-IT", "it-IT"]
+];
+
 const url = (path: string, lang: string) => {
     path = escapeXML(path);
+    const links = HREFLANGS.map(
+        ([code, locale]) =>
+            `<xhtml:link rel="alternate" hreflang=${`"${code}"`.padEnd(8)}href="${base}/${locale}${path}/"/>`
+    );
     return `<url>
         <loc>${base}/${lang}${path}</loc>
-        <xhtml:link rel="alternate" hreflang="en"    href="${base}/en-US${path}/"/>
-        <xhtml:link rel="alternate" hreflang="en-us" href="${base}/en-US${path}/"/>
-        <xhtml:link rel="alternate" hreflang="en-gb" href="${base}/en-GB${path}/"/>
-        <xhtml:link rel="alternate" hreflang="en-nz" href="${base}/en-NZ${path}/"/>
-        <xhtml:link rel="alternate" hreflang="de"    href="${base}/de-DE${path}/"/>
-        <xhtml:link rel="alternate" hreflang="de-de" href="${base}/de-DE${path}/"/>
-        <xhtml:link rel="alternate" hreflang="fr"    href="${base}/fr-FR${path}/"/>
-        <xhtml:link rel="alternate" hreflang="fr-fr" href="${base}/fr-FR${path}/"/>
-        <xhtml:link rel="alternate" hreflang="pt"    href="${base}/pt-PT${path}/"/>
-        <xhtml:link rel="alternate" hreflang="pt-pt" href="${base}/pt-PT${path}/"/>
-        <xhtml:link rel="alternate" hreflang="es"    href="${base}/es-ES${path}/"/>
-        <xhtml:link rel="alternate" hreflang="es-es" href="${base}/es-ES${path}/"/>
-        <xhtml:link rel="alternate" hreflang="he"    href="${base}/he-IL${path}/"/>
-        <xhtml:link rel="alternate" hreflang="he-il" href="${base}/he-IL${path}/"/>
-        <xhtml:link rel="alternate" hreflang="hu"    href="${base}/hu-HU${path}/"/>
-        <xhtml:link rel="alternate" hreflang="hu-hu" href="${base}/hu-HU${path}/"/>
-        <xhtml:link rel="alternate" hreflang="tr"    href="${base}/tr-TR${path}/"/>
-        <xhtml:link rel="alternate" hreflang="tr-tr" href="${base}/tr-TR${path}/"/>
-        <xhtml:link rel="alternate" hreflang="sv"    href="${base}/sv-SE${path}/"/>
-        <xhtml:link rel="alternate" hreflang="sv-SE" href="${base}/sv-SE${path}/"/>
-        <xhtml:link rel="alternate" hreflang="it"    href="${base}/it-IT${path}/"/>
-        <xhtml:link rel="alternate" hreflang="it-IT" href="${base}/it-IT${path}/"/>
+        ${links.join("\n        ")}
     </url>`;
 };
 
+/** The pages that aren't about a listing or user. */
+const PAGES = [
+    "",
+    "/bots",
+    "/servers",
+    "/templates",
+    "/search",
+    "/widgetbot",
+    "/docs",
+    "/about",
+    "/terms",
+    "/privacy",
+    "/cookies",
+    "/guidelines",
+    "/auth/login"
+];
+
 export const sitemapGenerator = async (req: Request, res: Response) => {
     const lang = req.params.lang;
-    const bots = await botCache.getAllBots();
-    const servers = await serverCache.getAllServers();
-    const templates = await templateCache.getAllTemplates();
-    const users = await userCache.getAllUsers();
+    const bots = await botCache.getAll();
+    const servers = await serverCache.getAll();
+    const templates = await templateCache.getAll();
+    const users = await userCache.getAll();
+    const urls = (paths: string[]) =>
+        paths.map((path) => url(path, lang)).join("\n    ");
+
     res.set("Content-Type", "text/xml");
 
     res.send(
         `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="https://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml"> 
-    ${url("", lang)}
-    ${url("/bots", lang)}
-    ${url("/servers", lang)}
-    ${url("/templates", lang)}
-    ${url("/search", lang)}
-    ${url("/widgetbot", lang)}
-    ${url("/docs", lang)}
-    ${url("/about", lang)}
-    ${url("/terms", lang)}
-    ${url("/privacy", lang)}
-    ${url("/cookies", lang)}
-    ${url("/guidelines", lang)}
-    ${url("/auth/login", lang)}
-    ${bots
-        .filter(
-            (b) =>
-                b.status.approved &&
-                !b.status.archived &&
-                !b.status.hidden &&
-                !b.status.modHidden
-        )
-        .map((b) => url(`/bots/${b.vanityUrl || b._id}`, lang))
-        .join("\n    ")}
-    ${servers.map((s) => url(`/servers/${s._id}`, lang)).join("\n    ")}
-    ${templates.map((t) => url(`/templates/${t._id}`, lang)).join("\n    ")}
-    ${users.map((u) => url(`/users/${u._id}`, lang)).join("\n    ")}
+    ${urls(PAGES)}
+    ${urls(bots.filter(isListed).map((b) => `/bots/${b.vanityUrl || b._id}`))}
+    ${urls(servers.map((s) => `/servers/${s._id}`))}
+    ${urls(templates.map((t) => `/templates/${t._id}`))}
+    ${urls(users.map((u) => `/users/${u._id}`))}
 </urlset>`
     );
 };

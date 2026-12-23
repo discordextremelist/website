@@ -19,10 +19,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import { EmbedBuilder } from "discord.js";
 import settings from "../../../../settings.json" with { type: "json" };
+import type { ListingKind } from "../../Services/cache/caches.ts";
 import * as discord from "../../Services/discord/index.ts";
 import { escapeFormatting } from "../common/format.ts";
-
-type Kind = "bot" | "server" | "template";
 
 /** How each event is posted: its emoji and the verb. */
 const EVENTS = {
@@ -51,11 +50,11 @@ type WebsiteEvent = keyof typeof EVENTS;
  * Whether the listing is gone after the event: deleted, or removed (a removed
  * bot is only archived, so it stays).
  */
-const gone = (kind: Kind, event: WebsiteEvent) =>
+const gone = (kind: ListingKind, event: WebsiteEvent) =>
     event === "deleted" || (event === "removed" && kind !== "bot");
 
 /** The listing's page. */
-const listingURL = (kind: Kind, id: string) =>
+const listingURL = (kind: ListingKind, id: string) =>
     `${settings.website.url}/${kind}s/${id}`;
 
 /**
@@ -78,7 +77,7 @@ const listingURL = (kind: Kind, id: string) =>
  */
 export function logListingEvent(
     by: AuthedRequest | string,
-    kind: Kind,
+    kind: ListingKind,
     event: WebsiteEvent,
     listing: { _id: string; name: string },
     options: { reason?: string; linkId?: string } = {}

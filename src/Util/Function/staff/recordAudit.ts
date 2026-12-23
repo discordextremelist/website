@@ -20,11 +20,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // Writing audit log entries. Kept apart from audit.ts (displaying them) so
 // the caches can record entries without importing other caches.
 
-type AuditEntry = {
+export type AuditEntry = {
     type: string;
     executor: string;
     target?: string;
-    reason: string;
+    reason?: string;
     reasonType?: number;
     details?: unknown;
 };
@@ -33,7 +33,8 @@ type AuditEntry = {
  * Add an entry to the audit log, stamped with the current time. The fields are
  * stored in the order entries have always had: type, executor, target, date,
  * reason, reasonType, details. A field is stored whenever it's passed, even as
- * undefined, and left out when it isn't. Returns the insert's promise.
+ * undefined, and left out when it isn't. A missing or blank reason is stored as
+ * "None specified.". Returns the insert's promise.
  */
 export function recordAudit(entry: AuditEntry) {
     const doc: Record<string, unknown> = {
@@ -42,7 +43,7 @@ export function recordAudit(entry: AuditEntry) {
     };
     if ("target" in entry) doc.target = entry.target;
     doc.date = Date.now();
-    doc.reason = entry.reason;
+    doc.reason = entry.reason || "None specified.";
     if ("reasonType" in entry) doc.reasonType = entry.reasonType;
     if ("details" in entry) doc.details = entry.details;
     return global.db.collection("audit").insertOne(doc);

@@ -23,7 +23,7 @@ import * as permission from "../../Util/Middleware/permissions.ts";
 import { auditUserIDParse } from "../../Util/Function/staff/audit.ts";
 import * as functions from "../../Util/Function/web/viewHelpers.ts";
 import { variables } from "../../Util/Middleware/variables.ts";
-import { pageCount, pageOf } from "../../Util/Function/common/array.ts";
+import { paginate } from "../../Util/Function/common/array.ts";
 
 export class AuditLog extends AuthedPathRoute<"get"> {
     constructor() {
@@ -46,11 +46,13 @@ export class AuditLog extends AuthedPathRoute<"get"> {
             .allowDiskUse()
             .toArray();
 
-        if (!req.query.page) req.query.page = "1";
+        const { shown, pagination } = paginate(
+            req,
+            logs,
+            `?t=${audit_type}&page=`
+        );
 
-        let iteratedLogs: auditLog[] = pageOf(logs, req.query.page);
-
-        for (const log of iteratedLogs) {
+        for (const log of shown) {
             log.executor = await auditUserIDParse(log.executor);
             log.target = await auditUserIDParse(log.target);
         }
@@ -62,10 +64,8 @@ export class AuditLog extends AuthedPathRoute<"get"> {
             audit_type,
             req,
             logs,
-            logsPgArr: iteratedLogs,
-            page: req.query.page,
-            pageParam: `?t=${audit_type}&page=`,
-            pages: pageCount(logs.length),
+            logsPgArr: shown,
+            ...pagination,
             functions
         });
     }

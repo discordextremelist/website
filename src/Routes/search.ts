@@ -25,10 +25,13 @@ import path from "path";
 import * as ejs from "ejs";
 import settings from "../../settings.json" with { type: "json" };
 
-import * as botCache from "../Util/Services/cache/botCaching.ts";
-import * as userCache from "../Util/Services/cache/userCaching.ts";
-import * as serverCache from "../Util/Services/cache/serverCaching.ts";
-import * as templateCache from "../Util/Services/cache/templateCaching.ts";
+import {
+    botCache,
+    userCache,
+    serverCache,
+    templateCache
+} from "../Util/Services/cache/caches.ts";
+import { isListed } from "../Util/Function/listings/listing.ts";
 import { variables } from "../Util/Middleware/variables.ts";
 import type { ParsedQs } from "qs";
 import { jsonErrorMessage } from "../Util/Function/web/responses.ts";
@@ -68,100 +71,57 @@ router.post("/", variables, async (req: Request, res: Response) => {
             return jsonErrorMessage(res, 403, "Forbidden");
         }
     }
+    const wanted = <T>(kind: string, cache: { getAll(): Promise<T[]> }) =>
+        only.length < 1 || only.includes(kind) ? cache.getAll() : [];
     const [users, bots, servers, templates] = await Promise.all([
-        isStaff ? await userCache.getAllUsers() : [],
-        only.length < 1 || only.includes("bots")
-            ? await botCache.getAllBots()
-            : [],
-        only.length < 1 || only.includes("servers")
-            ? await serverCache.getAllServers()
-            : [],
-        only.length < 1 || only.includes("templates")
-            ? await templateCache.getAllTemplates()
-            : []
+        isStaff ? userCache.getAll() : [],
+        wanted("bots", botCache),
+        wanted("servers", serverCache),
+        wanted("templates", templateCache)
     ]);
-    let results = chunk(
+
+    const matches = (id: string, name: string) =>
+        id === query || name.toLowerCase().includes(query);
+    const renderCard = (card: string, locals: Record<string, unknown>) =>
+        ejs.renderFile(`${renderPath}/cards/${card}.ejs`, {
+            req,
+            linkPrefix: res.locals.linkPrefix,
+            search: true,
+            baseURL: settings.website.url,
+            __: res.locals.__,
+            ...locals
+        });
+
+    const results = chunk(
         await Promise.all([
             ...users
-                .filter(
-                    ({ _id, fullUsername }) =>
-                        _id === query ||
-                        fullUsername.toLowerCase().indexOf(query) >= 0
-                )
-                .map(async (user) => {
-                    return ejs.renderFile(renderPath + "/cards/userCard.ejs", {
-                        req,
-                        linkPrefix: res.locals.linkPrefix,
-                        user,
-                        search: true,
-                        baseURL: settings.website.url,
-                        __: res.locals.__
-                    });
-                }),
+                .filter((user) => matches(user._id, user.fullUsername))
+                .map((user) => renderCard("userCard", { user })),
             ...bots
                 .filter(
-                    ({ _id, name }) =>
-                        _id === query || name.toLowerCase().indexOf(query) >= 0
+                    (bot) =>
+                        matches(bot._id, bot.name) &&
+                        isListed(bot) &&
+                        !bot.status.siteBot
                 )
-                .filter(
-                    ({ status }) =>
-                        !status.archived &&
-                        status.approved &&
-                        !status.siteBot &&
-                        !status.hidden &&
-                        !status.modHidden
-                )
-                .map(async (bot) => {
-                    return ejs.renderFile(renderPath + "/cards/botCard.ejs", {
-                        req,
-                        linkPrefix: res.locals.linkPrefix,
+                .map((bot) =>
+                    renderCard("botCard", {
                         bot,
                         queue: false,
                         verificationApp: false,
-                        search: true,
-                        baseURL: settings.website.url,
-                        profile: false,
-                        __: res.locals.__
-                    });
-                }),
+                        profile: false
+                    })
+                ),
             ...servers
-                .filter(
-                    ({ _id, name }) =>
-                        _id === query || name.toLowerCase().indexOf(query) >= 0
-                )
-                .map(async (server) => {
-                    return ejs.renderFile(
-                        renderPath + "/cards/serverCard.ejs",
-                        {
-                            req,
-                            linkPrefix: res.locals.linkPrefix,
-                            server,
-                            search: true,
-                            baseURL: settings.website.url,
-                            profile: false,
-                            __: res.locals.__
-                        }
-                    );
-                }),
+                .filter((server) => matches(server._id, server.name))
+                .map((server) =>
+                    renderCard("serverCard", { server, profile: false })
+                ),
             ...templates
-                .filter(
-                    ({ _id, name }) =>
-                        _id === query || name.toLowerCase().indexOf(query) >= 0
+                .filter((template) => matches(template._id, template.name))
+                .map((template) =>
+                    renderCard("templateCard", { template, profile: false })
                 )
-                .map(async (template) => {
-                    return ejs.renderFile(
-                        renderPath + "/cards/templateCard.ejs",
-                        {
-                            req,
-                            linkPrefix: res.locals.linkPrefix,
-                            template,
-                            search: true,
-                            baseURL: settings.website.url,
-                            profile: false,
-                            __: res.locals.__
-                        }
-                    );
-                })
         ]),
         18
     );

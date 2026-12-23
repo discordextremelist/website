@@ -19,22 +19,33 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import type { Request, Response } from "express";
 import { PathRoute } from "../route.ts";
-import * as botCache from "../../Util/Services/cache/botCaching.ts";
+import { botCache } from "../../Util/Services/cache/caches.ts";
 import { variables } from "../../Util/Middleware/variables.ts";
 import type {
     BotTags,
     BotQueryTagFilterParams
 } from "../../Util/Function/common/types.ts";
-import { pageCount, pageOf } from "../../Util/Function/common/array.ts";
+import { paginate } from "../../Util/Function/common/array.ts";
+import { BOT_TAGS } from "../../Util/Function/bots/botListing.ts";
+import { isListed } from "../../Util/Function/listings/listing.ts";
 
-const commonFilter = ({ status, labels }: delBot, req: Request) =>
-    status.approved &&
-    !status.siteBot &&
-    !status.archived &&
-    !status.hidden &&
-    !status.modHidden &&
-    !status.blacklist &&
-    (!req.user?.db?.preferences.hideNSFW || !labels?.nsfw);
+/** The bots this visitor's list can show. */
+const commonFilter = (bot: delBot, req: Request) =>
+    isListed(bot) &&
+    !bot.status.siteBot &&
+    !bot.status.blacklist &&
+    (!req.user?.db?.preferences.hideNSFW || !bot.labels?.nsfw);
+
+/** A `?tag=` filter for one of the tags on the listing form. */
+const tagFilter = (
+    tag: keyof typeof BOT_TAGS,
+    icon: string
+): BotQueryTagFilterParams => ({
+    icon,
+    title: `common.bots.title.${tag}`,
+    subtitle: (res) => res.__(`common.bots.subtitle.filter.${tag}`),
+    filter: (bot) => bot.tags.includes(BOT_TAGS[tag])
+});
 
 const tagMap: Record<BotTags, BotQueryTagFilterParams> = {
     slashcommands: {
@@ -48,48 +59,13 @@ const tagMap: Record<BotTags, BotQueryTagFilterParams> = {
             }),
         filter: (bot, req) => bot.scopes?.slashCommands ?? false
     },
-    fun: {
-        icon: "fa-grin-squint-tears has-text-link",
-        title: "common.bots.title.fun",
-        subtitle: (res) => res.__("common.bots.subtitle.filter.fun"),
-        filter: (bot, req) => bot.tags.includes("Fun")
-    },
-    social: {
-        icon: "fa-comments-alt has-text-info",
-        title: "common.bots.title.social",
-        subtitle: (res) => res.__("common.bots.subtitle.filter.social"),
-        filter: (bot, req) => bot.tags.includes("Social")
-    },
-    economy: {
-        icon: "fa-comments-dollar has-text-success",
-        title: "common.bots.title.economy",
-        subtitle: (res) => res.__("common.bots.subtitle.filter.economy"),
-        filter: (bot, req) => bot.tags.includes("Economy")
-    },
-    utility: {
-        icon: "fa-cogs has-text-orange",
-        title: "common.bots.title.utility",
-        subtitle: (res) => res.__("common.bots.subtitle.filter.utility"),
-        filter: (bot, req) => bot.tags.includes("Utility")
-    },
-    moderation: {
-        icon: "fa-gavel has-text-danger",
-        title: "common.bots.title.moderation",
-        subtitle: (res) => res.__("common.bots.subtitle.filter.moderation"),
-        filter: (bot, req) => bot.tags.includes("Moderation")
-    },
-    multipurpose: {
-        icon: "fa-ball-pile has-text-magenta",
-        title: "common.bots.title.multipurpose",
-        subtitle: (res) => res.__("common.bots.subtitle.filter.multipurpose"),
-        filter: (bot, req) => bot.tags.includes("Multipurpose")
-    },
-    music: {
-        icon: "fa-comment-music has-text-pink",
-        title: "common.bots.title.music",
-        subtitle: (res) => res.__("common.bots.subtitle.filter.music"),
-        filter: (bot, req) => bot.tags.includes("Music")
-    }
+    fun: tagFilter("fun", "fa-grin-squint-tears has-text-link"),
+    social: tagFilter("social", "fa-comments-alt has-text-info"),
+    economy: tagFilter("economy", "fa-comments-dollar has-text-success"),
+    utility: tagFilter("utility", "fa-cogs has-text-orange"),
+    moderation: tagFilter("moderation", "fa-gavel has-text-danger"),
+    multipurpose: tagFilter("multipurpose", "fa-ball-pile has-text-magenta"),
+    music: tagFilter("music", "fa-comment-music has-text-pink")
 };
 
 /** The bot list, optionally filtered by `?tag=`. */
@@ -100,37 +76,33 @@ export class GetBots extends PathRoute<"get"> {
 
     async handle(req: Request, res: Response) {
         res.locals.premidPageInfo = res.__("premid.bots");
-        if (!req.query.page) req.query.page = "1";
         let icon = "fa-robot has-text-default";
         let title = res.__("common.bots.discord");
         let subtitle = res.__("common.bots.subtitle");
         let pageParam = "?page=";
-        let bots = (await botCache.getAllBots()).filter((bot) =>
+        let bots = (await botCache.getAll()).filter((bot) =>
             commonFilter(bot, req)
         );
         if (req.query.tag) {
             pageParam = `?tag=${req.query.tag}&page=`;
             let tag = (req.query.tag as string).toLowerCase() as BotTags;
             let props = tagMap[tag];
-            if (!props) {
-                bots = bots.filter((bot) => commonFilter(bot, req));
-            } else {
+            if (props) {
                 icon = props.icon;
                 title = res.__(props.title);
                 subtitle = props.subtitle(res);
                 bots = bots.filter((bot) => props.filter(bot, req));
             }
         }
+        const { shown, pagination } = paginate(req, bots, pageParam);
         res.render("templates/bots/index", {
             title,
             subtitle,
             req,
             bots,
             icon: icon,
-            pageParam,
-            botsPgArr: pageOf(bots, req.query.page),
-            page: req.query.page,
-            pages: pageCount(bots.length)
+            botsPgArr: shown,
+            ...pagination
         });
     }
 }

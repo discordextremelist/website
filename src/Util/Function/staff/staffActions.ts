@@ -20,32 +20,50 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // Shared by the staff actions on listings: approve, decline, remove, hide.
 
 import type { Response } from "express";
-import * as userCache from "../../Services/cache/userCaching.ts";
-import { renderStatus } from "../web/responses.ts";
+import { type ListingKind, userCache } from "../../Services/cache/caches.ts";
+import * as discord from "../../Services/discord/index.ts";
+import { deleteRecord } from "../common/records.ts";
+import type { MessageKey } from "../common/types.ts";
+import { messageListingOwner } from "../listings/ownerMessage.ts";
+import { logListingEvent } from "../listings/websiteLog.ts";
+import { refuseIf } from "../web/responses.ts";
+import { postedReason } from "./audit.ts";
+import { staffReasons } from "./staffReasons.ts";
 
-type StaffAction =
-    "approved" | "unapprove" | "declined" | "remove" | "modHidden";
+/** What a staff member did. "other" only counts towards their totals. */
+export type StaffAction =
+    | "approved"
+    | "unapprove"
+    | "declined"
+    | "remove"
+    | "modHidden"
+    | "other";
 
 /**
- * Count a staff action on the staff member's record: the total and, when
- * given, the action itself, both all-time and for this week. Then refresh
- * their cached record.
+ * Count a staff action on the staff member's record: the total and, unless
+ * it's "other", the action itself, both all-time and for this week. Then
+ * refresh their cached record.
  */
 export async function recordStaffAction(
     userId: string,
-    kind: "Bots" | "Servers",
-    action?: StaffAction
+    kind: ListingKind,
+    action: StaffAction
 ) {
-    const field = `staffTracking.handled${kind}`;
-    const counts: Record<string, number> = { [`${field}.allTime.total`]: 1 };
-    if (action) counts[`${field}.allTime.${action}`] = 1;
-    counts[`${field}.thisWeek.total`] = 1;
-    if (action) counts[`${field}.thisWeek.${action}`] = 1;
+    const field = {
+        bot: "handledBots",
+        server: "handledServers",
+        template: "handledTemplates"
+    }[kind];
+    const counters = action === "other" ? ["total"] : ["total", action];
+    const counts: Record<string, number> = {};
+    for (const period of ["allTime", "thisWeek"])
+        for (const counter of counters)
+            counts[`staffTracking.${field}.${period}.${counter}`] = 1;
 
     await global.db
         .collection("users")
         .updateOne({ _id: userId }, { $inc: counts });
-    await userCache.updateUser(userId);
+    await userCache.update(userId);
 }
 
 /**
@@ -53,9 +71,86 @@ export async function recordStaffAction(
  * they're an admin. When it's missing, render the 400 page and return true,
  * so the handler can stop.
  */
-export function reasonMissing(req: AuthedRequest, res: Response): boolean {
-    if (req.body.reason || req.user.db.rank.admin) return false;
+export const reasonMissing = (req: AuthedRequest, res: Response): boolean =>
+    refuseIf(
+        !req.body.reason && !req.user.db.rank.admin,
+        req,
+        res,
+        "common.error.reasonRequired"
+    );
 
-    renderStatus(req, res, 400, res.__("common.error.reasonRequired"));
-    return true;
+/**
+ * The form where staff pick and write their reason for doing `action` to a
+ * listing. Its cancel button goes to `cancelURL`, or else the listing's page.
+ */
+export function renderStaffForm(
+    req: AuthedRequest,
+    res: Response,
+    kind: ListingKind,
+    action: "unapprove" | "decline" | "hide" | "remove",
+    icon: string,
+    listing: { _id: string; name: string },
+    cancelURL = `/${kind}s/${listing._id}`
+) {
+    // Not every kind has every action, and only ones with messages have a form.
+    const text = (key: string, name?: string) =>
+        name === undefined
+            ? res.__(key as MessageKey)
+            : res.__(key as MessageKey, name);
+
+    res.locals.premidPageInfo = text(`premid.${kind}s.${action}`, listing.name);
+
+    res.render("templates/staff/listingAction", {
+        title: text(`page.${kind}s.${action}.title`),
+        subtitle: text(`page.${kind}s.${action}.subtitle`, listing.name),
+        icon,
+        reasons: staffReasons(kind, req.user.db.rank.admin === true),
+        placeholder: text(`page.remove.${kind}s.placeholder`),
+        // The bot forms have never put the language in this link.
+        cancelURL: (kind === "bot" ? "" : res.locals.linkPrefix) + cancelURL,
+        req
+    });
+}
+
+/**
+ * Tell the website log and the listing's owner that staff did `event` to it,
+ * and the reason they gave. `beforeMessage` runs between the two.
+ */
+export async function announceStaffAction(
+    req: AuthedRequest,
+    kind: ListingKind,
+    event: "unapproved" | "declined" | "hidden" | "removed",
+    listing: { _id: string; name: string; owner: { id: string } },
+    beforeMessage?: () => Promise<unknown>
+) {
+    const reason: string | undefined = req.body.reason;
+
+    await logListingEvent(req, kind, event, listing, { reason });
+    await beforeMessage?.();
+    await messageListingOwner(listing.owner.id, kind, event, listing, {
+        reason
+    });
+}
+
+/**
+ * Staff removing a server or template, from the form renderStaffForm shows.
+ * It's deleted; a removed bot is only archived (see bots/_id/remove.ts).
+ */
+export async function removeListing(
+    req: AuthedRequest,
+    res: Response,
+    kind: "server" | "template",
+    listing: { _id: string; name: string; owner: { id: string } }
+) {
+    if (reasonMissing(req, res)) return;
+
+    await deleteRecord(req, kind, req.params.id, {
+        type: kind === "server" ? "REMOVE_SERVER" : "REMOVE_TEMPLATE",
+        ...postedReason(req, kind)
+    });
+
+    await announceStaffAction(req, kind, "removed", listing);
+    await discord.postWebMetric(kind);
+
+    res.redirect(`/${kind}s`);
 }

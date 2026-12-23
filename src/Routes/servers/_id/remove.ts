@@ -19,16 +19,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import { AuthedPathRoute } from "../../route.ts";
 import type { Response } from "express";
-import * as discord from "../../../Util/Services/discord/index.ts";
 import * as permission from "../../../Util/Middleware/permissions.ts";
-import * as serverCache from "../../../Util/Services/cache/serverCaching.ts";
 import { variables } from "../../../Util/Middleware/variables.ts";
-import { serverType } from "../../../Util/Function/staff/audit.ts";
 import { serverExists } from "../../../Util/Middleware/checks.ts";
-import { logListingEvent } from "../../../Util/Function/listings/websiteLog.ts";
-import { reasonMissing } from "../../../Util/Function/staff/staffActions.ts";
-import { recordAudit } from "../../../Util/Function/staff/recordAudit.ts";
-import { messageListingOwner } from "../../../Util/Function/listings/ownerMessage.ts";
+import {
+    removeListing,
+    renderStaffForm
+} from "../../../Util/Function/staff/staffActions.ts";
 
 export class GetRemoveServer extends AuthedPathRoute<"get"> {
     constructor() {
@@ -41,20 +38,14 @@ export class GetRemoveServer extends AuthedPathRoute<"get"> {
     }
 
     async handle(req: AuthedRequest, res: Response) {
-        const server: delServer | undefined = req.attached.server!;
-
-        res.locals.premidPageInfo = res.__(
-            "premid.servers.remove",
-            server.name
+        renderStaffForm(
+            req,
+            res,
+            "server",
+            "remove",
+            "trash",
+            req.attached.server!
         );
-
-        res.render("templates/servers/staffActions/remove", {
-            title: res.__("page.servers.remove.title"),
-            subtitle: res.__("page.servers.remove.subtitle", server.name),
-            icon: "trash",
-            removingServer: server,
-            req
-        });
     }
 }
 
@@ -69,38 +60,6 @@ export class PostRemoveServer extends AuthedPathRoute<"post"> {
     }
 
     async handle(req: AuthedRequest, res: Response) {
-        const server: delServer | undefined = req.attached.server!;
-
-        if (reasonMissing(req, res)) return;
-
-        await global.db.collection("servers").deleteOne({ _id: req.params.id });
-
-        const type = serverType(req.body.type);
-
-        await recordAudit({
-            type: "REMOVE_SERVER",
-            executor: req.user.id,
-            target: req.params.id,
-            reason: req.body.reason || "None specified.",
-            reasonType: type
-        });
-
-        await serverCache.deleteServer(req.params.id);
-
-        await logListingEvent(req, "server", "removed", server, {
-            reason: req.body.reason
-        });
-
-        await messageListingOwner(
-            server.owner.id,
-            "server",
-            "removed",
-            server,
-            { reason: req.body.reason }
-        );
-
-        await discord.postWebMetric("server");
-
-        res.redirect("/servers");
+        await removeListing(req, res, "server", req.attached.server!);
     }
 }

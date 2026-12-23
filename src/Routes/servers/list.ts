@@ -19,9 +19,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import type { Request, Response } from "express";
 import { PathRoute } from "../route.ts";
-import * as serverCache from "../../Util/Services/cache/serverCaching.ts";
+import { serverCache } from "../../Util/Services/cache/caches.ts";
 import { variables } from "../../Util/Middleware/variables.ts";
-import { pageCount, pageOf } from "../../Util/Function/common/array.ts";
+import { paginate } from "../../Util/Function/common/array.ts";
 
 /** The server list. */
 export class GetServers extends PathRoute<"get"> {
@@ -32,10 +32,8 @@ export class GetServers extends PathRoute<"get"> {
     async handle(req: Request, res: Response) {
         res.locals.premidPageInfo = res.__("premid.servers");
 
-        if (!req.query.page) req.query.page = "1";
-        // Can't calculate total pages with sliced value - AJ
-        const allServers = await serverCache.getAllServers();
-        const servers = pageOf(allServers, req.query.page).filter(
+        const { shown, pagination } = paginate(req, await serverCache.getAll());
+        const servers = shown.filter(
             ({ status }) => status && !status.reviewRequired
         );
 
@@ -45,9 +43,7 @@ export class GetServers extends PathRoute<"get"> {
             req,
             servers,
             serversPgArr: servers,
-            page: req.query.page,
-            pages: pageCount(allServers.length),
-            pageParam: "?page="
+            ...pagination
         });
     }
 }

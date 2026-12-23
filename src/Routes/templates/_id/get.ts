@@ -24,8 +24,10 @@ import settings from "../../../../settings.json" with { type: "json" };
 
 import { renderStatus } from "../../../Util/Function/web/responses.ts";
 import * as functions from "../../../Util/Function/web/viewHelpers.ts";
-import * as userCache from "../../../Util/Services/cache/userCaching.ts";
-import * as templateCache from "../../../Util/Services/cache/templateCaching.ts";
+import {
+    userCache,
+    templateCache
+} from "../../../Util/Services/cache/caches.ts";
 import { variables } from "../../../Util/Middleware/variables.ts";
 import { sanitizeMinimalHtml } from "../../../Util/Function/web/sanitize.ts";
 import { renderLongDescription } from "../../../Util/Function/web/markdown.ts";
@@ -42,50 +44,33 @@ export class GetTemplate extends PathRoute<"get"> {
             template: true
         };
 
-        let template: delTemplate | null = await templateCache.getTemplate(
-            req.params.id
-        );
-        if (!template) {
-            template = await global.db
-                .collection<delTemplate>("templates")
-                .findOne({ _id: req.params.id });
-            if (!template)
-                return renderStatus(
-                    req,
-                    res,
-                    404,
-                    res.__("common.error.template.404"),
-                    { pageType: { template: false, bot: false, server: false } }
-                );
-        }
+        const template = await templateCache.find(req.params.id);
+        if (!template)
+            return renderStatus(
+                req,
+                res,
+                404,
+                res.__("common.error.template.404"),
+                { pageType: { template: false, bot: false, server: false } }
+            );
 
         res.locals.premidPageInfo = res.__(
             "premid.templates.view",
             template.name
         );
 
-        let templateOwner: delUser | null = await userCache.getUser(
-            template.owner.id
-        );
-        if (!templateOwner) {
-            templateOwner = await global.db
-                .collection<delUser>("users")
-                .findOne({ _id: template.owner.id });
-        }
-
-        const dirty = renderLongDescription(template.longDesc);
-        let clean: string;
-        clean = sanitizeMinimalHtml(dirty);
+        const templateOwner = await userCache.find(template.owner.id);
 
         res.render("templates/serverTemplates/view", {
             title: `${template.name} | ${res.__("common.templates.discord")}`,
             subtitle: template.shortDesc,
             template,
-            longDesc: clean,
+            longDesc: sanitizeMinimalHtml(
+                renderLongDescription(template.longDesc)
+            ),
             templateOwner,
             creatorHasProfile: !!(
-                template.creator &&
-                (await userCache.getUser(template.creator.id))
+                template.creator && (await userCache.get(template.creator.id))
             ),
             webUrl: settings.website.url,
             req,

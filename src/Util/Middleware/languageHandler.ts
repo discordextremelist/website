@@ -25,37 +25,25 @@ export default (req: Request, res: Response, next: () => void) => {
         req.params.lang &&
         settings.website.locales.all.includes(req.params.lang)
     ) {
-        if (req.query.setLang && req.query.setLang === "t") {
-            req.session.delLang = req.params.lang;
-            req.setLocale(req.params.lang);
-            next();
-        } else if (req.query.localeLayout) {
-            req.query.localeLayout === "ltr"
-                ? (req.session.disableRTL = true)
-                : (req.session.disableRTL = false);
-            req.setLocale(req.params.lang);
-            next();
+        if (req.query.localeLayout && req.query.setLang !== "t") {
+            req.session.disableRTL = req.query.localeLayout === "ltr";
         } else if (
+            req.query.setLang !== "t" &&
             req.session.delLang &&
             req.params.lang !== req.session.delLang
         ) {
-            res.redirect(
+            return res.redirect(
                 307,
                 req.originalUrl.replace(req.params.lang, req.session.delLang)
             );
         } else {
             req.session.delLang = req.params.lang;
-            req.setLocale(req.params.lang);
-            next();
         }
+
+        req.setLocale(req.params.lang);
+        next();
     } else {
-        if (req.session.delLang) {
-            res.redirect(307, `/${req.session.delLang}${req.originalUrl}`);
-        } else {
-            res.redirect(
-                307,
-                `/${settings.website.locales.default}${req.originalUrl}`
-            );
-        }
+        const lang = req.session.delLang || settings.website.locales.default;
+        res.redirect(307, `/${lang}${req.originalUrl}`);
     }
 };

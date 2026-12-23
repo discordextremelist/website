@@ -18,6 +18,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import type { Response } from "express";
+import { caches, type RecordKind } from "../../Services/cache/caches.ts";
 
 /**
  * The admin `/:id/src` view of a bot, server, template or user: its cached
@@ -27,17 +28,16 @@ import type { Response } from "express";
 export async function sendSource(
     req: AuthedRequest,
     res: Response,
-    collection: "bots" | "servers" | "templates" | "users",
-    getCached: (id: string) => Promise<unknown>
+    kind: RecordKind
 ) {
     if (req.params.id === "@me") {
         if (!req.user) return res.redirect("/auth/login");
         req.params.id = req.user.id;
     }
 
-    const cache = await getCached(req.params.id);
+    const cache = await caches[kind].get(req.params.id);
     const db = await global.db
-        .collection(collection)
+        .collection(caches[kind].name)
         .findOne({ _id: req.params.id });
 
     return res.json({ cache: cache, db: db });

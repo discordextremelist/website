@@ -20,18 +20,16 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import { AuthedPathRoute } from "../../route.ts";
 import type { Response } from "express";
 import * as permission from "../../../Util/Middleware/permissions.ts";
-import { renderStatus } from "../../../Util/Function/web/responses.ts";
-import * as serverCache from "../../../Util/Services/cache/serverCaching.ts";
 import { variables } from "../../../Util/Middleware/variables.ts";
-import { serverType } from "../../../Util/Function/staff/audit.ts";
 import { serverExists } from "../../../Util/Middleware/checks.ts";
-import { logListingEvent } from "../../../Util/Function/listings/websiteLog.ts";
+import { postedReason } from "../../../Util/Function/staff/audit.ts";
 import {
+    announceStaffAction,
     reasonMissing,
-    recordStaffAction
+    renderStaffForm
 } from "../../../Util/Function/staff/staffActions.ts";
-import { recordAudit } from "../../../Util/Function/staff/recordAudit.ts";
-import { messageListingOwner } from "../../../Util/Function/listings/ownerMessage.ts";
+import { updateRecord } from "../../../Util/Function/common/records.ts";
+import { notInReview } from "../../../Util/Function/servers/serverListing.ts";
 
 export class GetDeclineServer extends AuthedPathRoute<"get"> {
     constructor() {
@@ -44,39 +42,17 @@ export class GetDeclineServer extends AuthedPathRoute<"get"> {
     }
 
     async handle(req: AuthedRequest, res: Response) {
-        const server: delServer | undefined = req.attached.server!;
+        const server = req.attached.server!;
 
+        // Before the check, so the error page has it too.
         res.locals.premidPageInfo = res.__(
             "premid.servers.decline",
             server.name
         );
 
-        if (!server.status || !server.status.reviewRequired)
-            return renderStatus(
-                req,
-                res,
-                400,
-                res.__("common.error.server.notInQueue")
-            );
+        if (notInReview(req, res)) return;
 
-        let redirect = `/servers/${server._id}`;
-
-        if (req.query.from && req.query.from === "queue")
-            redirect = "/staff/server_queue";
-
-        res.locals.premidPageInfo = res.__(
-            "premid.servers.decline",
-            server.name
-        );
-
-        res.render("templates/servers/staffActions/remove", {
-            title: res.__("page.servers.decline.title"),
-            icon: "minus",
-            subtitle: res.__("page.servers.decline.subtitle", server.name),
-            removingServer: server,
-            req,
-            redirect
-        });
+        renderStaffForm(req, res, "server", "decline", "minus", server);
     }
 }
 
@@ -91,56 +67,23 @@ export class PostDeclineServer extends AuthedPathRoute<"post"> {
     }
 
     async handle(req: AuthedRequest, res: Response) {
-        const server: delServer | undefined = req.attached.server!;
+        const server = req.attached.server!;
 
-        if (!server.status || !server.status.reviewRequired)
-            return renderStatus(
-                req,
-                res,
-                400,
-                res.__("common.error.server.notInQueue")
-            );
+        if (notInReview(req, res) || reasonMissing(req, res)) return;
 
-        if (reasonMissing(req, res)) return;
-
-        const tags = new Set(server.tags);
-        tags.delete("LGBT");
-
-        await global.db.collection("servers").updateOne(
-            { _id: req.params.id },
-            {
-                $set: {
-                    tags: [...tags],
-                    "status.reviewRequired": false
-                }
-            }
-        );
-
-        await recordStaffAction(req.user.id, "Servers", "declined");
-
-        const type = serverType(req.body.type);
-
-        await recordAudit({
-            type: "DECLINE_SERVER",
-            executor: req.user.id,
-            target: req.params.id,
-            reason: req.body.reason || "None specified.",
-            reasonType: type
-        });
-
-        await serverCache.updateServer(req.params.id);
-
-        await logListingEvent(req, "server", "declined", server, {
-            reason: req.body.reason
-        });
-
-        await messageListingOwner(
-            server.owner.id,
+        await updateRecord(
+            req,
             "server",
-            "declined",
-            server,
-            { reason: req.body.reason }
+            req.params.id,
+            {
+                tags: [...new Set(server.tags)].filter((tag) => tag !== "LGBT"),
+                "status.reviewRequired": false
+            },
+            { type: "DECLINE_SERVER", ...postedReason(req, "server") },
+            { staffAction: "declined" }
         );
+
+        await announceStaffAction(req, "server", "declined", server);
 
         res.redirect("/staff/server_queue");
     }

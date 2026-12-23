@@ -20,23 +20,33 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import type { Filter } from "mongodb";
 
 /**
- * A Redis hash mirroring one Mongo collection, keyed by document ID. The bot,
- * server, template and user caches each extend it; `name` is both the hash
- * key and the collection name.
+ * A Redis hash mirroring one Mongo collection, keyed by document ID. `name` is
+ * both the hash key and the collection name. caches.ts creates one for each
+ * kind of record.
  *
  * `Missing` is what get() returns for an ID that isn't cached: null, except
  * for bots (see BotCache).
  */
-export abstract class ListingCache<
+export class ListingCache<
     T extends { _id: string },
     Missing extends null | undefined = null
 > {
-    constructor(protected readonly name: string) {}
+    constructor(readonly name: string) {}
 
     async get(id: string): Promise<T | Missing> {
         const raw = await global.redis?.hget(this.name, id);
         // Subclasses whose Missing isn't null override get().
         return raw === null ? (null as Missing) : JSON.parse(raw);
+    }
+
+    /** One document, from the cache or, if it isn't there, the database. */
+    async find(id: string): Promise<T | null> {
+        return (
+            (await this.get(id)) ??
+            ((await global.db
+                .collection<T>(this.name)
+                .findOne({ _id: id } as Filter<T>)) as T | null)
+        );
     }
 
     async getAll(): Promise<T[]> {

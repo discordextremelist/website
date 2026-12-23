@@ -2,18 +2,25 @@ import { AuthedPathRoute } from "../../route.ts";
 import { variables } from "../../../Util/Middleware/variables.ts";
 import * as permission from "../../../Util/Middleware/permissions.ts";
 import e from "express";
-import * as botCache from "../../../Util/Services/cache/botCaching.ts";
 import * as discord from "../../../Util/Services/discord/index.ts";
-import { renderStatus } from "../../../Util/Function/web/responses.ts";
-import { botType } from "../../../Util/Function/staff/audit.ts";
+import { refuseIf } from "../../../Util/Function/web/responses.ts";
+import { postedReason } from "../../../Util/Function/staff/audit.ts";
 import { botExists } from "../../../Util/Middleware/checks.ts";
-import { logListingEvent } from "../../../Util/Function/listings/websiteLog.ts";
 import {
+    announceStaffAction,
     reasonMissing,
-    recordStaffAction
+    renderStaffForm
 } from "../../../Util/Function/staff/staffActions.ts";
-import { recordAudit } from "../../../Util/Function/staff/recordAudit.ts";
-import { messageListingOwner } from "../../../Util/Function/listings/ownerMessage.ts";
+import { updateRecord } from "../../../Util/Function/common/records.ts";
+
+/** Only bots in the queue can be declined. */
+const notInQueue = (req: AuthedRequest, res: e.Response) =>
+    refuseIf(
+        req.attached.bot!.status.approved === true,
+        req,
+        res,
+        "common.error.bot.notInQueue"
+    );
 
 export class GetDeclineBot extends AuthedPathRoute<"get"> {
     constructor() {
@@ -27,28 +34,21 @@ export class GetDeclineBot extends AuthedPathRoute<"get"> {
 
     async handle(req: AuthedRequest, res: e.Response, next: e.NextFunction) {
         const bot = req.attached.bot!;
+
+        // Before the check, so the error page has it too.
         res.locals.premidPageInfo = res.__("premid.bots.decline", bot.name);
 
-        if (bot.status.approved === true)
-            return renderStatus(
-                req,
-                res,
-                400,
-                res.__("common.error.bot.notInQueue")
-            );
+        if (notInQueue(req, res)) return;
 
-        let redirect = `/bots/${bot._id}`;
-
-        if (req.query.from && req.query.from === "queue")
-            redirect = "/staff/bot_queue";
-
-        res.render("templates/bots/staffActions/remove", {
-            title: res.__("page.bots.decline.title"),
-            icon: "times",
-            subtitle: res.__("page.bots.decline.subtitle", bot.name),
+        renderStaffForm(
             req,
-            redirect
-        });
+            res,
+            "bot",
+            "decline",
+            "times",
+            bot,
+            req.query.from === "queue" ? "/staff/bot_queue" : undefined
+        );
     }
 }
 
@@ -65,56 +65,30 @@ export class PostDeclineBot extends AuthedPathRoute<"post"> {
     async handle(req: AuthedRequest, res: e.Response, next: e.NextFunction) {
         const bot = req.attached.bot!;
 
-        if (bot.status.approved === true)
-            return renderStatus(
-                req,
-                res,
-                400,
-                res.__("common.error.bot.notInQueue")
-            );
+        if (notInQueue(req, res) || reasonMissing(req, res)) return;
 
-        if (reasonMissing(req, res)) return;
-
-        await global.db.collection("bots").updateOne(
-            { _id: req.params.id },
+        await updateRecord(
+            req,
+            "bot",
+            req.params.id,
             {
-                $set: {
-                    vanityUrl: "",
-                    lastDenyReason: req.body.reason,
-                    "status.archived": true
-                }
-            }
+                vanityUrl: "",
+                lastDenyReason: req.body.reason,
+                "status.archived": true
+            },
+            {
+                type: "DECLINE_BOT",
+                ...postedReason(req, "bot")
+            },
+            { staffAction: "declined" }
         );
 
-        await recordStaffAction(req.user.id, "Bots", "declined");
-
-        const type = botType(req.body.type);
-
-        await recordAudit({
-            type: "DECLINE_BOT",
-            executor: req.user.id,
-            target: req.params.id,
-            reason: req.body.reason || "None specified.",
-            reasonType: type
-        });
-
-        await botCache.updateBot(req.params.id);
-
-        await logListingEvent(req, "bot", "declined", bot, {
-            reason: req.body.reason
-        });
-
-        const member = await discord.getTestingGuildMember(req.params.id);
-
-        if (member) {
-            await member.kick("Bot's listing has been declined.").catch((e) => {
-                console.error(e);
-            });
-        }
-
-        await messageListingOwner(bot.owner.id, "bot", "declined", bot, {
-            reason: req.body.reason
-        });
+        await announceStaffAction(req, "bot", "declined", bot, async () =>
+            discord.kick(
+                await discord.getTestingGuildMember(req.params.id),
+                "Bot's listing has been declined."
+            )
+        );
 
         res.redirect("/staff/bot_queue");
     }

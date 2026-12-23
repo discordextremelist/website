@@ -29,14 +29,16 @@ import type {
 } from "discord.js";
 import { OAuth2Scopes, Routes, DiscordAPIError } from "discord.js";
 import fetch from "node-fetch";
-import * as userCache from "../Util/Services/cache/userCaching.ts";
+import { userCache } from "../Util/Services/cache/caches.ts";
 import { DAPI } from "../Util/Services/discord/index.ts";
 
 import settings from "../../settings.json" with { type: "json" };
 import * as tokenManager from "../Util/Services/access/adminTokenManager.ts";
-import { grabFullUser } from "../Util/Function/common/format.ts";
 import { renderStatus } from "../Util/Function/web/responses.ts";
-import { newUserRecord } from "../Util/Function/users/userRecords.ts";
+import {
+    discordIdentity,
+    newUserRecord
+} from "../Util/Function/users/userRecords.ts";
 
 const router = express.Router();
 
@@ -100,64 +102,40 @@ router.get(
             })
         ).json()) as { scopes: OAuth2Scopes[] };
 
-        if (!user) {
-            await global.db.collection<delUser>("users").insertOne(
-                newUserRecord({
-                    _id: req.user.id,
-                    auth: {
-                        accessToken: req.user.accessToken,
-                        refreshToken: req.user.refreshToken,
-                        expires: Date.now() + req.user.expires_in * 1000,
-                        scopes
-                    },
-                    name: req.user.username,
-                    discrim: req.user.discriminator,
-                    fullUsername: grabFullUser(req.user),
-                    locale: req.user.locale,
-                    flags: req.user.flags,
-                    avatar: {
-                        hash: req.user.avatar,
-                        url: `https://cdn.discordapp.com/avatars/${req.user.id}/${req.user.avatar}`
-                    }
-                })
-            );
-        } else {
-            const importUser = {
-                auth: {
-                    accessToken: req.user.accessToken,
-                    refreshToken: req.user.refreshToken,
-                    expires: Date.now() + req.user.expires_in * 1000,
-                    scopes
-                },
-                name: req.user.username,
-                discrim: req.user.discriminator,
-                fullUsername: grabFullUser(req.user),
-                locale: req.user.locale,
-                flags: req.user.flags,
-                avatar: {
-                    hash: req.user.avatar,
-                    url: `https://cdn.discordapp.com/avatars/${req.user.id}/${req.user.avatar}`
-                }
-            } as delUser;
+        const fields = {
+            auth: {
+                accessToken: req.user.accessToken,
+                refreshToken: req.user.refreshToken,
+                expires: Date.now() + req.user.expires_in * 1000,
+                scopes
+            },
+            ...discordIdentity(req.user.id, req.user),
+            locale: req.user.locale,
+            flags: req.user.flags
+        };
 
+        if (!user) {
+            await global.db
+                .collection<delUser>("users")
+                .insertOne(newUserRecord({ _id: req.user.id, ...fields }));
+        } else {
             await global.db.collection("users").updateOne(
                 { _id: req.user.id },
                 {
                     // For mods, also stamp staffTracking.lastLogin. The dotted
                     // key is Mongo dot-path syntax, so only that nested field
                     // is set.
-                    $set:
-                        user.rank.mod === true
-                            ? {
-                                  ...importUser,
-                                  "staffTracking.lastLogin": Date.now()
-                              }
-                            : importUser
+                    $set: {
+                        ...fields,
+                        ...(user.rank.mod === true
+                            ? { "staffTracking.lastLogin": Date.now() }
+                            : {})
+                    }
                 }
             );
         }
 
-        await userCache.updateUser(req.user.id);
+        await userCache.update(req.user.id);
 
         if (req.session.joinGuild && req.session.joinGuild === true) {
             req.session.joinGuild = false;

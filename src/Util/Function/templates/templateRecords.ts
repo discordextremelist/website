@@ -18,11 +18,10 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 // The documents and audit entries written when a template listing is
-// submitted, edited or synced. Each builder keeps the exact fields and key
-// order of the literal it replaced, quirks included; they are noted where
-// they are.
+// submitted, edited or synced.
 
 import type { APITemplate } from "discord.js";
+import { guildIcon } from "../../Services/discord/cdn.ts";
 import { templateGuildFields } from "./templateListing.ts";
 
 /** The template's creator, as Discord reports them. */
@@ -30,12 +29,6 @@ const creator = (template: APITemplate) => ({
     id: template.creator.id,
     username: template.creator.username,
     discriminator: template.creator.discriminator
-});
-
-/** The source server's icon on Discord's CDN. */
-const icon = (template: APITemplate) => ({
-    hash: template.serialized_source_guild.icon_hash,
-    url: `https://cdn.discordapp.com/icons/${template.source_guild_id}/${template.serialized_source_guild.icon_hash}`
 });
 
 /** A stored template's copy of the source-server fields, for audit entries. */
@@ -51,139 +44,30 @@ const storedGuildFields = (stored: delTemplate) => ({
 });
 
 /**
- * The document a submitted template is stored as, which is also the
- * SUBMIT_TEMPLATE entry's `new` copy.
- */
-export function submittedTemplate(
-    req: AuthedRequest,
-    template: APITemplate,
-    tags: string[]
-) {
-    const body = req.body;
-    return {
-        _id: template.code,
-        name: template.name,
-        ...templateGuildFields(template),
-        usageCount: template.usage_count,
-        shortDesc: body.shortDescription,
-        longDesc: body.longDescription,
-        tags: tags,
-        fromGuild: template.source_guild_id,
-        owner: {
-            id: req.user.id
-        },
-        creator: creator(template),
-        icon: icon(template),
-        links: {
-            linkToServerPage: false,
-            template: `https://discord.new/${template.code}`
-        }
-    } satisfies delTemplate;
-}
-
-/** What an edit $sets. */
-export function editedTemplateFields(
-    req: AuthedRequest,
-    template: APITemplate,
-    stored: delTemplate,
-    tags: string[],
-    linkToServerPage: boolean
-) {
-    const body = req.body;
-    return {
-        name: template.name,
-        ...templateGuildFields(template),
-        usageCount: template.usage_count,
-        shortDesc: body.shortDescription,
-        longDesc: body.longDescription,
-        tags: tags,
-        creator: creator(template),
-        icon: icon(template),
-        links: {
-            linkToServerPage: linkToServerPage,
-            template: `https://discord.new/${stored._id}`
-        }
-    } satisfies Partial<delTemplate>;
-}
-
-/** The EDIT_TEMPLATE entry's `new` copy: the edit, plus fromGuild. */
-export function editedTemplateAuditAfter(
-    req: AuthedRequest,
-    template: APITemplate,
-    stored: delTemplate,
-    tags: string[],
-    linkToServerPage: boolean
-) {
-    const body = req.body;
-    return {
-        name: template.name,
-        ...templateGuildFields(template),
-        usageCount: template.usage_count,
-        shortDesc: body.shortDescription,
-        longDesc: body.longDescription,
-        tags: tags,
-        fromGuild: stored.fromGuild,
-        creator: creator(template),
-        icon: icon(template),
-        links: {
-            linkToServerPage: linkToServerPage,
-            template: `https://discord.new/${stored._id}`
-        }
-    } satisfies Partial<delTemplate>;
-}
-
-/**
- * The EDIT_TEMPLATE entry's `old` copy. Its creator and link-to-server-page
- * setting are the new ones, as they always were.
- */
-export function editedTemplateAuditBefore(
-    template: APITemplate,
-    stored: delTemplate,
-    linkToServerPage: boolean
-) {
-    return {
-        name: stored.name,
-        ...storedGuildFields(stored),
-        usageCount: stored.usageCount,
-        shortDesc: stored.shortDesc,
-        longDesc: stored.longDesc,
-        tags: stored.tags,
-        fromGuild: stored.fromGuild,
-        creator: creator(template),
-        icon: {
-            hash: stored.icon.hash,
-            url: stored.icon.url
-        },
-        links: {
-            linkToServerPage: linkToServerPage,
-            template: `https://discord.new/${stored._id}`
-        }
-    } satisfies Partial<delTemplate>;
-}
-
-/**
  * What a sync $sets from Discord (the template page's sync button and
  * AutoSync), which is also the SYNC_TEMPLATE entry's `new` copy.
  */
-export function syncedTemplateFields(template: APITemplate) {
-    return {
+export const syncedTemplateFields = (template: APITemplate) =>
+    ({
         name: template.name,
         ...templateGuildFields(template),
         usageCount: template.usage_count,
         creator: creator(template),
-        icon: icon(template)
-    } satisfies Partial<delTemplate>;
-}
+        icon: guildIcon(
+            template.source_guild_id,
+            template.serialized_source_guild.icon_hash
+        )
+    }) satisfies Partial<delTemplate>;
 
 /**
  * The SYNC_TEMPLATE entry's `old` copy. Its creator is the new one, as it
  * always was.
  */
-export function syncedTemplateAuditBefore(
+export const syncedTemplateAuditBefore = (
     template: APITemplate,
     stored: delTemplate
-) {
-    return {
+) =>
+    ({
         name: stored.name,
         ...storedGuildFields(stored),
         usageCount: stored.usageCount,
@@ -192,5 +76,71 @@ export function syncedTemplateAuditBefore(
             hash: stored.icon.hash,
             url: stored.icon.url
         }
-    } satisfies Partial<delTemplate>;
-}
+    }) satisfies Partial<delTemplate>;
+
+/** The fields submit and edit both save from Discord and the form. */
+const formFields = (
+    req: AuthedRequest,
+    template: APITemplate,
+    tags: string[]
+) => ({
+    ...syncedTemplateFields(template),
+    shortDesc: req.body.shortDescription,
+    longDesc: req.body.longDescription,
+    tags
+});
+
+const links = (linkToServerPage: boolean, code: string) => ({
+    linkToServerPage,
+    template: `https://discord.new/${code}`
+});
+
+/**
+ * The document a submitted template is stored as, which is also the
+ * SUBMIT_TEMPLATE entry's `new` copy.
+ */
+export const submittedTemplate = (
+    req: AuthedRequest,
+    template: APITemplate,
+    tags: string[]
+) =>
+    ({
+        _id: template.code,
+        ...formFields(req, template, tags),
+        fromGuild: template.source_guild_id,
+        owner: {
+            id: req.user.id
+        },
+        links: links(false, template.code)
+    }) satisfies delTemplate;
+
+/** What an edit $sets. */
+export const editedTemplateFields = (
+    req: AuthedRequest,
+    template: APITemplate,
+    stored: delTemplate,
+    tags: string[],
+    linkToServerPage: boolean
+) =>
+    ({
+        ...formFields(req, template, tags),
+        links: links(linkToServerPage, stored._id)
+    }) satisfies Partial<delTemplate>;
+
+/**
+ * The EDIT_TEMPLATE entry's `old` copy. Its creator and link-to-server-page
+ * setting are the new ones, as they always were.
+ */
+export const editedTemplateAuditBefore = (
+    template: APITemplate,
+    stored: delTemplate,
+    linkToServerPage: boolean
+) =>
+    ({
+        ...syncedTemplateAuditBefore(template, stored),
+        shortDesc: stored.shortDesc,
+        longDesc: stored.longDesc,
+        tags: stored.tags,
+        fromGuild: stored.fromGuild,
+        links: links(linkToServerPage, stored._id)
+    }) satisfies Partial<delTemplate>;

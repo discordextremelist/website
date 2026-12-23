@@ -20,9 +20,10 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import type { Response } from "express";
 import { EmbedBuilder } from "discord.js";
 import settings from "../../../../settings.json" with { type: "json" };
+import { caches } from "../../Services/cache/caches.ts";
 import * as discord from "../../Services/discord/index.ts";
 import { escapeFormatting } from "../common/format.ts";
-import { jsonErrorMessage } from "../web/responses.ts";
+import { jsonErrorMessage, jsonMessage } from "../web/responses.ts";
 
 const TITLES = {
     bot: "Bot Report",
@@ -74,12 +75,22 @@ export async function sendReport(
             embeds: [embed]
         });
 
-        return res.status(200).json({
-            error: false,
-            status: 200,
-            message: res.__("common.report.done")
-        });
+        return jsonMessage(res, 200, res.__("common.report.done"));
     } catch (e) {
         return jsonErrorMessage(res, 500, res.__("common.error.report"));
     }
+}
+
+/** Report the cached server or template named by :id, or answer 404. */
+export async function reportCached(
+    req: AuthedRequest,
+    res: Response,
+    kind: "server" | "template"
+) {
+    const listing = await caches[kind].get(req.params.id);
+
+    if (!listing)
+        return jsonErrorMessage(res, 404, res.__("common.error.bot.404"));
+
+    return sendReport(req, res, listing, kind);
 }

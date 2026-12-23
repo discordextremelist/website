@@ -52,10 +52,21 @@ class BotCache extends ListingCache<delBot, undefined> {
     }
 }
 
-const cache = new BotCache();
+export const botCache = new BotCache();
+export const serverCache = new ListingCache<delServer>("servers");
+export const templateCache = new ListingCache<delTemplate>("templates");
+export const userCache = new ListingCache<delUser>("users");
 
-export const getBot = (id: string) => cache.get(id);
-export const getAllBots = () => cache.getAll();
-export const updateBot = (id: string) => cache.update(id);
-export const uploadBots = () => cache.upload();
-export const deleteBot = (id: string) => cache.delete(id);
+/** Every cache, by the kind of record it holds. */
+export const caches = {
+    bot: botCache,
+    server: serverCache,
+    template: templateCache,
+    user: userCache
+};
+
+/** The kinds of record the site keeps. */
+export type RecordKind = keyof typeof caches;
+
+/** The kinds of record that are listings. */
+export type ListingKind = Exclude<RecordKind, "user">;

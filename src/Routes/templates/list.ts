@@ -19,9 +19,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import type { Request, Response } from "express";
 import { PathRoute } from "../route.ts";
-import * as templateCache from "../../Util/Services/cache/templateCaching.ts";
+import { templateCache } from "../../Util/Services/cache/caches.ts";
 import { variables } from "../../Util/Middleware/variables.ts";
-import { pageCount, pageOf } from "../../Util/Function/common/array.ts";
+import { paginate } from "../../Util/Function/common/array.ts";
 
 /** The template list. */
 export class GetTemplates extends PathRoute<"get"> {
@@ -32,19 +32,16 @@ export class GetTemplates extends PathRoute<"get"> {
     async handle(req: Request, res: Response) {
         res.locals.premidPageInfo = res.__("premid.templates");
 
-        if (!req.query.page) req.query.page = "1";
-
-        const templates = await templateCache.getAllTemplates();
+        const templates = await templateCache.getAll();
+        const { shown, pagination } = paginate(req, templates);
 
         res.render("templates/serverTemplates/index", {
             title: res.__("common.templates.discord"),
             subtitle: res.__("common.templates.subtitle"),
             req,
             templates,
-            templatesPgArr: pageOf(templates, req.query.page),
-            page: req.query.page,
-            pages: pageCount(templates.length),
-            pageParam: "?page="
+            templatesPgArr: shown,
+            ...pagination
         });
     }
 }

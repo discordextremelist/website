@@ -8,10 +8,10 @@ export async function blacklistCheck(id: string): Promise<boolean> {
 }
 
 export async function blacklistUpdate(id: string, blacklisted: boolean) {
-    const botExists = await findBot(id);
-    if (!botExists) return;
+    const bot = await findBot(id);
+    if (!bot) return;
     await global.db.collection<delBot>("bots").updateOne(
-        { _id: botExists._id },
+        { _id: bot._id },
         {
             $set: {
                 "status.modHidden": blacklisted,

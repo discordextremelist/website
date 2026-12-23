@@ -17,7 +17,16 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { isURL, parseScopes, widgetbotFinds } from "../listings/listing.ts";
+import {
+    idErrors,
+    invalidLinkErrors,
+    isURL,
+    parseScopes,
+    shortDescriptionErrors,
+    tickedNames,
+    widgetTargetErrors
+} from "../listings/listing.ts";
+import type { MessageKey } from "../common/types.ts";
 import { patterns } from "./patterns.ts";
 import { isDiscordAPIError } from "../common/discordErrors.ts";
 import type { Response } from "express";
@@ -31,28 +40,30 @@ import type {
 import { OAuth2Scopes, RESTJSONErrorCodes, Routes } from "discord.js";
 import { URL } from "url";
 import fetch from "node-fetch";
+import settings from "../../../../settings.json" with { type: "json" };
 import refresh from "passport-oauth2-refresh";
 import * as discord from "../../Services/discord/index.ts";
 import { DAPI } from "../../Services/discord/index.ts";
-import * as userCache from "../../Services/cache/userCaching.ts";
+import { userCache } from "../../Services/cache/caches.ts";
 import * as libraryCache from "../../Services/cache/libCaching.ts";
 import { discordErrorJson, jsonError } from "../web/responses.ts";
 
 // Helpers shared by the bot submit, edit and resubmit handlers, which all read
 // the same listing form, and by bot sync and AutoSync.
 
-/** Display names of the tag checkboxes ticked on the bot listing form. */
-export function botTags(body: Record<string, unknown>): string[] {
-    const tags: string[] = [];
-    if (body.fun === true) tags.push("Fun");
-    if (body.social === true) tags.push("Social");
-    if (body.economy === true) tags.push("Economy");
-    if (body.utility === true) tags.push("Utility");
-    if (body.moderation === true) tags.push("Moderation");
-    if (body.multipurpose === true) tags.push("Multipurpose");
-    if (body.music === true) tags.push("Music");
-    return tags;
-}
+/** The tag checkboxes on the bot listing form, and their display names. */
+export const BOT_TAGS = {
+    fun: "Fun",
+    social: "Social",
+    economy: "Economy",
+    utility: "Utility",
+    moderation: "Moderation",
+    multipurpose: "Multipurpose",
+    music: "Music"
+};
+
+/** The social links with a pattern to match, in the order they're checked. */
+const SOCIALS = ["mastodon", "bluesky", "gitlab", "forgejo"] as const;
 
 /**
  * The listing form's free-text editors field, reduced to unique user IDs:
@@ -65,28 +76,6 @@ export function parseEditors(raw: string): any[] {
         );
     }
     return [];
-}
-
-const LINK_ERRORS = {
-    supportServer: "common.error.listing.arr.invalidURL.supportServer",
-    website: "common.error.listing.arr.invalidURL.website",
-    donationUrl: "common.error.listing.arr.invalidURL.donation",
-    repo: "common.error.listing.arr.invalidURL.repo",
-    banner: "common.error.listing.arr.invalidURL.banner"
-} as const;
-
-/**
- * For each named link field that is filled in but is not a URL, the translated
- * error message, in the order the fields were given.
- */
-export function invalidLinkErrors(
-    body: Record<string, any>,
-    res: Response,
-    fields: (keyof typeof LINK_ERRORS)[]
-): string[] {
-    return fields
-        .filter((field) => body[field] && !isURL(body[field]))
-        .map((field) => res.__(LINK_ERRORS[field]));
 }
 
 /**
@@ -141,7 +130,7 @@ export async function fetchSlashCommands(
                                 }
                             }
                         );
-                        await userCache.updateUser(user._id);
+                        await userCache.update(user._id);
                     }
                 }
             );
@@ -169,12 +158,7 @@ export function descriptionErrors(
     body: Record<string, any>,
     res: Response
 ): string[] {
-    const messages: string[] = [];
-    if (!body.shortDescription) {
-        messages.push(res.__("common.error.listing.arr.shortDescRequired"));
-    } else if (body.shortDescription.length > 200) {
-        messages.push(res.__("common.error.listing.arr.shortDescTooLong"));
-    }
+    const messages = shortDescriptionErrors(body, res);
 
     if (!body.longDescription) {
         messages.push(res.__("common.error.listing.arr.longDescRequired"));
@@ -292,85 +276,39 @@ export async function widgetbotErrors(
     }
 
     if (body.widgetServer && body.widgetChannel) {
-        let fetchServer = true;
-
-        if (
-            Number.isNaN(body.widgetServer) ||
-            body.widgetServer.includes(" ")
-        ) {
-            messages.push(
-                res.__("common.error.listing.arr.widgetbot.serverID.invalid")
-            );
-            fetchServer = false;
-        }
-        if (body.widgetServer && body.widgetServer.length > 32) {
-            messages.push(
-                res.__("common.error.listing.arr.widgetbot.serverID.tooLong")
-            );
-            fetchServer = false;
-        }
-
-        if (fetchServer)
-            await discord.bot.rest
-                .get(Routes.guildChannels(body.widgetServer))
-                .catch((e: DiscordAPIError) => {
-                    if ([400, 404].includes(Number(e.code))) {
-                        messages.push(
-                            res.__(
-                                "common.error.listing.arr.widgetbot.serverID.nonexistent"
-                            )
-                        );
-                        fetchServer = false;
-                    }
-                });
-
-        if (
-            fetchServer &&
-            (await widgetbotFinds("guild", body.widgetServer)) === false
-        )
-            messages.push(
-                res.__("common.error.listing.arr.widgetbot.guildNotFound")
-            );
-
-        let fetchChannel = true;
-
-        if (
-            Number.isNaN(body.widgetChannel) ||
-            body.widgetChannel.includes(" ")
-        ) {
-            messages.push(
-                res.__("common.error.listing.arr.widgetbot.channelID.invalid")
-            );
-            fetchChannel = false;
-        }
-        if (body.widgetChannel && body.widgetChannel.length > 32) {
-            messages.push(
-                res.__("common.error.listing.arr.widgetbot.channelID.tooLong")
-            );
-            fetchChannel = false;
-        }
-
-        if (fetchChannel)
-            await discord.bot.rest
-                .get(Routes.channel(body.widgetChannel))
-                .catch((e: DiscordAPIError) => {
-                    if ([400, 404].includes(Number(e.code))) {
-                        messages.push(
-                            res.__(
-                                "common.error.listing.arr.widgetbot.channelID.nonexistent"
-                            )
-                        );
-                        fetchChannel = false;
-                    }
-                });
-
-        if (
-            fetchChannel &&
-            (await widgetbotFinds("channel", body.widgetChannel)) !== true
-        )
-            messages.push(
-                res.__("common.error.listing.arr.widgetbot.channelNotFound")
-            );
+        messages.push(
+            ...(await widgetTargetErrors(
+                "guild",
+                body.widgetServer,
+                Routes.guildChannels(body.widgetServer),
+                res,
+                {
+                    invalid:
+                        "common.error.listing.arr.widgetbot.serverID.invalid",
+                    tooLong:
+                        "common.error.listing.arr.widgetbot.serverID.tooLong",
+                    nonexistent:
+                        "common.error.listing.arr.widgetbot.serverID.nonexistent",
+                    notFound: "common.error.listing.arr.widgetbot.guildNotFound"
+                }
+            )),
+            ...(await widgetTargetErrors(
+                "channel",
+                body.widgetChannel,
+                Routes.channel(body.widgetChannel),
+                res,
+                {
+                    invalid:
+                        "common.error.listing.arr.widgetbot.channelID.invalid",
+                    tooLong:
+                        "common.error.listing.arr.widgetbot.channelID.tooLong",
+                    nonexistent:
+                        "common.error.listing.arr.widgetbot.channelID.nonexistent",
+                    notFound:
+                        "common.error.listing.arr.widgetbot.channelNotFound"
+                }
+            ))
+        );
     }
     return messages;
 }
@@ -401,23 +339,25 @@ export async function validateBotListing(
             errors.push(res.__("common.error.listing.arr.IDRequired"));
         }
 
-        if (Number.isNaN(body.id) || body.id.includes(" ")) {
-            errors.push(res.__("common.error.bot.arr.invalidID"));
-        }
-
-        if (body.id.length > 32) {
-            errors.push(res.__("common.error.bot.arr.idTooLong"));
-        }
+        errors.push(
+            ...idErrors(
+                body.id,
+                res,
+                "common.error.bot.arr.invalidID",
+                "common.error.bot.arr.idTooLong"
+            )
+        );
     }
 
     if (body.clientID) {
-        if (Number.isNaN(body.clientID) || body.clientID.includes(" ")) {
-            errors.push(res.__("common.error.bot.arr.invalidClientID"));
-        }
-
-        if (body.clientID && body.clientID.length > 32) {
-            errors.push(res.__("common.error.bot.arr.clientIDTooLong"));
-        }
+        errors.push(
+            ...idErrors(
+                body.clientID,
+                res,
+                "common.error.bot.arr.invalidClientID",
+                "common.error.bot.arr.clientIDTooLong"
+            )
+        );
 
         // A client ID that is a user can't be a bot's application. Edit and
         // resubmit skip the lookup when it's the bot's own ID.
@@ -481,28 +421,21 @@ export async function validateBotListing(
     // Start of new URL checks go here
     // TODO: Check instances and verify they do not 404, invalid, etc.
 
-    if (body.mastodon && !patterns.mastodon.test(body.mastodon)) {
-        // @ts-expect-error TODO(B-8): key does not exist in del-i18n; add it in the socials PR.
-        errors.push(res.__("common.error.listing.edit.mastodonInvalid"));
-    }
-    if (body.bluesky && !patterns.bluesky.test(body.bluesky)) {
-        // @ts-expect-error TODO(B-8): key does not exist in del-i18n; add it in the socials PR.
-        errors.push(res.__("common.error.listing.edit.blueskyInvalid"));
-    }
-    if (body.gitlab && !patterns.gitlab.test(body.gitlab)) {
-        // @ts-expect-error TODO(B-8): key does not exist in del-i18n; add it in the socials PR.
-        errors.push(res.__("common.error.listing.edit.gitlabInvalid"));
-    }
-    if (body.forgejo && !patterns.forgejo.test(body.forgejo)) {
-        // @ts-expect-error TODO(B-8): key does not exist in del-i18n; add it in the socials PR.
-        errors.push(res.__("common.error.listing.edit.forgejoInvalid"));
-    }
+    for (const social of SOCIALS)
+        if (body[social] && !patterns[social].test(body[social]))
+            // TODO(B-8): these keys do not exist in del-i18n; add them in the
+            // socials PR, and drop the cast.
+            errors.push(
+                res.__(
+                    `common.error.listing.edit.${social}Invalid` as MessageKey
+                )
+            );
 
     errors.push(...descriptionErrors(body, res));
     errors.push(...privacyPolicyErrors(body, res));
 
     const library = libraryCache.hasLib(body.library) ? body.library : "Other";
-    const tags: string[] = botTags(body);
+    const tags: string[] = tickedNames(body, BOT_TAGS);
     const editors: any[] = parseEditors(body.editors);
     // Only the owner can be told to take themselves off; on submit, that's
     // whoever is submitting.
@@ -538,21 +471,51 @@ export async function validateBotListing(
     };
 }
 
-/**
- * Look up the application a bot listing form names, answer 400 if it isn't
- * public, and otherwise run `handle` with it. A failed lookup, or an error
- * `handle` throws, gets discordErrorJson's answer, as the submit, edit and
- * resubmit handlers always gave.
- */
-export function withPublicApp(
+/** The application a bot listing form names. */
+export const formAppId = (req: AuthedRequest): string =>
+    req.body.clientID || req.body.id;
+
+/** What the submit, edit and resubmit pages all need to show the form. */
+export const botFormLocals = (req: AuthedRequest) => ({
+    libraries: libraryCache.getLibs(),
+    languages: libraryCache.getLanguages(),
+    req
+});
+
+/** The edit form for `bot`, or the same form for resubmitting it. */
+export function renderBotEditForm(
     req: AuthedRequest,
     res: Response,
+    bot: delBot,
+    page: "edit" | "resubmit",
+    longDesc: string
+) {
+    res.locals.premidPageInfo = res.__(`premid.bots.${page}`, bot.name);
+
+    res.render("templates/bots/edit", {
+        ...botFormLocals(req),
+        title: res.__(`page.bots.${page}.title`),
+        subtitle: res.__(`page.bots.${page}.subtitle`, bot.name),
+        settings,
+        bot,
+        editors: bot.editors ? bot.editors.join(" ") : "",
+        resubmit: page === "resubmit",
+        longDesc
+    });
+}
+
+/**
+ * Look up a Discord application, answer 400 if it isn't public, and otherwise
+ * run `handle` with it. A failed lookup, or an error `handle` throws, gets
+ * discordErrorJson's answer.
+ */
+export function withPublicApp(
+    res: Response,
+    applicationId: string,
     handle: (app: APIApplication) => Promise<unknown>
 ) {
     return discord
-        .restGet<APIApplication>(
-            `/applications/${req.body.clientID || req.body.id}/rpc`
-        )
+        .restGet<APIApplication>(`/applications/${applicationId}/rpc`)
         .then(async (app: APIApplication) => {
             if (app.bot_public === false)
                 // not !app.bot_public; should not trigger when undefined

@@ -38,6 +38,13 @@ function websiteGauge(name: string, value: number) {
         );
 }
 
+/** Send how many documents `collection` has as the gauge `name`. */
+const gaugeCount = async (name: string, collection: string) =>
+    websiteGauge(
+        name,
+        await global.db.collection(collection).estimatedDocumentCount()
+    );
+
 export async function postMetric() {
     const guild = guilds.main;
     if (guild && settings.secrets.datadog)
@@ -52,10 +59,7 @@ export async function postWebMetric(type: string) {
     if (!global.db) return;
     switch (type) {
         case "bot":
-            const bots = await global.db
-                .collection<delBot>("bots")
-                .estimatedDocumentCount();
-            websiteGauge("botCount", bots);
+            await gaugeCount("botCount", "bots");
 
             const todaysGrowth = await global.db
                 .collection("webOptions")
@@ -91,28 +95,16 @@ export async function postWebMetric(type: string) {
             websiteGauge("botCount.unapproved", unapprovedBots);
             break;
         case "server":
-            const servers = settings.secrets.datadog
-                ? await global.db
-                      .collection<delServer>("servers")
-                      .estimatedDocumentCount()
-                : 0;
-
-            websiteGauge("serverCount", servers);
+            // if they aren't using datadog, don't make an unnecessary query
+            if (settings.secrets.datadog)
+                await gaugeCount("serverCount", "servers");
             break;
         case "template":
-            // if they aren't using datadog, don't make an unnecessary query
-            const templates = settings.secrets.datadog
-                ? await global.db
-                      .collection<delTemplate>("templates")
-                      .estimatedDocumentCount()
-                : 0;
-            websiteGauge("templateCount", templates);
+            if (settings.secrets.datadog)
+                await gaugeCount("templateCount", "templates");
             break;
         case "user":
-            const users = await global.db
-                .collection<delUser>("users")
-                .estimatedDocumentCount();
-            websiteGauge("userCount", users);
+            await gaugeCount("userCount", "users");
             break;
     }
 }

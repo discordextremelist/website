@@ -2,6 +2,9 @@ import type { Request, Response } from "express";
 
 export type Nullable<T> = T | null;
 
+/** A translation key `res.__` accepts. */
+export type MessageKey = Parameters<Response["__"]>[0];
+
 export type BotTags =
     | "slashcommands"
     | "fun"
@@ -14,7 +17,7 @@ export type BotTags =
 
 export type BotQueryTagFilterParams = {
     icon: string;
-    title: Parameters<Response["__"]>[0];
+    title: MessageKey;
     subtitle: (res: Response) => string;
     filter: (bot: delBot, req: Request) => boolean;
 };

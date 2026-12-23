@@ -18,7 +18,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import type { Request, Response } from "express";
+import { caches } from "../Services/cache/caches.ts";
 import { findBot } from "../Function/bots/findBot.ts";
+import type { MessageKey } from "../Function/common/types.ts";
 import { jsonError, renderStatus } from "../Function/web/responses.ts";
 
 /**
@@ -32,95 +34,68 @@ export const botExists = async (
     next: () => void
 ) => {
     // TODO: Use redis cache
-    // TODO: For the aforementioned to work, I need to confirm all update operations call botCache.updateBot
+    // TODO: For the aforementioned to work, I need to confirm all update operations call botCache.update
     const bot = await findBot(req.params.id);
 
     if (!bot)
         return renderStatus(req, res, 404, res.__("common.error.bot.404"));
     if (bot.status.blacklist)
-        return res.status(403).render("status", {
+        return renderStatus(
+            req,
             res,
-            title: res.__("common.error"),
+            403,
             // @ts-ignore
-            subtitle: res.__("common.error.bot.blacklist"),
-            status: 403,
-            type: "Error",
-            req
-        });
+            res.__("common.error.bot.blacklist")
+        );
     req.params.id = bot._id;
     req.attached.bot = bot;
     next();
 };
 
 /**
- * Build a middleware that loads the document named by :id, answers 404 if it
- * does not exist, and otherwise attaches it to req.attached for the route
- * handler. The 404 is the standard error page, or a JSON error for a listing
- * form's POST (`json: true`).
+ * Build a middleware that loads the `kind` of record named by :id, answers 404
+ * if it does not exist, and otherwise attaches it to req.attached for the route
+ * handler. The 404 is the standard error page, or a
+ * JSON error for a listing form's POST (`json: true`).
  *
  * Put it after auth and rank checks, so a request is authorised before the
  * lookup happens, and before ownerOrAssistant, which reads what it attached.
  */
 const exists =
-    <T>(
-        fetch: (id: string) => Promise<T | null | undefined>,
-        notFound: Parameters<Response["__"]>[0],
-        attach: (req: Request, doc: T) => void,
+    (
+        kind: "server" | "template" | "user",
+        notFound: MessageKey,
         { json = false }: { json?: boolean } = {}
     ) =>
     async (req: Request, res: Response, next: () => void) => {
-        const doc = await fetch(req.params.id);
+        const doc = await global.db
+            .collection(caches[kind].name)
+            .findOne({ _id: req.params.id });
         if (!doc) {
             if (json) return jsonError(res, 404, [res.__(notFound)]);
             return renderStatus(req, res, 404, res.__(notFound));
         }
-        attach(req, doc);
+        req.attached = { ...req.attached, [kind]: doc };
         next();
     };
 
-const findServer = (id: string) =>
-    global.db.collection<delServer>("servers").findOne({ _id: id });
-const attachServer = (req: Request, server: delServer) =>
-    (req.attached.server = server);
-
-export const serverExists = exists(
-    findServer,
-    "common.error.server.404",
-    attachServer
-);
+export const serverExists = exists("server", "common.error.server.404");
 
 /** serverExists for the edit form's POST, which expects a JSON error. */
-export const serverExistsJson = exists(
-    findServer,
-    "common.error.server.404",
-    attachServer,
-    { json: true }
-);
+export const serverExistsJson = exists("server", "common.error.server.404", {
+    json: true
+});
 
-const findTemplate = (id: string) =>
-    global.db.collection<delTemplate>("templates").findOne({ _id: id });
-const attachTemplate = (req: Request, template: delTemplate) =>
-    (req.attached.template = template);
-
-export const templateExists = exists(
-    findTemplate,
-    "common.error.template.404",
-    attachTemplate
-);
+export const templateExists = exists("template", "common.error.template.404");
 
 /** templateExists for the edit form's POST, which expects a JSON error. */
 export const templateExistsJson = exists(
-    findTemplate,
+    "template",
     "common.error.template.404",
-    attachTemplate,
     { json: true }
 );
 
-export const userExists = exists(
-    (id) => global.db.collection<delUser>("users").findOne({ _id: id }),
-    "common.error.user.404",
-    (req, user) => (req.attached.user = user)
-);
+export const userExists = exists("user", "common.error.user.404");
 
 /**
  * Read `@me` in :id as the logged-in user's own ID, as the user pages always

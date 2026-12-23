@@ -17,105 +17,97 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-// Helpers shared by the server and template submit and edit handlers.
+// Helpers shared by the server submit and edit handlers.
 
 import type { Request, Response } from "express";
 import type { ParamsDictionary } from "express-serve-static-core";
 import type { ParsedQs } from "qs";
-import type { DiscordAPIError } from "discord.js";
-import { Routes } from "discord.js";
-import { isURL, widgetbotFinds } from "../listings/listing.ts";
+import type { APIInvite, DiscordAPIError } from "discord.js";
+import { RESTJSONErrorCodes, Routes } from "discord.js";
+import { listingCodeError } from "../listings/listingCode.ts";
+import {
+    communityTags,
+    invalidLinkErrors,
+    shortDescriptionErrors,
+    tickedNames,
+    widgetTargetErrors
+} from "../listings/listing.ts";
 import * as discord from "../../Services/discord/index.ts";
+import { discordErrorJson, jsonError, refuseIf } from "../web/responses.ts";
+import type { InviteGuild } from "./serverRecords.ts";
 
 /**
- * Validation messages for a server listing's links, preview channel and
- * descriptions, in the order the handlers have always reported them.
+ * Validation messages for a server listing form, in the order the handlers
+ * have always reported them. `maxInvite` is the longest invite code allowed.
  */
 export async function serverListingErrors(
     body: Record<string, any>,
-    res: Response
+    res: Response,
+    maxInvite: number
 ): Promise<string[]> {
-    const messages: string[] = [];
-    if (body.website && !isURL(body.website)) {
-        messages.push(res.__("common.error.listing.arr.invalidURL.website"));
-    }
-
-    if (body.donationUrl && !isURL(body.donationUrl)) {
-        messages.push(res.__("common.error.listing.arr.invalidURL.donation"));
-    }
-
-    if (body.previewChannel) {
-        let fetchChannel = true;
-
-        if (
-            Number.isNaN(body.previewChannel) ||
-            body.previewChannel.includes(" ")
-        ) {
-            messages.push(
-                res.__("common.error.server.arr.previewChannel.invalid")
-            );
-            fetchChannel = false;
-        }
-        if (body.previewChannel && body.previewChannel.length > 32) {
-            messages.push(
-                res.__("common.error.server.arr.previewChannel.tooLong")
-            );
-            fetchChannel = false;
-        }
-
-        if (fetchChannel)
-            await discord.bot.rest
-                .get(Routes.channel(body.previewChannel))
-                .catch((e: DiscordAPIError) => {
-                    if ([400, 404].includes(Number(e.code))) {
-                        messages.push(
-                            res.__(
-                                "common.error.server.arr.previewChannel.nonexistent"
-                            )
-                        );
-                        fetchChannel = false;
-                    }
-                });
-
-        if (
-            fetchChannel &&
-            (await widgetbotFinds("channel", body.previewChannel)) !== true
-        )
-            messages.push(
-                res.__("common.error.listing.arr.widgetbot.channelNotFound")
-            );
-    }
-
-    if (!body.shortDescription) {
-        messages.push(res.__("common.error.listing.arr.shortDescRequired"));
-    } else if (body.shortDescription.length > 200) {
-        messages.push(res.__("common.error.listing.arr.shortDescTooLong"));
-    }
-
-    if (!body.longDescription) {
-        messages.push(res.__("common.error.listing.arr.longDescRequired"));
-    }
-    return messages;
+    return [
+        ...listingCodeError(body.invite, res, "invite", maxInvite),
+        ...invalidLinkErrors(body, res, ["website", "donationUrl"]),
+        ...(body.previewChannel
+            ? await widgetTargetErrors(
+                  "channel",
+                  body.previewChannel,
+                  Routes.channel(body.previewChannel),
+                  res,
+                  {
+                      invalid: "common.error.server.arr.previewChannel.invalid",
+                      tooLong: "common.error.server.arr.previewChannel.tooLong",
+                      nonexistent:
+                          "common.error.server.arr.previewChannel.nonexistent",
+                      notFound:
+                          "common.error.listing.arr.widgetbot.channelNotFound"
+                  }
+              )
+            : []),
+        ...shortDescriptionErrors(body, res),
+        ...(body.longDescription
+            ? []
+            : [res.__("common.error.listing.arr.longDescRequired")])
+    ];
 }
 
 /**
- * Display names of the community tag checkboxes ticked on a server or template
- * listing form. Servers add a few more of their own (see tagHandler).
+ * Look up the invite a server listing form gives, and run `handle` with it and
+ * its server. The form gets a JSON error instead if the invite isn't for a
+ * server, `refuse` answers for that server (returning true), the invite can
+ * expire, or the lookup or `handle` fails.
  */
-export function communityTags(body: Record<string, unknown>): string[] {
-    const tags: string[] = [];
-    if (body.gaming === true) tags.push("Gaming");
-    if (body.music === true) tags.push("Music");
-    if (body.mediaEntertain === true) tags.push("Media & Entertainment");
-    if (body.createArts === true) tags.push("Creative Arts");
-    if (body.sciTech === true) tags.push("Science & Tech");
-    if (body.edu === true) tags.push("Education");
-    if (body.fashBeaut === true) tags.push("Fashion & Beauty");
-    if (body.relIdentity === true) tags.push("Relationships & Identity");
-    if (body.travelCuis === true) tags.push("Travel & Food");
-    if (body.fitHealth === true) tags.push("Fitness & Health");
-    if (body.finance === true) tags.push("Finance");
-    return tags;
+export function withServerInvite(
+    req: AuthedRequest,
+    res: Response,
+    refuse: (guild: InviteGuild) => boolean | Promise<boolean>,
+    handle: (invite: APIInvite, guild: InviteGuild) => Promise<unknown>
+) {
+    const invalid = res.__("common.error.listing.arr.invite.invalid");
+
+    discord
+        .fetchInvite(req.body.invite)
+        .then(async (invite: APIInvite) => {
+            // A group-DM invite has no guild, so there's no server to list.
+            if (!invite.guild) return jsonError(res, 400, [invalid]);
+
+            if (await refuse(invite.guild)) return;
+
+            if (invite.expires_at)
+                return jsonError(res, 400, [
+                    res.__("common.error.server.invite.expires")
+                ]);
+
+            return handle(invite, invite.guild);
+        })
+        .catch((error: DiscordAPIError) =>
+            discordErrorJson(
+                res,
+                error,
+                RESTJSONErrorCodes.UnknownInvite,
+                invalid
+            )
+        );
 }
 
 export let reviewRequired = false; // Needs to be outside the functions, or it cannot be referenced outside x function - AJ
@@ -124,10 +116,13 @@ export function tagHandler(
     req: Request<ParamsDictionary, any, any, ParsedQs>,
     server: false | delServer
 ) {
-    let tags: string[] = communityTags(req.body);
-
-    if (req.body.contCreat === true) tags.push("Content Creation");
-    if (req.body.nsfw === true) tags.push("NSFW");
+    const tags = [
+        ...communityTags(req.body),
+        ...tickedNames(req.body, {
+            contCreat: "Content Creation",
+            nsfw: "NSFW"
+        })
+    ];
 
     if (req.body.lgbt === true) {
         tags.push("LGBT");
@@ -143,3 +138,15 @@ export function tagHandler(
 
     return tags;
 }
+
+/**
+ * Only servers waiting for an LGBTQ+ review can be approved or declined.
+ * Answers with the error page and returns true if this one isn't.
+ */
+export const notInReview = (req: AuthedRequest, res: Response) =>
+    refuseIf(
+        !req.attached.server!.status?.reviewRequired,
+        req,
+        res,
+        "common.error.server.notInQueue"
+    );

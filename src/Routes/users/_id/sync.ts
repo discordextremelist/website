@@ -24,10 +24,10 @@ import { Routes } from "discord.js";
 import * as discord from "../../../Util/Services/discord/index.ts";
 import { variables } from "../../../Util/Middleware/variables.ts";
 import * as permission from "../../../Util/Middleware/permissions.ts";
-import * as userCache from "../../../Util/Services/cache/userCaching.ts";
+import { userAvatar } from "../../../Util/Services/discord/cdn.ts";
 import { discordErrorPage } from "../../../Util/Function/web/responses.ts";
 import { resolveMe, userExists } from "../../../Util/Middleware/checks.ts";
-import { recordAudit } from "../../../Util/Function/staff/recordAudit.ts";
+import { updateRecord } from "../../../Util/Function/common/records.ts";
 
 export class SyncUser extends AuthedPathRoute<"get"> {
     constructor() {
@@ -45,25 +45,14 @@ export class SyncUser extends AuthedPathRoute<"get"> {
         await discord
             .restGet<APIUser>(Routes.user(req.params.id))
             .then(async (user: APIUser) => {
-                await global.db.collection("users").updateOne(
-                    { _id: req.params.id },
-                    {
-                        $set: {
-                            name: user.username,
-                            flags: user.public_flags,
-                            avatar: {
-                                hash: user.avatar,
-                                url: `https://cdn.discordapp.com/avatars/${req.params.id}/${user.avatar}`
-                            }
-                        } satisfies Partial<delUser>
-                    }
-                );
+                const fields = {
+                    name: user.username,
+                    flags: user.public_flags,
+                    avatar: userAvatar(req.params.id, user.avatar)
+                } satisfies Partial<delUser>;
 
-                await recordAudit({
+                await updateRecord(req, "user", req.params.id, fields, {
                     type: "SYNC_USER",
-                    executor: req.user.id,
-                    target: req.params.id,
-                    reason: "None specified.",
                     details: {
                         old: {
                             name: userProfile.name,
@@ -73,17 +62,9 @@ export class SyncUser extends AuthedPathRoute<"get"> {
                                 url: userProfile.avatar.url
                             }
                         } satisfies Partial<delUser>,
-                        new: {
-                            name: user.username,
-                            flags: user.public_flags,
-                            avatar: {
-                                hash: user.avatar,
-                                url: `https://cdn.discordapp.com/avatars/${req.params.id}/${user.avatar}`
-                            }
-                        } satisfies Partial<delUser>
+                        new: fields
                     }
                 });
-                await userCache.updateUser(req.params.id);
 
                 res.redirect(`/users/${req.params.id}`);
             })

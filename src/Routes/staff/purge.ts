@@ -20,7 +20,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import { AuthedPathRoute } from "../route.ts";
 import type { Response } from "express";
 import * as permission from "../../Util/Middleware/permissions.ts";
-import * as userCache from "../../Util/Services/cache/userCaching.ts";
+import { userCache } from "../../Util/Services/cache/caches.ts";
+import { dropRecord } from "../../Util/Function/common/records.ts";
 import { variables } from "../../Util/Middleware/variables.ts";
 import { ownedListings } from "../../Util/Function/users/ownedListings.ts";
 
@@ -35,19 +36,22 @@ const ranks: (keyof delUser["rank"])[] = [
     "tester"
 ];
 
+const renderPurge = (req: AuthedRequest, res: Response, usersPurged: number) =>
+    res.render("templates/staff/purge", {
+        title: "User purge",
+        subtitle: "User purge",
+        user: req.user,
+        req,
+        usersPurged
+    });
+
 export class GetPurge extends AuthedPathRoute<"get"> {
     constructor() {
         super("get", "/purge", [variables, permission.auth, permission.admin]);
     }
 
     async handle(req: AuthedRequest, res: Response) {
-        res.render("templates/staff/purge", {
-            title: "User purge",
-            subtitle: "User purge",
-            user: req.user,
-            req,
-            usersPurged: 0
-        });
+        renderPurge(req, res, 0);
     }
 }
 
@@ -58,7 +62,7 @@ export class PostPurge extends AuthedPathRoute<"post"> {
 
     async handle(req: AuthedRequest, res: Response) {
         let purgeCounter = 0;
-        for (const user of (await userCache.getAllUsers()).slice(0, 5000)) {
+        for (const user of (await userCache.getAll()).slice(0, 5000)) {
             if (user.auth?.expires) {
                 let date = new Date(user.auth.expires);
                 console.log(date < cutoff);
@@ -78,10 +82,7 @@ export class PostPurge extends AuthedPathRoute<"post"> {
                         );
                         if (hasNoRanks) {
                             // Constraint 3: No roles
-                            await global.db
-                                .collection<delUser>("users")
-                                .deleteOne({ _id: user._id });
-                            await userCache.deleteUser(user._id);
+                            await dropRecord("user", user._id);
                             purgeCounter++;
                         }
                     }
@@ -89,12 +90,6 @@ export class PostPurge extends AuthedPathRoute<"post"> {
             }
         }
         console.log(purgeCounter);
-        return res.render("templates/staff/purge", {
-            title: "User purge",
-            subtitle: "User purge",
-            user: req.user,
-            req,
-            usersPurged: purgeCounter
-        });
+        renderPurge(req, res, purgeCounter);
     }
 }

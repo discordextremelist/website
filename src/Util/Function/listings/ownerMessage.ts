@@ -21,10 +21,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // it. The public website log line for the same event is logListingEvent's.
 
 import settings from "../../../../settings.json" with { type: "json" };
+import type { ListingKind } from "../../Services/cache/caches.ts";
 import * as discord from "../../Services/discord/index.ts";
 import { escapeFormatting } from "../common/format.ts";
-
-type Kind = "bot" | "server" | "template";
 
 /**
  * Each event's emoji and what it tells the owner. A server's approval and
@@ -33,7 +32,7 @@ type Kind = "bot" | "server" | "template";
  */
 const OWNER_EVENTS: Record<
     "approved" | "unapproved" | "declined" | "hidden" | "unhidden" | "removed",
-    { emoji: string; text: string | Partial<Record<Kind, string>> }
+    { emoji: string; text: string | Partial<Record<ListingKind, string>> }
 > = {
     approved: {
         emoji: settings.emoji.check,
@@ -72,7 +71,7 @@ const OWNER_EVENTS: Record<
  */
 export function messageListingOwner(
     ownerId: string,
-    kind: Kind,
+    kind: ListingKind,
     event: keyof typeof OWNER_EVENTS,
     listing: { _id: string; name: string },
     options: { reason?: string; note?: string } = {}

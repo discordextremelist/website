@@ -22,8 +22,10 @@ import type { Response } from "express";
 import type { APIUser, Snowflake } from "discord.js";
 import { Routes } from "discord.js";
 import * as permission from "../../Util/Middleware/permissions.ts";
-import { grabFullUser } from "../../Util/Function/common/format.ts";
-import { newUserRecord } from "../../Util/Function/users/userRecords.ts";
+import {
+    discordIdentity,
+    newUserRecord
+} from "../../Util/Function/users/userRecords.ts";
 import { variables } from "../../Util/Middleware/variables.ts";
 import * as discord from "../../Util/Services/discord/index.ts";
 
@@ -46,6 +48,8 @@ export class MaskUser extends AuthedPathRoute<"get"> {
         await discord
             .restGet<APIUser>(Routes.user(req.params.id))
             .then(async (discordUser: APIUser) => {
+                const identity = discordIdentity(req.params.id, discordUser);
+
                 if (!user) {
                     // Someone who has never logged in: no OAuth token or
                     // flags yet, so the record isn't a full delUser.
@@ -58,32 +62,15 @@ export class MaskUser extends AuthedPathRoute<"get"> {
                                 refreshToken: "",
                                 scopes: []
                             },
-                            name: discordUser.username,
-                            discrim: discordUser.discriminator,
-                            fullUsername: grabFullUser(discordUser),
+                            ...identity,
                             locale: "",
-                            flags: undefined,
-                            avatar: {
-                                hash: discordUser.avatar,
-                                url: `https://cdn.discordapp.com/avatars/${req.params.id}/${discordUser.avatar}`
-                            }
+                            flags: undefined
                         })
                     );
                 } else {
-                    await global.db.collection("users").updateOne(
-                        { _id: req.params.id },
-                        {
-                            $set: {
-                                name: discordUser.username,
-                                discrim: discordUser.discriminator,
-                                fullUsername: grabFullUser(discordUser),
-                                avatar: {
-                                    hash: discordUser.avatar,
-                                    url: `https://cdn.discordapp.com/avatars/${req.params.id}/${discordUser.avatar}`
-                                }
-                            }
-                        }
-                    );
+                    await global.db
+                        .collection("users")
+                        .updateOne({ _id: req.params.id }, { $set: identity });
                 }
 
                 user = await global.db

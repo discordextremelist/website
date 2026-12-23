@@ -30,29 +30,19 @@ export async function getFile(file: string) {
     return await global.redis?.hget(prefix, file);
 }
 
-export async function updateCache() {
-    for (const item of legalMarkdown) {
-        const file = readFileSync(
-            path.join(process.cwd() + `/assets/Markdown/${item}.md`)
-        );
-        await global.redis?.hmset(
-            prefix,
-            item,
-            renderMarkdown(file.toString())
-        );
-    }
+/** Cache the markdown at `file`, a path from the project's root, as HTML. */
+async function cacheFile(name: string, file: string) {
+    const markdown = readFileSync(path.join(process.cwd(), file)).toString();
+    await global.redis?.hmset(prefix, name, renderMarkdown(markdown));
+}
 
-    for (const locale of settings.website.locales.all) {
-        const file = readFileSync(
-            path.join(
-                process.cwd() +
-                    `/node_modules/del-i18n/website/files/${locale}/guidelines.md`
-            )
-        );
-        await global.redis?.hmset(
-            prefix,
+export async function updateCache() {
+    for (const item of legalMarkdown)
+        await cacheFile(item, `assets/Markdown/${item}.md`);
+
+    for (const locale of settings.website.locales.all)
+        await cacheFile(
             "guidelines-" + locale,
-            renderMarkdown(file.toString())
+            `node_modules/del-i18n/website/files/${locale}/guidelines.md`
         );
-    }
 }

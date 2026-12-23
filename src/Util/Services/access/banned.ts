@@ -32,7 +32,7 @@ export async function updateBanlist() {
             if (bans.size > 0)
                 await global.redis?.hmset(
                     "bans",
-                    ...bans.map((ban) => [ban.user.id, true])
+                    new Map(bans.map((ban) => [ban.user.id, "true"]))
                 );
         })
         .catch((e) => console.error(e));

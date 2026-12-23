@@ -25,7 +25,7 @@ import type { Request, Response } from "express";
 
 import path from "path";
 import session from "express-session";
-import RedisStore from "connect-redis";
+import { RedisStore } from "connect-redis";
 import createError from "http-errors";
 import passport from "passport";
 import logger from "morgan";
@@ -48,7 +48,7 @@ import { sitemapIndex, sitemapGenerator } from "./Util/Middleware/sitemap.ts";
 
 import i18n from "i18n";
 import { MongoClient } from "mongodb";
-import Redis from "ioredis";
+import { Redis, type RedisOptions } from "ioredis";
 import { hostname } from "os";
 
 import settings from "../settings.json" with { type: "json" };
@@ -110,7 +110,7 @@ MongoClient.connect(settings.secrets.mongo.uri)
 
         const { sentinels, name, host, port, db, passwd } =
             settings.secrets.redis;
-        const redisConfig: Redis.RedisOptions = {
+        const redisConfig: RedisOptions = {
             db,
             password: passwd,
             ...(sentinels.length > 0

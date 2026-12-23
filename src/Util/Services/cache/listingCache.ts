@@ -73,7 +73,7 @@ export class ListingCache<
         if (docs.length < 1) return;
         await global.redis?.hmset(
             this.name,
-            ...docs.map((doc) => [doc._id, JSON.stringify(doc)])
+            new Map(docs.map((doc) => [doc._id, JSON.stringify(doc)]))
         );
     }
 

@@ -53,7 +53,7 @@ export class MaskUser extends AuthedPathRoute<"get"> {
                 if (!user) {
                     // Someone who has never logged in: no OAuth token or
                     // flags yet, so the record isn't a full delUser.
-                    await global.db.collection<any>("users").insertOne(
+                    await global.db.collection("users").insertOne(
                         newUserRecord({
                             _id: req.params.id,
                             auth: {

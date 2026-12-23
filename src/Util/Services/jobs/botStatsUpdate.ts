@@ -56,7 +56,7 @@ export async function botStatsUpdate() {
         .findOne({ _id: "botStats" });
 
     if (!botStats) {
-        return await global.db.collection<any>("webOptions").insertOne({
+        return await global.db.collection("webOptions").insertOne({
             _id: "botStats",
             lastUpdate: Date.now()
         });

@@ -97,20 +97,15 @@ app.use("/upup.min.js", corsMiddleware);
 
 app.use(express.static(PUBLIC_DIR, { setHeaders: cacheAssets }));
 
-new Promise<void>((resolve, reject) => {
-    console.time("Mongo TTL");
-    MongoClient.connect(settings.secrets.mongo.uri, {}, (error, mongo) => {
-        if (error) return reject(error);
-        // mongo is always set when there's no error.
-        global.db = mongo!.db(settings.secrets.mongo.db);
+console.time("Mongo TTL");
+MongoClient.connect(settings.secrets.mongo.uri)
+    .then(async (mongo) => {
+        global.db = mongo.db(settings.secrets.mongo.db);
         console.log(
             "Mongo: Connection established! Released deadlock as a part of startup..."
         );
         console.timeEnd("Mongo TTL");
-        resolve();
-    });
-})
-    .then(async () => {
+
         await setup();
 
         const { sentinels, name, host, port, db, passwd } =

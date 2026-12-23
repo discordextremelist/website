@@ -18,23 +18,15 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import * as crypto from "crypto";
-import { ObjectId } from "mongodb";
 
 /** A new admin token for the user `id`. */
 function newAdminToken(id: string) {
     return "DELadminKey_" + crypto.randomBytes(16).toString("hex") + `-${id}`;
 }
 
-/**
- * Give the admin `id` a new token, with the fields in `extra`. `newId` makes
- * the _id for an admin who has no token yet.
- */
-async function saveNewToken(
-    id: string,
-    extra: { validUntil?: number } = {},
-    newId: () => unknown = () => id
-) {
-    const tokens = global.db.collection<any>("adminTokens");
+/** Give the admin `id` a new token, with the fields in `extra`. */
+async function saveNewToken(id: string, extra: { validUntil?: number } = {}) {
+    const tokens = global.db.collection("adminTokens");
     const current = await tokens.findOne({ _id: id });
     const fields = {
         token: newAdminToken(id),
@@ -44,7 +36,7 @@ async function saveNewToken(
 
     return current
         ? await tokens.updateOne({ _id: id }, { $set: fields })
-        : await tokens.insertOne({ _id: newId(), ...fields });
+        : await tokens.insertOne({ _id: id, ...fields });
 }
 
 export async function tokenResetAll() {
@@ -54,7 +46,7 @@ export async function tokenResetAll() {
         .toArray();
 
     const tokenRefreshing = await global.db
-        .collection<any>("webOptions")
+        .collection("webOptions")
         .findOne({ _id: "tokenRefreshing" });
 
     const refresh = {
@@ -64,7 +56,7 @@ export async function tokenResetAll() {
 
     if (!tokenRefreshing)
         return await global.db
-            .collection<any>("webOptions")
+            .collection("webOptions")
             .insertOne({ _id: "tokenRefreshing", ...refresh });
 
     if (tokenRefreshing.validUntil <= Date.now()) {
@@ -92,12 +84,11 @@ export async function tokenResetAll() {
     }
 }
 
-export const tokenReset = (id: string) =>
-    saveNewToken(id, {}, () => new ObjectId(id));
+export const tokenReset = (id: string) => saveNewToken(id);
 
 export async function verifyToken(id: string, token: string) {
     const adminToken = await global.db
-        .collection<any>("adminTokens")
+        .collection("adminTokens")
         .findOne({ _id: id });
     if (!adminToken) return false;
     return adminToken.token === token && adminToken._id === id;

@@ -17,7 +17,7 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { Db } from "mongodb";
+import type { Collection, Db, Document } from "mongodb";
 import { Redis } from "ioredis";
 import strings from "del-i18n/website/en-NZ.json" with { type: "json" };
 import express from "express";
@@ -38,11 +38,18 @@ type MissingMessage =
     | "page.bots.theme.useAutoAccent"
     | "page.bots.theme.useAutoAccent.details";
 
+/** The database. IDs are strings unless a collection's type says otherwise. */
+interface Database extends Omit<Db, "collection"> {
+    collection<T extends Document = { _id: string; [field: string]: any }>(
+        name: string
+    ): Collection<T>;
+}
+
 declare global {
     var redis: Redis;
     var announcement: announcement;
     var libs: library[];
-    var db: Db;
+    var db: Database;
     var env_prod: boolean;
 
     /** A request that has passed `auth` (or a rank check), so `user` is set */

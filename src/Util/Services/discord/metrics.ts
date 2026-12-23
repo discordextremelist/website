@@ -74,7 +74,7 @@ export async function postWebMetric(type: string) {
                     }
                 );
             } else {
-                await global.db.collection<any>("webOptions").insertOne({
+                await global.db.collection("webOptions").insertOne({
                     _id: "todaysGrowth",
                     count: 1,
                     lastPosted: Date.now()
@@ -114,7 +114,7 @@ export async function postTodaysGrowth() {
         .collection<botsAddedToday>("webOptions")
         .findOne({ _id: "todaysGrowth" });
     if (!todaysGrowth)
-        return await global.db.collection<any>("webOptions").insertOne({
+        return await global.db.collection("webOptions").insertOne({
             _id: "todaysGrowth",
             count: 0,
             lastPosted: Date.now()

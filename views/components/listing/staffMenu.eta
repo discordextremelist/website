@@ -1,0 +1,15 @@
+<%/* What staff can do to a server or template. Bots have their own menu. */%>
+<% const items = capture(() => { %>
+    <%~ component("menuItem", { href: `${it.path}/sync`, className: "has-text-success", icon: "fas fa-sync-alt", label: it.__("common.sync") }) %>
+    <% if (it.req.user?.db.rank.assistant) { %>
+        <%~ component("menuItem", { href: `${it.path}/edit`, className: "has-text-warning", icon: "fas fa-pencil", label: it.__("common.edit") }) %>
+    <% } %>
+    <% if (it.inReview) { %>
+        <%~ component("menuItem", { href: `${it.path}/approve`, className: "has-text-success", icon: "fas fa-check", label: it.__("common.staff.approve") }) %>
+        <%~ component("menuItem", { href: `${it.path}/decline`, className: "has-text-danger", icon: "fas fa-times", label: it.__("common.staff.decline") }) %>
+    <% } %>
+    <%~ component("menuItem", { href: `${it.path}/remove`, className: "has-text-danger", icon: "fas fa-trash", label: it.__("common.staff.remove") }) %>
+    <%~ component("menuItem", { copy: it.id, icon: "fas fa-copy", label: it.__("common.copyID") }) %>
+    <%~ component("menuItem", { copy: it.ownerId, icon: "fas fa-copy", label: it.__("common.copyOwnerID") }) %>
+<% }); %>
+<%~ component("dropdown", { className: "is-dark", icon: "fas fa-cogs", label: it.__("common.staffManagement"), items }) %>

@@ -1,0 +1,1 @@
+<script src="https://gist.github.com/dellybot/<%= it.id %>.js"></script>

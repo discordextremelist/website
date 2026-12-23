@@ -1,0 +1,47 @@
+<%
+    layout("/layouts/base", {});
+
+    const { __, siteStats } = it;
+    const user = it.req.user.db;
+    const { details, punishments } = user.staffTracking;
+    const ranks = /** @type {const} */ ({
+        admin: ["common.rank.admin", "fad fa-crown", "has-text-danger"],
+        assistant: ["common.rank.assistant", "fad fa-swords", "has-text-orange"],
+        mod: ["common.rank.mod", "fad fa-hammer-war", "has-text-success"]
+    });
+    const [rankLabel, rankIcon, rankColour] = ranks[user.rank.admin ? "admin" : user.rank.assistant ? "assistant" : "mod"];
+%>
+<%~ component("hero", { icon: "fad fa-cogs has-text-default fa-1x", title: it.title, subtitle: it.subtitle }) %>
+<div class="container">
+    <div class="section">
+        <p>
+            <img class="staff-avatar" src="<%= it.imageURL(user.avatar) %>.webp" alt="<%= __("common.img.avatar", user.fullUsername) %>" draggable="false" data-fallback>
+            &nbsp;
+            <span class="is-middle"><%= user.fullUsername %></span>
+            <span class="staff-separator">&nbsp;|&nbsp;</span>
+            <%~ component("icon", { icon: `${rankIcon} ${rankColour} fa-1x`, title: __(rankLabel), className: "is-small iconalign is-middle" }) %>
+            <span class="<%= rankColour %> is-middle"><%= __(rankLabel) %></span>
+        </p>
+        <br />
+        <%~ component("staff/stats", { title: __("page.staff.webStats"), stats: [
+            { name: __("page.staff.webStats.botCount"), value: siteStats.botCount },
+            { name: __("page.staff.webStats.serverCount"), value: siteStats.serverCount },
+            { name: __("page.staff.webStats.templateCount"), value: siteStats.templateCount },
+            { name: __("page.staff.webStats.userCount"), value: siteStats.userCount },
+            { name: __("page.staff.webStats.botCount.unapproved"), value: siteStats.unapprovedBots }
+        ] }) %>
+        <br />
+        <%~ component("staff/stats", { title: __("page.staff.me"), stats: [
+            { name: __("page.staff.me.standing"), value: details.standing },
+            { name: __("page.staff.me.strikes"), value: punishments.strikes.length },
+            { name: __("page.staff.me.warnings"), value: punishments.warnings.length },
+            { name: __("page.staff.me.onLeave"), value: __(details.away.status ? "common.yes" : "common.no") }
+        ] }) %>
+        <br />
+        <%~ component("staff/stats", { title: __("page.staff.manager.botStat"), stats: [
+            { name: __("page.staff.manager.botStat.thisWeek"), html: component("staff/handledBots", { user, range: "thisWeek" }) },
+            { name: __("page.staff.manager.botStat.previousWeek"), html: component("staff/handledBots", { user, range: "prevWeek" }) },
+            { name: __("page.staff.manager.botStat.allTime"), html: component("staff/handledBots", { user, range: "allTime" }) }
+        ] }) %>
+    </div>
+</div>

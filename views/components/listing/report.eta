@@ -1,0 +1,44 @@
+<%
+    const reasons = /** @type {const} */ ([
+        ["common.report.reason.nsfw", "NSFW Content", "fad fa-user-secret"],
+        ["common.report.reason.scam", "Scam or Fraud", "fad fa-hand-holding-dollar"],
+        ["common.report.reason.spam", "Spam", "fad fa-envelope-open-text"],
+        ...(it.bot ? /** @type {const} */ ([
+            ["page.bots.report.reason.apiAbuse", "API Abuse", "fad fa-code"],
+            ["page.bots.report.reason.clone", "Copycat / Clone", "fad fa-clone"],
+            ["page.bots.report.reason.unknownApplication", "Unknown Application on Invite", "fad fa-question-circle"]
+        ]) : /** @type {const} */ ([
+            ["common.report.reason.brokenLink", "Unknown Server or Template on Join", "fad fa-question-circle"]
+        ])),
+        ["common.report.reason.other", "Other", "fad fa-ellipsis"]
+    ]);
+%>
+<%/* Picking a reason swaps the first step for the second. */%>
+<div class="modal report" data-report-url="<%= it.url %>">
+    <div class="modal-background" data-close-modal></div>
+    <div class="modal-card" id="reportModalCard">
+        <header class="modal-card-head">
+            <p class="modal-card-title" id="reportModalTitle"><%= it.__("common.report.thing", it.name) %></p>
+        </header>
+        <section class="modal-card-body">
+            <div id="reportModalInner">
+                <div data-report-step="reason">
+                    <p><%= it.__("common.report.note") %></p>
+                    <br />
+                    <%~ component("buttons", { buttons: reasons.map(([label, reason, icon]) => ({ label: it.__(label), icon, className: "is-default is-fullwidth", attrs: { type: "button", "data-report-reason": reason } })) }) %>
+                </div>
+                <div class="field is-hidden" data-report-step="details">
+                    <label class="label" for="report_additionalInfo"><%= it.__("common.report.additionalInfo") %></label>
+                    <textarea id="report_additionalInfo" name="report_additionalInfo" class="textarea" placeholder="<%= it.__("common.report.additionalInfo.placeholder") %>"></textarea>
+                </div>
+            </div>
+        </section>
+        <footer class="modal-card-foot" id="reportModalFooter">
+            <div data-report-step="reason"><%= it.__("common.report.warning") %></div>
+            <%~ component("buttons", { className: "is-hidden", attrs: { "data-report-step": "details" }, buttons: [
+                { label: it.__("common.goback"), className: "is-dark", icon: "fas fa-circle-arrow-left", attrs: { type: "button", id: "resetReportButton" } },
+                { label: it.__("common.report"), className: "is-success", icon: "fas fa-check-circle", attrs: { type: "button", id: "doReportButton" } }
+            ] }) %>
+        </footer>
+    </div>
+</div>

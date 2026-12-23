@@ -1,0 +1,14 @@
+<section class="hero is-primary">
+    <div class="hero-body">
+        <br />
+        <div class="container has-text-centered">
+            <h1 class="title">
+                <%~ component("icon", { icon: it.icon, className: "is-medium iconalign" }) %>
+                <br />
+                <span><%= it.title %></span>
+            </h1>
+            <h2 class="subtitle"><% if (it.subtitleHTML) { %><%~ it.subtitleHTML %><% } else { %><%= it.subtitle %><% } %></h2>
+            <%~ it.extra %>
+        </div>
+    </div>
+</section>

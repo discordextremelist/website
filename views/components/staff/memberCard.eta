@@ -1,0 +1,100 @@
+<%
+    const { user } = it;
+    const { details, lastAccessed, lastLogin, punishments } = user.staffTracking;
+    const { warnings = [], strikes = [] } = punishments ?? {};
+    const manager = `${it.linkPrefix}/staff/staff-manager`;
+
+    const standings = /** @type {const} */ ({
+        Unmeasured: "unmeasured",
+        Good: "good",
+        Moderate: "moderate",
+        "Moderate-Bad": "moderateBad",
+        Bad: "bad"
+    });
+    const standing = Object.entries(standings).find(([name]) => name === details.standing)?.[1];
+
+    const lists = /** @type {const} */ ([
+        { name: "warningModal", colour: "warning", heading: "page.staff.manager.warnings.normal", items: warnings },
+        { name: "strikeModal", colour: "danger", heading: "page.staff.manager.strikes.normal", items: strikes }
+    ]);
+    const ranges = /** @type {const} */ ([
+        ["thisWeek", "page.staff.manager.botStat.thisWeek"],
+        ["prevWeek", "page.staff.manager.botStat.previousWeek"],
+        ["allTime", "page.staff.manager.botStat.allTime"]
+    ]);
+%>
+<% const modalLink = (/** @type {string} */ name, /** @type {string | number} */ label) => { %>
+    <a class="has-text-info" id="<%= name %>-<%= user._id %>" data-modal="<%= name %>-<%= user._id %>"><%= label %></a>
+<% }; %>
+<div class="column is-half" is-user-card>
+    <div class="box has-background-primary is-clipped is-full-height">
+        <article class="media">
+            <div class="media-left">
+                <figure class="image is-64x64">
+                    <img width="64" height="64" class="is-rounded" loading="lazy" src="<%= it.imageURL(user.avatar) %>.webp" alt="<%= it.__("common.img.avatar", user.fullUsername) %>" data-fallback>
+                </figure>
+            </div>
+            <div class="media-content is-clipped">
+                <div class="content">
+                    <p>
+                        <a href="<%= it.linkPrefix %>/users/<%= user._id %>" class="is-size-4 title has-text-default is-mobile">
+                            <span><%= user.fullUsername %></span>
+                        </a>
+                        <br />
+                        <% if (standing) { %><strong><%= it.__("page.staff.manager.standing") %></strong> <%= it.__(`page.staff.manager.${standing}`) %><% } %>
+                        <br />
+                        <strong><%= it.__("page.staff.manager.strikes") %></strong> <% modalLink("strikeModal", strikes.length); %>
+                        <br />
+                        <strong><%= it.__("page.staff.manager.warnings") %></strong> <% modalLink("warningModal", warnings.length); %>
+                        <br />
+                        <strong><%= it.__("page.staff.manager.onLeave") %></strong> <%= it.__(details.away.status ? "page.staff.manager.onLeave.yes" : "page.staff.manager.onLeave.no") %>
+                        <br />
+                        <br />
+                        <strong><%= it.__("page.staff.manager.lastLogin.time") %></strong> <%= it.formatDate(lastLogin) %>
+                        <br />
+                        <strong><%= it.__("page.staff.manager.lastAccess.time") %></strong> <%= it.formatDate(lastAccessed.time) %>
+                        <br />
+                        <strong><%= it.__("page.staff.manager.lastAccess.page") %></strong> <%= lastAccessed.page %>
+                        <br />
+                        <br />
+                        <% modalLink("botStat", it.__("page.staff.manager.viewBotStat")); %>
+                    </p>
+                </div>
+                <div class="content-footer">
+                    <%~ component("buttons", { buttons: [
+                        { href: `${manager}/away/${user._id}`, className: "is-default is-outlined", icon: "fas fa-lights-holiday", label: it.__("page.staff.manager.setAway") },
+                        { href: `${manager}/standing/${user._id}`, className: "is-default is-outlined", icon: "fas fa-star", label: it.__("page.staff.manager.setStanding") },
+                        { href: `${manager}/punish/warn/${user._id}`, className: "is-default is-outlined", icon: "fas fa-exclamation-triangle", label: it.__("page.staff.manager.warn") },
+                        { href: `${manager}/punish/strike/${user._id}`, className: "is-default is-outlined", icon: "fas fa-ban", label: it.__("page.staff.manager.strike") }
+                    ] }) %>
+                </div>
+            </div>
+        </article>
+    </div>
+</div>
+<% for (const { name, colour, heading, items } of lists) { %>
+    <%~ component("modal", {
+        name: `${name}-${user._id}`,
+        headClass: `is-${colour}`,
+        titleClass: `has-text-${colour}`,
+        bodyClass: `has-text-${colour}`,
+        title: it.__(heading),
+        closable: true,
+        body: items.map((punishment) => component("staff/punishment", { punishment, className: `is-${colour}` })).join("") || it.__("page.staff.manager.punish.nothingHere")
+    }) %>
+<% } %>
+<% const handled = capture(() => { %>
+    <% for (const [range, heading] of ranges) { %>
+        <h4 class="is-size-4"><%= it.__(heading) %></h4>
+        <%~ component("staff/handledBots", { user, range }) %>
+    <% } %>
+<% }); %>
+<%~ component("modal", {
+    name: `botStat-${user._id}`,
+    headClass: "is-info",
+    titleClass: "has-text-info",
+    bodyClass: "has-text-info",
+    title: it.__("page.staff.manager.botStat"),
+    closable: true,
+    body: handled
+}) %>

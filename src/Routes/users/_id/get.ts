@@ -29,6 +29,7 @@ import {
     userCache
 } from "../../../Util/Services/cache/caches.ts";
 import { renderStatus } from "../../../Util/Function/web/responses.ts";
+import { renderPage } from "../../../Util/Function/web/views.ts";
 
 export class GetUser extends PathRoute<"get"> {
     constructor() {
@@ -52,7 +53,7 @@ export class GetUser extends PathRoute<"get"> {
 
         const delUser = await userCache.find(req.params.id);
         if (!delUser)
-            return renderStatus(req, res, 404, res.__("common.error.user.404"));
+            return renderStatus(res, 404, res.__("common.error.user.404"));
 
         res.locals.premidPageInfo = res.__("premid.user", delUser.fullUsername);
 
@@ -66,13 +67,10 @@ export class GetUser extends PathRoute<"get"> {
         const ownBots = bots.filter(owned);
         const currentBots = ownBots.filter((bot) => !archived(bot));
 
-        res.locals.pageType.user = true;
-
-        res.render("templates/users/profile", {
+        renderPage(res, "users/profile", {
             title: res.__("page.users.profile.title", delUser.fullUsername),
             subtitle: delUser.profile.bio,
             userProfile: delUser,
-            req,
             userStatus: await discord.getStatus(delUser._id),
             userProfileIsBanned: await banned.check(delUser._id),
             botsOwner: currentBots.filter((bot) => !hidden(bot)),

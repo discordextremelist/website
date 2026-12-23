@@ -1,0 +1,11 @@
+<div class="field">
+    <%~ component("form/label", { label: it.label, note: it.note, details: it.details }) %>
+    <div class="control <%= it.icon ? "has-icons-left" : "" %>">
+        <div class="select is-rounded">
+            <select<%~ it.attributes({ id: it.id, name: it.name, required: it.required }) %>>
+                <%~ it.options %>
+            </select>
+        </div>
+        <% if (it.icon) { %><%~ component("icon", { icon: it.icon, className: "is-small is-left" }) %><% } %>
+    </div>
+</div>

@@ -1,0 +1,14 @@
+<% layout("/layouts/base", {}); %>
+<% const form = capture(() => { %>
+    <form method="POST">
+        <%~ component("button", { className: "is-success", icon: "fas fa-check-circle", label: "Start purge" }) %>
+    </form>
+<% }); %>
+<%~ component("hero", {
+    icon: "fad fa-archive has-text-default fa-1x",
+    title: it.title,
+    subtitle: it.usersPurged < 1
+        ? "To purge users inactive before January 1st, 2025. hit the green button. This needs to be run multiple times, 5k entries per run."
+        : `Success, ${it.usersPurged} users were purged from the database. Age > 30 days`,
+    extra: form
+}) %>

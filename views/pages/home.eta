@@ -1,0 +1,56 @@
+<%
+    layout("/layouts/base", {
+        breadcrumbs: [],
+        scripts: ["home"],
+        pageData: { home: { seizureWarning: it.__("page.home.seizureWarning") } }
+    });
+%>
+<%
+    const sections = /** @type {const} */ ([
+        {
+            cards: it.bots?.map((bot) => component("cards/bot", { bot })),
+            icon: "fad fa-robot",
+            heading: "common.bots.random",
+            missing: "common.error.fetchFail.bots",
+            iconId: "seizureMode"
+        },
+        {
+            cards: it.servers?.map((server) => component("cards/server", { server })),
+            icon: "fad fa-comments-alt fa-swap-opacity",
+            heading: "common.servers.random",
+            missing: "common.error.fetchFail.servers"
+        },
+        {
+            cards: it.templates?.map((template) => component("cards/template", { template })),
+            icon: "fad fa-clone",
+            heading: "common.templates.random",
+            missing: "common.error.fetchFail.templates"
+        }
+    ]);
+%>
+<section class="hero is-primary">
+    <div class="hero-body">
+        <br />
+        <div class="container has-text-centered">
+            <img id="delLogo" draggable="false" alt="DEL Logo" src="/img/logo-128px.webp" type="image/webp">
+            <h1 class="title is-clipped"><%= it.__("common.del") %></h1>
+            <h2 class="subtitle"><%= it.__("common.del.subtitle") %></h2>
+        </div>
+    </div>
+</section>
+<div class="container">
+    <% for (const { cards, icon, heading, missing, ...section } of sections) { %>
+        <div class="section">
+            <% if (cards?.length) { %>
+                <h2 class="is-size-3 has-text-centered has-text-default"<%~ it.attributes({ id: "iconId" in section && section.iconId }) %>>
+                    <%~ component("icon", { icon: `${icon} fa-1x`, className: "is-medium iconalign" }) %>
+                    <span><%= it.__(heading) %></span>
+                </h2>
+                <br />
+                <%~ component("cards", { cards }) %>
+            <% } else { %>
+                <h2 class="is-size-3"><%= it.__(missing) %></h2>
+            <% } %>
+        </div>
+    <% } %>
+</div>

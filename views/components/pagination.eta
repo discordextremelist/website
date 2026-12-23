@@ -1,0 +1,31 @@
+<%
+    const page = Number(it.page);
+    const url = (/** @type {number} */ number) => `${it.linkPrefix}/${it.path}${it.pageParam}${number}`;
+
+    /* The first three pages, or else the pages either side of this one. */
+    let shown = [1, 2, 3].filter((number) => number === 1 || number <= it.pages);
+    if (page > 3) shown = page === it.pages ? [page - 2, page - 1, page] : [page - 1, page, page + 1];
+%>
+<% const link = (/** @type {number} */ number) => { %>
+    <li>
+        <% if (number === page) { %>
+            <a class="pagination-link is-current" aria-label="<%= it.__("common.pagination.page", String(number)) %>" aria-current="page"><%= number %></a>
+        <% } else { %>
+            <a class="pagination-link" href="<%= url(number) %>" aria-label="<%= it.__("common.pagination.gotoPage", String(number)) %>"><%= number %></a>
+        <% } %>
+    </li>
+<% }; %>
+<% const ellipsis = () => { %>
+    <li>
+        <span class="pagination-ellipsis">&hellip;</span>
+    </li>
+<% }; %>
+<nav class="pagination is-centered" role="navigation" aria-label="pagination">
+    <a class="pagination-previous"<%~ it.attributes(page <= 1 ? { disabled: true } : { href: url(page - 1) }) %>><%= it.__("common.pagination.previous") %></a>
+    <a class="pagination-next"<%~ it.attributes(page >= it.pages ? { disabled: true } : { href: url(page + 1) }) %>><%= it.__("common.pagination.next") %></a>
+    <ul class="pagination-list">
+        <% if (page > 3) { link(1); ellipsis(); } %>
+        <% shown.forEach(link); %>
+        <% if (Math.max(...shown) < it.pages) { ellipsis(); link(it.pages); } %>
+    </ul>
+</nav>

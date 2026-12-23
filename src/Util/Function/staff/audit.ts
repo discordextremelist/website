@@ -70,6 +70,9 @@ const AUDIT_ICONS = {
     RESET_ANNOUNCEMENT: "far fa-shredder has-text-danger"
 } as const;
 
+/** The types the log can be filtered by. */
+export const AUDIT_TYPES = Object.keys(AUDIT_ICONS);
+
 /** How the staff audit log shows an entry's type: its name and icon. */
 export function parseAudit(__: Response["__"], auditType: string): auditType {
     // An own-property check, so a type like "toString" is still unknown.

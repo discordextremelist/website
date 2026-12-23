@@ -1,0 +1,110 @@
+<%
+    const user = it.req.user?.db;
+    const { linkPrefix } = it;
+%>
+<% const moreLinks = capture(() => { %>
+    <%~ component("nav/link", { href: it.discordServer, external: true, icon: "fab fa-discord", label: it.__("common.discord") }) %>
+    <%~ component("nav/link", { href: "https://github.com/discordextremelist/website", external: true, icon: "fab fa-github", label: it.__("common.nav.more.siteRepo") }) %>
+    <%~ component("nav/link", { href: `${linkPrefix}/about`, id: "navAbout", icon: "fad fa-info-circle", label: it.__("common.nav.more.about") }) %>
+    <%~ component("nav/link", { href: "https://status.discordextremelist.xyz", external: true, icon: "fad fa-thermometer-three-quarters", label: it.__("common.nav.more.status") }) %>
+    <%~ component("nav/link", { href: `${linkPrefix}/docs`, icon: "fad fa-books", label: it.__("common.nav.more.docs") }) %>
+    <hr class="navbar-divider">
+    <%~ component("nav/link", { href: `${linkPrefix}/terms`, icon: "fad fa-balance-scale", label: it.__("common.nav.more.terms") }) %>
+    <%~ component("nav/link", { href: `${linkPrefix}/privacy`, icon: "fad fa-user-secret", label: it.__("common.nav.more.privacy") }) %>
+    <%~ component("nav/link", { href: `${linkPrefix}/guidelines`, icon: "fad fa-book", label: it.__("common.nav.more.guidelines") }) %>
+<% }); %>
+<% const staffLinks = !user?.rank.mod ? undefined : capture(() => { %>
+    <%~ component("nav/link", { href: `${linkPrefix}/staff`, icon: "fad fa-house", label: it.__("page.staff.home") }) %>
+    <%~ component("nav/link", { href: `${linkPrefix}/staff/bot_queue`, icon: "fad fa-list-ul", label: it.__("page.staff.queue") }) %>
+    <%~ component("nav/link", { href: `${linkPrefix}/staff/server_queue`, icon: "fad fa-list-ul", label: it.__("page.staff.server_queue") }) %>
+    <%~ component("nav/link", { href: `${linkPrefix}/staff/invite_queue`, icon: "fad fa-list-ul", label: it.__("page.staff.invite_queue") }) %>
+    <% if (user.rank.assistant) { %>
+        <%~ component("nav/link", { href: `${linkPrefix}/staff/staff-manager`, icon: "fad fa-users-cog", label: it.__("page.staff.manager") }) %>
+        <%~ component("nav/link", { href: `${linkPrefix}/staff/audit`, icon: "fad fa-archive", label: it.__("page.staff.audit") }) %>
+        <%~ component("nav/link", { href: `${linkPrefix}/staff/announce`, icon: "fad fa-megaphone", label: it.__("page.staff.announcer") }) %>
+    <% } %>
+    <% if (user.rank.admin) { %>
+        <%~ component("nav/link", { href: `${linkPrefix}/staff/purge`, icon: "fad fa-shredder has-text-red", label: "Purge users", labelClass: "has-text-red" }) %>
+    <% } %>
+<% }); %>
+<noscript>
+    <div class="has-text-centered noscript-warning">
+        <%~ component("icon", { icon: "fas fa-exclamation-triangle" }) %>
+        <span><%= it.__("common.jsDisabled") %></span>
+    </div>
+</noscript>
+<% if (it.announcement.active === true) { %>
+    <% const { colour, foreground, message } = it.announcement; %>
+    <div id="announcementBody"<%~ it.attributes(colour === "preferred" ? { class: "has-background-default has-text-centered" } : { class: "has-text-centered", style: `background-color: ${colour}; color: ${foreground}` }) %>>
+        <%~ message %>
+    </div>
+<% } %>
+<nav class="navbar is-primary" role="navigation" aria-label="main navigation">
+    <div class="navbar-brand">
+        <% if (it.title !== it.__("common.home")) { %>
+            <a class="navbar-item" href="<%= linkPrefix %>" aria-hidden="true">
+                <img class="navbar-logo" width="28" height="28" alt="<%= it.__("common.nav.logoAlt") %>" src="/img/logo-64px.webp" draggable="false">
+            </a>
+        <% } %>
+
+        <a role="button" class="navbar-burger burger has-text-default" aria-label="menu" aria-expanded="false" data-target="navbar">
+            <span aria-hidden="true"></span>
+            <span aria-hidden="true"></span>
+            <span aria-hidden="true"></span>
+        </a>
+    </div>
+
+    <div id="navbar" class="navbar-menu">
+        <div class="navbar-start">
+            <%~ component("nav/link", { href: linkPrefix, icon: "fad fa-house fa-swap-opacity", label: it.__("common.home") }) %>
+            <%~ component("nav/link", { href: `${linkPrefix}/bots`, icon: "fad fa-robot", label: it.__("common.bots") }) %>
+            <%~ component("nav/link", { href: `${linkPrefix}/servers`, icon: "fad fa-comments-alt fa-swap-opacity", label: it.__("common.servers") }) %>
+            <%~ component("nav/link", { href: `${linkPrefix}/templates`, icon: "fad fa-clone", label: it.__("common.templates") }) %>
+            <%~ component("nav/link", { href: `${linkPrefix}/search`, icon: "fas fa-search", label: it.__("common.search") }) %>
+
+            <%~ component("nav/menu", { id: "moreDropdown", icon: "fad fa-sitemap", label: it.__("common.nav.more"), body: moreLinks }) %>
+        </div>
+
+        <div class="navbar-end">
+            <% if (staffLinks) { %>
+                <%~ component("nav/menu", { id: "moreDropdown", icon: "fad fa-cogs", label: it.__("common.nav.me.staffPanel"), labelId: "staffPanelDropdownTitle", body: staffLinks }) %>
+            <% } %>
+
+            <%~ component("nav/menu", { id: "localeDropdown", icon: "fad fa-language", label: it.__("common.nav.language"), labelId: "localeDropdownTitle", body: component("nav/languages", {}) }) %>
+
+            <% if (user) { %>
+                <div class="navbar-item has-dropdown is-hoverable">
+                    <div class="navbar-link" tabindex="0">
+                        <img class="navbar-avatar" width="28" height="28" src="<%= it.imageURL(user.avatar) %>.webp?size=64" alt="<%= user.fullUsername %>'s Discord Profile Picture" type="image/webp" draggable="false" data-fallback>
+                        <span class="is-middle">&nbsp; <%= user.fullUsername %> </span>
+                    </div>
+
+                    <div id="userDropdown" class="navbar-dropdown is-hidden-touch is-right">
+                        <%~ component("nav/link", { href: `${linkPrefix}/users/@me`, icon: "fad fa-user fa-swap-opacity", label: it.__("common.nav.me.profile") }) %>
+                        <%~ component("nav/link", { href: `${linkPrefix}/users/account/preferences`, icon: "fad fa-swatchbook", label: it.__("common.nav.me.preferences") }) %>
+                        <%~ component("nav/link", { href: `${linkPrefix}/users/account/data`, icon: "fad fa-database", label: it.__("common.nav.me.data") }) %>
+                        <hr class="navbar-divider">
+                        <%~ component("nav/link", { href: `${linkPrefix}/bots/submit`, icon: "fad fa-robot", label: it.__("common.nav.me.submitBot") }) %>
+                        <%~ component("nav/link", { href: `${linkPrefix}/servers/submit`, icon: "fad fa-comments-alt fa-swap-opacity", label: it.__("common.nav.me.submitServer") }) %>
+                        <%~ component("nav/link", { href: `${linkPrefix}/templates/submit`, id: "navTemplate", icon: "fad fa-clone", label: it.__("common.nav.me.submitTemplate") }) %>
+                        <% if (user.preferences.enableGames) { %>
+                            <hr class="navbar-divider">
+                            <%~ component("nav/link", { href: `${linkPrefix}/users/game/snake`, icon: "fad fa-snake", label: it.__("common.nav.me.playSnake") }) %>
+                            <%~ component("nav/link", { href: `${linkPrefix}/users/game/snake/leaderboard`, id: "navSnake", icon: "fad fa-podium-star", label: it.__("common.nav.me.snakeLB") }) %>
+                        <% } %>
+                        <%~ component("nav/link", { href: "/auth/logout", id: "logoutDropdown", className: "has-text-danger", icon: "fad fa-sign-out", label: it.__("common.logout") }) %>
+                    </div>
+                </div>
+            <% } else { %>
+                <%~ component("nav/link", { href: "/auth/login", className: "has-text-blurple is-hidden-desktop", icon: "fab fa-discord", label: it.__("common.login") }) %>
+            <% } %>
+            <div class="navbar-item buttons">
+                <% if (user) { %>
+                    <%~ component("button", { href: "/auth/logout", className: "is-danger", icon: "fad fa-sign-out", label: it.__("common.logout"), attrs: { id: "logoutButton" } }) %>
+                <% } else { %>
+                    <%~ component("button", { href: "/auth/login", className: `is-blurple ${it.hideLogin ? "is-hidden" : "is-hidden-touch"}`, icon: "fab fa-discord", label: it.__("common.login") }) %>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</nav>

@@ -1,0 +1,8 @@
+<img<%~ it.attributes({
+    class: it.status ? `image listing-avatar is-${it.status}` : "image listing-avatar",
+    title: it.title,
+    src: it.image,
+    alt: it.alt,
+    draggable: it.draggable === false && "false",
+    "data-fallback": true
+}) %>>

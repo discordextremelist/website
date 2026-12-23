@@ -1,0 +1,7 @@
+<div class="field">
+    <%~ component("form/label", { label: it.label, note: it.note, details: it.details }) %>
+    <div<%~ it.attributes({ id: it.id, class: `editorBackdrop code-editor${it.short ? " is-short" : ""}`, "data-editor-for": it.fieldId, "data-language": it.language }) %>></div>
+    <textarea hidden<%~ it.attributes({ name: it.name, id: it.fieldId }) %>>
+<%= it.value %></textarea>
+    <%~ it.after %>
+</div>

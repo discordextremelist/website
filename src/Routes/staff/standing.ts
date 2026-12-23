@@ -20,7 +20,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import { AuthedPathRoute } from "../route.ts";
 import type { Response } from "express";
 import * as permission from "../../Util/Middleware/permissions.ts";
-import * as functions from "../../Util/Function/web/viewHelpers.ts";
 import { variables } from "../../Util/Middleware/variables.ts";
 import { userExists } from "../../Util/Middleware/checks.ts";
 import { STANDINGS } from "../../Util/Function/staff/staff.ts";
@@ -40,23 +39,11 @@ export class GetStanding extends AuthedPathRoute<"get"> {
     }
 
     async handle(req: AuthedRequest, res: Response) {
-        renderMemberForm(
-            req,
-            res,
-            "standing",
-            {
-                premid: "premid.staff.staffManager.modifyStanding",
-                title: "page.staff.manager.setStanding",
-                subtitle: "page.staff.manager.setStanding.subtitle"
-            },
-            {
-                standings: Object.entries(STANDINGS).map(([_id, emoji]) => ({
-                    _id,
-                    display: res.__(emoji)
-                })),
-                functions
-            }
-        );
+        renderMemberForm(req, res, "standing", {
+            premid: "premid.staff.staffManager.modifyStanding",
+            title: "page.staff.manager.setStanding",
+            subtitle: "page.staff.manager.setStanding.subtitle"
+        });
     }
 }
 

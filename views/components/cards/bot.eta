@@ -1,0 +1,64 @@
+<%
+    const { bot, search, profile, queue } = it;
+    const bots = `${it.linkPrefix}/bots`;
+    const path = `${bots}/${bot._id}`;
+    const invite = (/** @type {string} */ scopes, /** @type {string} */ guild) =>
+        `https://discord.com/api/oauth2/authorize?client_id=${bot._id}&scope=${scopes}&guild_id=${guild}`;
+
+    const userId = it.req.user?.id;
+    const canEdit = profile && userId && "owner" in bot && (bot.owner.id === userId || bot.editors.includes(userId));
+
+    const view = { href: `${bots}/${bot.vanityUrl || bot._id}`, className: "is-default is-outlined", icon: "fas fa-eye", label: it.__("common.view") };
+    const inviteToTest = { href: invite("bot", it.guild.bot), external: true, className: "is-link is-outlined", icon: "fas fa-shield-alt", label: it.__("page.bots.invite.bot") };
+
+    /** @type {import("../../types.ts").Components["buttons"]["buttons"]} */
+    let buttons;
+    if (bot.status.archived)
+        buttons = [view, { href: `${path}/resubmit`, className: "is-default is-outlined", icon: "fas fa-redo-alt", label: it.__("common.resubmit") }];
+    else if (search)
+        buttons = [{ ...view, icon: "fas fa-robot", label: it.__("common.view.bot") }];
+    else if (queue === "review")
+        buttons = [
+            view,
+            { href: invite(it.parseScopes(bot.scopes), it.guild.staff), external: true, className: "is-orange is-outlined", icon: "fas fa-vial", label: it.__("page.bots.invite.staff") },
+            inviteToTest,
+            { href: `${path}/approve`, className: "is-success is-outlined", icon: "fas fa-check", label: it.__("common.staff.approve") },
+            { href: `${path}/decline`, className: "is-danger is-outlined", icon: "fas fa-times", label: it.__("common.staff.decline") }
+        ];
+    else if (queue === "invite") buttons = [view, inviteToTest];
+    else
+        buttons = [
+            view,
+            canEdit && { href: `${path}/edit`, className: "is-warning is-outlined", icon: "fas fa-pencil", label: it.__("common.edit") },
+            { href: bot.links.invite, className: "is-blurple is-outlined", icon: "fas fa-plus", label: it.__("common.invite") }
+        ];
+
+    const submitted = queue === "review" ? bot.date?.submitted : undefined;
+%>
+<% const added = !submitted ? undefined : capture(() => { %>
+    <%
+        const date = new Date(submitted);
+        const two = (/** @type {number} */ number) => String(number).padStart(2, "0");
+        const time = `${two(date.getUTCHours())}:${two(date.getUTCMinutes())}`;
+        const day = `${two(date.getUTCDate())} ${date.toLocaleString("default", { month: "short" })} ${date.getUTCFullYear()}`;
+        const daysWaiting = Math.floor((Date.now() - submitted) / (1000 * 60 * 60 * 24));
+    %>
+    <div class="control pb-4">
+        <div class="tags has-addons">
+            <span class="tag is-dark"><%= it.__("page.staff.queue.addedAtTime") %></span>
+            <span class="tag <%= daysWaiting < 7 ? "is-success" : daysWaiting < 14 ? "is-warning" : "is-danger" %>"><%= time %> (UTC), <%= day %></span>
+        </div>
+    </div>
+<% }); %>
+<%~ component("cards/listing", {
+    kind: "bot",
+    name: bot.name,
+    description: bot.shortDesc,
+    image: it.botImageURL(bot),
+    alt: it.__("common.img.avatar", bot.name),
+    imageClass: bot.labels?.nsfw ? "nsfw" : "",
+    badges: component("bots/badges", { bot }),
+    half: queue === "review",
+    extra: added,
+    buttons
+}) %>

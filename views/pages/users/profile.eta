@@ -1,0 +1,149 @@
+<%
+    const { userProfile, userProfileIsBanned: banned, userStatus, req, __, linkPrefix } = it;
+    const { rank, profile, avatar } = userProfile;
+    const { links } = profile;
+    const viewer = req.user?.db;
+    const isSelf = req.user?.id === userProfile._id;
+    const isMod = !!viewer?.rank.mod;
+    const image = it.imageURL(avatar);
+
+    const statuses = { online: "page.users.status.online", idle: "page.users.status.idle", dnd: "page.users.status.dnd", offline: "page.users.status.offline" };
+    const ranks = /** @type {const} */ ([
+        [rank.premium, "common.rank.donator", "fas fa-heart has-text-red"],
+        [rank.covid, "common.rank.covid", "fad fa-shield-virus has-text-magenta"],
+        [rank.tester, "common.rank.tester", "fad fa-vial has-text-link"],
+        [rank.translator, "common.rank.translator", "fad fa-globe has-text-info"],
+        [rank.mod, "common.rank.mod", "fad fa-hammer-war has-text-success"],
+        [rank.assistant, "common.rank.assistant", "fad fa-swords has-text-orange"],
+        [rank.admin, "common.rank.admin", "fad fa-crown has-text-danger"]
+    ]);
+    const badges = banned ? /** @type {const} */ ([[true, "common.rank.banned", "fad fa-ban has-text-danger"]]) : ranks;
+    const socials = [
+        links.website && { href: links.website, className: "is-link", icon: "fas fa-globe", label: __("common.website") },
+        links.twitter && { href: `https://x.com/@${links.twitter}`, className: "is-white", icon: "fab fa-x-twitter", label: `@${links.twitter}` },
+        links.instagram && { href: `https://instagram.com/${links.instagram}`, className: "is-magenta", icon: "fab fa-instagram", label: `@${links.instagram}` },
+        links.snapchat && { href: `https://www.snapchat.com/add/${links.snapchat}`, className: "is-warning", icon: "fab fa-snapchat-ghost", label: `@${links.snapchat}` },
+        links.gitlab && { href: `https://gitlab.com/${links.gitlab}`, className: "is-orange", icon: "fab fa-gitlab", label: `@${links.gitlab}` },
+        links.github && { href: `https://github.com/${links.github}`, className: "is-dark", icon: "fab fa-github", label: `@${links.github}` }
+    ];
+
+    const cards = {
+        owned: it.botsOwner.map((bot) => component("cards/bot", { bot, profile: true })),
+        edited: it.botsEditor.map((bot) => component("cards/bot", { bot, profile: true })),
+        servers: it.serversOwner.map((server) => component("cards/server", { server, profile: true })),
+        templates: it.templatesOwner.map((template) => component("cards/template", { template, profile: true })),
+        hidden: it.hiddenBots.map((bot) => component("cards/bot", { bot })),
+        archived: it.archivedBots.map((bot) => component("cards/bot", { bot }))
+    };
+%>
+<% const head = capture(() => { %>
+    <% if (rank.premium || rank.mod) { %><style><%= profile.css %></style><% } %>
+    <% if (isMod) { %><%~ component("head/listing", { toasts: true }) %><% } %>
+<% }); %>
+<%
+    layout("/layouts/base", {
+        breadcrumbs: [["User", "/users"], [userProfile.fullUsername, `/users/${userProfile._id}`]],
+        about: { image },
+        head,
+        scripts: ["account"]
+    });
+%>
+<% const body = capture(() => { %>
+    <%~ component("listing/name", {
+        id: "userName",
+        name: userProfile.fullUsername,
+        badges: badges.map(([shown, title, icon]) => shown ? component("badge", { title: __(title), icon, large: true }) : "").join(""),
+        /* Admins' bios can have HTML in them. */
+        subtitleHTML: !banned && rank.admin ? profile.bio : undefined,
+        subtitle: banned || rank.admin ? undefined : profile.bio || __("page.users.bio.nil")
+    }) %>
+    <% if (!banned || isMod) { %>
+        <% if (isSelf || isMod) { %>
+            <% const manage = capture(() => { %>
+                <% if (isSelf) { %>
+                    <%~ component("listing/ownerButtons", { path: `${linkPrefix}/users/${userProfile._id}`, editPath: `${linkPrefix}/users/profile/@me/edit` }) %>
+                <% } %>
+                <% if (isMod) { %>
+                    <% const items = capture(() => { %>
+                        <%~ component("menuItem", { href: `${linkPrefix}/users/${userProfile._id}/sync`, className: "has-text-success", icon: "fas fa-sync-alt", label: __("common.sync") }) %>
+                        <% if (viewer?.rank.assistant) { %>
+                            <%~ component("menuItem", { href: `${linkPrefix}/users/profile/${userProfile._id}/edit`, className: "has-text-warning", icon: "fas fa-pen", label: __("common.edit") }) %>
+                            <%~ component("menuItem", { href: `${linkPrefix}/users/${userProfile._id}/rank`, className: "has-text-orange", icon: "fas fa-crown", label: __("page.users.modifyRank") }) %>
+                        <% } %>
+                        <% if (viewer?.rank.admin) { %>
+                            <%~ component("menuItem", { className: "has-text-red", icon: "fas fa-shredder", label: __("page.account.admin.delete.user.confirm"), attrs: { "data-modal": "deleteModal" } }) %>
+                        <% } %>
+                        <%~ component("menuItem", { copy: userProfile._id, icon: "fas fa-copy", label: __("common.copyID") }) %>
+                    <% }); %>
+                    <%~ component("dropdown", { className: "is-dark", icon: "fas fa-cogs", label: __("common.staffManagement"), items }) %>
+                <% } %>
+            <% }); %>
+            <%~ component("listing/row", { kind: "buttons", body: manage }) %>
+        <% } %>
+        <%~ component("listing/row", {
+            kind: "buttons",
+            body: socials.map((button) => button ? component("button", { ...button, external: true, mirrored: true }) : "").join("")
+        }) %>
+        <%~ component("listing/row", {
+            kind: "tags",
+            body: component("tag", { name: __("page.users.snakeHS"), colour: "is-default", value: userProfile.game.snakes.maxScore })
+        }) %>
+    <% } %>
+<% }); %>
+<% const section = (/** @type {"h2" | "h3"} */ tag, /** @type {string} */ heading, /** @type {string[]} */ cards, /** @type {string | undefined} */ id) => { %>
+    <br />
+    <<%= tag %><%~ it.attributes({ id }) %> class="is-size-4 has-text-centered"><%= heading %></<%= tag %>>
+    <br />
+    <%~ component("cards", { cards }) %>
+<% }; %>
+<%~ component("listing/hero", {
+    className: "is-accent-tags",
+    avatar: {
+        image: `${image}.${avatar.hash?.startsWith("a_") ? "gif" : "webp"}?size=256`,
+        alt: `${userProfile.fullUsername}'s Avatar`,
+        status: userStatus,
+        title: userStatus in statuses ? __(/** @type {import("../../types.ts").Label} */ (statuses[/** @type {keyof typeof statuses} */ (userStatus)])) : undefined
+    },
+    body
+}) %>
+<div class="container">
+    <div class="section">
+        <% if (banned && !isMod) { %>
+            <h2 class="is-size-4 has-text-centered"><%= __("common.unavailable") %></h2>
+        <% } else if (![cards.owned, cards.edited, cards.servers, cards.templates].some(({ length }) => length)) { %>
+            <h2 class="is-size-4 has-text-centered"><%= __("page.users.listings.nil") %></h2>
+        <% } else { %>
+            <% if (cards.owned.length || cards.edited.length) { %>
+                <h2 class="is-size-3 has-text-centered"><%= __("common.bots") %></h2>
+                <% if (cards.owned.length) section("h3", __("common.owner"), cards.owned); %>
+                <% if (cards.edited.length) section("h3", __("common.editor"), cards.edited); %>
+            <% } %>
+            <br />
+            <% if (cards.servers.length) { %>
+                <h2 class="is-size-3 has-text-centered"><%= __("common.servers") %></h2>
+                <br />
+                <%~ component("cards", { cards: cards.servers }) %>
+            <% } %>
+            <br />
+            <% if (cards.templates.length) { %>
+                <h2 class="is-size-3 has-text-centered"><%= __("common.templates") %></h2>
+                <br />
+                <%~ component("cards", { cards: cards.templates }) %>
+            <% } %>
+        <% } %>
+        <% if (isSelf || isMod) { %>
+            <% if (cards.hidden.length) section("h2", __("page.users.listings.hiddenBots"), cards.hidden, "hidden-bots"); %>
+            <% if (cards.archived.length) section("h2", __("page.users.listings.archivedBots"), cards.archived, "archived-bots"); %>
+        <% } %>
+    </div>
+</div>
+<% if (viewer?.rank.admin) { %>
+    <%~ component("users/deleteModal", {
+        title: __("page.account.admin.delete.user.pre.confirm"),
+        warning: __("page.account.admin.delete.user.text"),
+        action: `${linkPrefix}/users/account/data/${userProfile._id}/delete`,
+        username: userProfile.fullUsername,
+        placeholder: userProfile.fullUsername,
+        submit: __("page.account.admin.delete.user.confirm")
+    }) %>
+<% } %>

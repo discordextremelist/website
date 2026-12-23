@@ -22,6 +22,7 @@ import { PathRoute } from "../route.ts";
 import { templateCache } from "../../Util/Services/cache/caches.ts";
 import { variables } from "../../Util/Middleware/variables.ts";
 import { paginate } from "../../Util/Function/common/array.ts";
+import { renderPage } from "../../Util/Function/web/views.ts";
 
 /** The template list. */
 export class GetTemplates extends PathRoute<"get"> {
@@ -32,15 +33,15 @@ export class GetTemplates extends PathRoute<"get"> {
     async handle(req: Request, res: Response) {
         res.locals.premidPageInfo = res.__("premid.templates");
 
-        const templates = await templateCache.getAll();
-        const { shown, pagination } = paginate(req, templates);
+        const { shown, pagination } = paginate(
+            req,
+            await templateCache.getAll()
+        );
 
-        res.render("templates/serverTemplates/index", {
+        renderPage(res, "templates/list", {
             title: res.__("common.templates.discord"),
             subtitle: res.__("common.templates.subtitle"),
-            req,
-            templates,
-            templatesPgArr: shown,
+            templates: shown,
             ...pagination
         });
     }

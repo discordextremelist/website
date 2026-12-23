@@ -1,0 +1,67 @@
+<%
+    const { server, req, __ } = it;
+    const { links } = server;
+    const user = req.user;
+    const isOwner = user?.id === server.owner.id;
+    const path = `${it.linkPrefix}/servers/${server._id}`;
+    const inReview = !!server.status?.reviewRequired;
+    const icon = it.imageURL(server.icon);
+
+    layout("/layouts/base", {
+        breadcrumbs: [["Servers", "/servers"], [server.name, `/servers/${server._id}`]],
+        about: { image: icon, path: `/servers/${server._id}`, author: it.serverOwner?.fullUsername ?? "Unknown" },
+        head: component("head/listing", { toasts: !!user }),
+        scripts: ["listing"],
+        pageData: { server: { inviteCode: server.inviteCode, locale: req.locale } }
+    });
+%>
+<% const body = capture(() => { %>
+    <%~ component("listing/name", {
+        id: "serverName",
+        name: server.name,
+        badges: inReview ? component("badge", { title: __("common.rank.reviewRequired"), icon: "fad fa-exclamation-triangle has-text-danger", large: true }) : "",
+        subtitle: server.shortDesc
+    }) %>
+    <%~ component("listing/manage", { id: server._id, ownerId: server.owner.id, path, inReview }) %>
+    <% const buttons = capture(() => { %>
+        <%~ component("button", { href: links.invite, external: true, mirrored: true, className: "is-info", icon: "fas fa-users-medical", label: __("common.join") }) %>
+        <% if (links.website) { %>
+            <%~ component("button", { href: links.website, external: true, mirrored: true, className: "is-link", icon: "fas fa-globe", label: __("common.website") }) %>
+        <% } %>
+        <% if (links.donation) { %>
+            <%~ component("button", { href: links.donation, external: true, mirrored: true, className: "is-success", icon: "fas fa-dollar-sign", label: __("common.donate") }) %>
+        <% } %>
+        <% if (user && !isOwner) { %><%~ component("listing/reportButton", {}) %><% } %>
+    <% }); %>
+    <%~ component("listing/row", { kind: "buttons", body: buttons }) %>
+    <% const details = capture(() => { %>
+        <%~ component("tag", { name: __("common.listingOwner"), colour: "is-link", html: component("userLink", { id: server.owner.id, name: it.serverOwner?.fullUsername }) }) %>
+        <% if (server.counts) { %>
+            <%~ component("tag", { id: "members", name: __("common.members"), colour: "is-info", value: server.counts.members.toLocaleString(req.locale) }) %>
+            <%~ component("tag", { id: "online", name: __("common.online"), colour: "is-success", value: server.counts.online.toLocaleString(req.locale) }) %>
+        <% } %>
+    <% }); %>
+    <%~ component("listing/row", { kind: "tags", body: details }) %>
+    <%~ component("communityTags", { tags: server.tags }) %>
+<% }); %>
+<%~ component("listing/hero", {
+    avatar: { image: `${icon}.webp?size=512`, title: `${server.name}'s Icon'`, alt: `${server.name}'s Icon`, draggable: false },
+    body
+}) %>
+<div class="container is-clipped">
+    <% if (user?.db.preferences.experiments && server.previewChannel) { %>
+        <div class="mt-5 mx-5">
+            <widgetbot server="<%= server._id %>" channel="<%= server.previewChannel %>" width="100%" height="600"></widgetbot>
+            <script src="https://cdn.jsdelivr.net/npm/@widgetbot/html-embed"></script>
+        </div>
+    <% } %>
+    <div id="content" class="section content is-pre-wrap"><%~ it.longDesc || __("common.unavailable.longDesc") %></div>
+</div>
+<% if (isOwner) { %>
+    <%~ component("listing/deleteModal", {
+        warning: __("page.servers.warning.delete"),
+        buttons: [{ href: `${path}/delete`, className: "is-success", icon: "fas fa-check-circle", label: __("common.delete") }]
+    }) %>
+<% } else if (user) { %>
+    <%~ component("listing/report", { name: server.name, url: `${path}/report` }) %>
+<% } %>

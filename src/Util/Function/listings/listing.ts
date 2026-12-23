@@ -19,6 +19,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 // Checks shared by bot, server and template listings.
 
+import { COMMUNITY_TAGS } from "./tags.ts";
 import { URL } from "url";
 import type { Response } from "express";
 import { type DiscordAPIError, OAuth2Scopes } from "discord.js";
@@ -118,14 +119,14 @@ export function invalidLinkErrors(
         .map((field) => res.__(LINK_ERRORS[field]));
 }
 
-/** The names of the ticked checkboxes, in `names`' order. */
+/** The names of the ticked checkboxes, in `tags`' order. */
 export const tickedNames = (
     body: Record<string, unknown>,
-    names: Record<string, string>
+    tags: Record<string, { name: string }>
 ): string[] =>
-    Object.entries(names)
+    Object.entries(tags)
         .filter(([field]) => body[field] === true)
-        .map(([, name]) => name);
+        .map(([, { name }]) => name);
 
 /** Validation messages for a listing's short description. */
 export function shortDescriptionErrors(
@@ -190,16 +191,4 @@ export async function widgetTargetErrors(
  * listing form. Servers add a few more of their own (see tagHandler).
  */
 export const communityTags = (body: Record<string, unknown>): string[] =>
-    tickedNames(body, {
-        gaming: "Gaming",
-        music: "Music",
-        mediaEntertain: "Media & Entertainment",
-        createArts: "Creative Arts",
-        sciTech: "Science & Tech",
-        edu: "Education",
-        fashBeaut: "Fashion & Beauty",
-        relIdentity: "Relationships & Identity",
-        travelCuis: "Travel & Food",
-        fitHealth: "Fitness & Health",
-        finance: "Finance"
-    });
+    tickedNames(body, COMMUNITY_TAGS);

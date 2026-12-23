@@ -1,0 +1,13 @@
+<% if (it.tags?.length) { %>
+    <%~ component("listing/row", {
+        kind: "tags",
+        body: Object.values(it.SERVER_TAGS)
+            .filter(({ name }) => it.tags.includes(name))
+            .map(({ name, label, colour }) => component("labelTag", {
+                label: it.__(label),
+                icon: "fas fa-tag",
+                className: name === "LGBT" ? "is-white is-pride-pastel" : `is-${colour}`
+            }))
+            .join("")
+    }) %>
+<% } %>

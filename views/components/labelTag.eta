@@ -1,0 +1,11 @@
+<%
+    const tag = it.href ? "a" : "p";
+    const icon = component("icon", { icon: it.icon });
+%>
+<div class="control">
+    <<%= tag %><%~ it.attributes({ class: `tag ${it.className}`, href: it.href }) %>>
+        <% if (!it.rtl) { %><%~ icon %><% } %>
+        <span><%= it.label %></span>
+        <% if (it.rtl) { %><%~ icon %><% } %>
+    </<%= tag %>>
+</div>

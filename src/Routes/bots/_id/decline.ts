@@ -17,7 +17,6 @@ import { updateRecord } from "../../../Util/Function/common/records.ts";
 const notInQueue = (req: AuthedRequest, res: e.Response) =>
     refuseIf(
         req.attached.bot!.status.approved === true,
-        req,
         res,
         "common.error.bot.notInQueue"
     );

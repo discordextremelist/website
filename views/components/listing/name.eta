@@ -1,0 +1,20 @@
+<%/* On a phone the name goes under the badges, instead of before them. */%>
+<%
+    const centred = it.mobile ? "has-text-centered" : "";
+    const badges = it.badges?.trim();
+%>
+<h1 class="is-size-1 <%= centred %>">
+    <% if (it.phone) { %>
+        <% if (badges) { %>
+            <%~ badges %>
+            <br />
+        <% } %>
+        <span id="<%= it.id %>"><%= it.name %></span>
+    <% } else { %>
+        <span id="<%= it.id %>"><%= it.name %></span>
+        <%~ badges %>
+    <% } %>
+</h1>
+<% if (it.subtitle || it.subtitleHTML) { %>
+    <h2 class="subtitle <%= centred %>"><% if (it.subtitleHTML) { %><%~ it.subtitleHTML %><% } else { %><%= it.subtitle %><% } %></h2>
+<% } %>

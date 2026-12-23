@@ -1,0 +1,11 @@
+<% layout("/layouts/base", { scripts: ["snake"] }); %>
+<%~ component("hero", {
+    icon: it.type === "Error" ? "fad fa-exclamation has-text-danger fa-1x" : "fad fa-check has-text-success fa-1x",
+    title: `${it.title} (${it.status})`,
+    subtitle: it.subtitle
+}) %>
+<div class="container">
+    <div class="section has-text-centered">
+        <%~ component("snake", {}) %>
+    </div>
+</div>

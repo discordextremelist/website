@@ -25,7 +25,6 @@ import {
     templateExists,
     templateExistsJson
 } from "../../../Util/Middleware/checks.ts";
-import { sanitizeMinimalHtmlEscaped } from "../../../Util/Function/web/sanitize.ts";
 import { logListingEvent } from "../../../Util/Function/listings/websiteLog.ts";
 import { communityTags } from "../../../Util/Function/listings/listing.ts";
 import {
@@ -38,6 +37,7 @@ import {
     editedTemplateFields
 } from "../../../Util/Function/templates/templateRecords.ts";
 import { updateRecord } from "../../../Util/Function/common/records.ts";
+import { renderPage } from "../../../Util/Function/web/views.ts";
 
 export class GetEditTemplate extends AuthedPathRoute<"get"> {
     constructor() {
@@ -60,14 +60,10 @@ export class GetEditTemplate extends AuthedPathRoute<"get"> {
             template.name
         );
 
-        const clean = sanitizeMinimalHtmlEscaped(template.longDesc);
-
-        res.render("templates/serverTemplates/edit", {
+        renderPage(res, "templates/form", {
             title: res.__("page.templates.edit.title"),
             subtitle: res.__("page.templates.edit.subtitle", template.name),
-            req,
-            template,
-            longDesc: clean
+            template
         });
     }
 }

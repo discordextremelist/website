@@ -1,0 +1,51 @@
+<%
+    const { __, template, linkPrefix } = it;
+    const required = { text: "*", colour: "has-text-danger" };
+
+    layout("/layouts/base", {
+        head: component("head/editor", { sanitizer: true }),
+        scripts: ["inviteForm"],
+        pageData: {
+            editor: { theme: it.monacoTheme },
+            inviteForm: template ? undefined : {
+                kind: "template",
+                messages: {
+                    invalid: __("common.error.template.arr.invite.invalid"),
+                    tooLong: __("common.error.template.arr.invite.tooLong"),
+                    isLink: __("common.error.template.arr.invite.dnew"),
+                    conflict: __("common.error.template.conflict")
+                }
+            }
+        }
+    });
+%>
+<% const body = capture(() => { %>
+    <%~ component("form/heading", { text: __("page.form.category.generalInfo") }) %>
+    <%~ component("form/code", {
+        id: "form_useCode",
+        name: "code",
+        label: __("page.templates.code"),
+        note: required,
+        prefix: "https://discord.new/",
+        value: template?._id,
+        placeholder: "aUe6qZZgnhGh",
+        after: template ? "" : '<p id="codeName" class="is-size-7 has-text-default has-space-above"></p>'
+    }) %>
+    <br />
+    <%~ component("form/communityTags", { tags: it.COMMUNITY_TAGS, selected: template?.tags }) %>
+    <br />
+    <br />
+    <%~ component("form/heading", { text: __("page.form.category.descriptions") }) %>
+    <%~ component("form/input", { id: "form_shortDescription", name: "shortDescription", label: __("page.templates.shortDesc"), note: required, icon: "fas fa-comment-dots", value: template?.shortDesc, placeholder: __("page.templates.shortDesc.placeholder"), attrs: { required: true, maxlength: 200 } }) %>
+    <br />
+    <%~ component("form/longDescription", { label: __("page.templates.longDesc"), basic: true, optional: true, value: template?.longDesc }) %>
+    <br />
+<% }); %>
+<%~ component("hero", { icon: `${template ? "fad fa-pen" : "fas fa-plus"} has-text-default`, title: it.title, subtitle: it.subtitle }) %>
+<%~ component("form/listing", {
+    action: template ? `${linkPrefix}/templates/${template._id}/edit` : `${linkPrefix}/templates/submit`,
+    cancelURL: template ? `${linkPrefix}/templates/${template._id}` : `${linkPrefix}/users/@me`,
+    listings: "/templates",
+    listing: template?._id,
+    body
+}) %>

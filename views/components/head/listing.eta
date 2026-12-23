@@ -1,0 +1,5 @@
+<link href="<%= it.asset("/css/listing.css") %>" media="screen, print" rel="stylesheet">
+<% if (it.toasts) { %>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.5.2/animate.min.css" integrity="sha384-OHBBOqpYHNsIqQy8hL1U+8OXf9hH6QRxi0+EODezv82DfnZoV7qoHAZDwMwEJvSw" crossorigin="anonymous">
+    <script src="/js/bulma-toast.min.js" defer></script>
+<% } %>

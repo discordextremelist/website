@@ -22,6 +22,7 @@ import { PathRoute } from "../route.ts";
 import { serverCache } from "../../Util/Services/cache/caches.ts";
 import { variables } from "../../Util/Middleware/variables.ts";
 import { paginate } from "../../Util/Function/common/array.ts";
+import { renderPage } from "../../Util/Function/web/views.ts";
 
 /** The server list. */
 export class GetServers extends PathRoute<"get"> {
@@ -37,12 +38,10 @@ export class GetServers extends PathRoute<"get"> {
             ({ status }) => status && !status.reviewRequired
         );
 
-        res.render("templates/servers/index", {
+        renderPage(res, "servers/list", {
             title: res.__("common.servers.discord"),
             subtitle: res.__("common.servers.subtitle"),
-            req,
             servers,
-            serversPgArr: servers,
             ...pagination
         });
     }

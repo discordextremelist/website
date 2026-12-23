@@ -1,0 +1,57 @@
+<%
+    const { __, linkPrefix } = it;
+    const { fullUsername } = it.req.user.db;
+    layout("/layouts/base", { scripts: ["account"] });
+%>
+<% const requested = component("button", { href: "", className: "is-dark", icon: "fas fa-ban", label: __("page.account.data.download.button.disabled"), attrs: { disabled: true } }); %>
+<%~ component("hero", {
+    icon: "fad fa-database has-text-default fa-1x",
+    title: it.title,
+    subtitle: it.subtitle,
+    extra: component("buttons", { className: "is-centered", buttons: [
+        { href: `${linkPrefix}/privacy/`, className: "is-default", icon: "fas fa-user-secret", label: __("common.nav.more.privacy") }
+    ] })
+}) %>
+<div class="container">
+    <div class="section">
+        <h3 class="is-size-3 has-text-warning"><%= __("page.account.data.download") %></h3>
+        <p><%= __("page.account.data.download.details.0") %></p>
+        <div class="content pt-4">
+            <ul>
+                <li><%= __("page.account.data.download.details.1") %></li>
+                <li><%= __("page.account.data.download.details.2") %></li>
+                <li><%= __("page.account.data.download.details.3") %></li>
+            </ul>
+        </div>
+        <div class="buttons">
+            <% if (it.dataRequestTimeout) { %>
+                <%~ requested %>
+            <% } else { %>
+                <%~ component("button", {
+                    href: `${linkPrefix}/users/account/data/request`,
+                    className: "is-warning",
+                    icon: "fas fa-download",
+                    label: __("page.account.data.download"),
+                    attrs: { id: "dataRequest", target: "_blank" }
+                }) %>
+                <template id="dataRequested"><%~ requested %></template>
+            <% } %>
+        </div>
+        <br />
+        <h3 class="is-size-3 has-text-danger"><%= __("page.account.data.delete") %></h3>
+        <p><%= __("page.account.data.delete.details") %></p>
+        <br />
+        <div class="buttons">
+            <%~ component("button", { className: "is-danger", icon: "fas fa-shredder", label: __("page.account.data.delete"), attrs: { "data-modal": "deleteModal" } }) %>
+        </div>
+    </div>
+</div>
+<%~ component("users/deleteModal", {
+    title: __("page.account.data.delete.confirm.title"),
+    warning: __("page.account.data.delete.confirm.warning"),
+    action: `${linkPrefix}/users/account/data/delete`,
+    username: fullUsername,
+    placeholder: __("page.account.data.delete.confirm.timeout"),
+    help: __("page.account.data.delete.confirm.type.help"),
+    submit: __("page.account.data.delete.confirm.button")
+}) %>

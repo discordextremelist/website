@@ -20,13 +20,12 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import { PathRoute } from "../../route.ts";
 import type { Request, Response } from "express";
 
-import settings from "../../../../settings.json" with { type: "json" };
-
 import { userCache, serverCache } from "../../../Util/Services/cache/caches.ts";
 import { variables } from "../../../Util/Middleware/variables.ts";
 import { renderStatus } from "../../../Util/Function/web/responses.ts";
 import { sanitizeMinimalHtml } from "../../../Util/Function/web/sanitize.ts";
 import { renderLongDescription } from "../../../Util/Function/web/markdown.ts";
+import { renderPage } from "../../../Util/Function/web/views.ts";
 
 export class GetServer extends PathRoute<"get"> {
     constructor() {
@@ -34,35 +33,22 @@ export class GetServer extends PathRoute<"get"> {
     }
 
     async handle(req: Request, res: Response) {
-        res.locals.pageType = {
-            server: true,
-            bot: false
-        };
-
         const server = await serverCache.find(req.params.id);
         if (!server)
-            return renderStatus(
-                req,
-                res,
-                404,
-                res.__("common.error.server.404"),
-                { pageType: { server: false, bot: false } }
-            );
+            return renderStatus(res, 404, res.__("common.error.server.404"));
 
         const serverOwner = await userCache.find(server.owner.id);
 
         res.locals.premidPageInfo = res.__("premid.servers.view", server.name);
 
-        res.render("templates/servers/view", {
+        renderPage(res, "servers/view", {
             title: `${server.name} | ${res.__("common.servers.discord")}`,
             subtitle: server.shortDesc,
             server,
             longDesc: sanitizeMinimalHtml(
                 renderLongDescription(server.longDesc)
             ),
-            serverOwner,
-            webUrl: settings.website.url,
-            req
+            serverOwner
         });
     }
 }

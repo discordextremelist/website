@@ -29,6 +29,7 @@ import { logListingEvent } from "../listings/websiteLog.ts";
 import { refuseIf } from "../web/responses.ts";
 import { postedReason } from "./audit.ts";
 import { staffReasons } from "./staffReasons.ts";
+import { renderPage } from "../web/views.ts";
 
 /** What a staff member did. "other" only counts towards their totals. */
 export type StaffAction =
@@ -74,7 +75,6 @@ export async function recordStaffAction(
 export const reasonMissing = (req: AuthedRequest, res: Response): boolean =>
     refuseIf(
         !req.body.reason && !req.user.db.rank.admin,
-        req,
         res,
         "common.error.reasonRequired"
     );
@@ -100,15 +100,14 @@ export function renderStaffForm(
 
     res.locals.premidPageInfo = text(`premid.${kind}s.${action}`, listing.name);
 
-    res.render("templates/staff/listingAction", {
+    renderPage(res, "staff/reason", {
         title: text(`page.${kind}s.${action}.title`),
         subtitle: text(`page.${kind}s.${action}.subtitle`, listing.name),
         icon,
         reasons: staffReasons(kind, req.user.db.rank.admin === true),
         placeholder: text(`page.remove.${kind}s.placeholder`),
         // The bot forms have never put the language in this link.
-        cancelURL: (kind === "bot" ? "" : res.locals.linkPrefix) + cancelURL,
-        req
+        cancelURL: (kind === "bot" ? "" : res.locals.linkPrefix) + cancelURL
     });
 }
 

@@ -1,0 +1,1 @@
+<%~ component("icon", { icon: `${it.icon} fa-1x`, title: it.title, className: `${it.large ? "is-medium is-size-3 " : ""}iconalign is-middle` }) %>

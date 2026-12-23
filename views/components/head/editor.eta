@@ -1,0 +1,14 @@
+<%
+    const monaco = "https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.20.0/min/vs";
+    const scripts = {
+        "loader.min.js": "sha512-gWqaPfGsZiCkYB6e5mNN4SMRpEvLGItLBqgOAoyLSKtDxWS2O1YPcOeGTy8d8l00gqc8rVue9ae/ncZqhmfj4g==",
+        "editor/editor.main.nls.min.js": "sha512-4XY3/LL6Plkq2tXMnatY+se07ZhwFMkZehD5Z68HrKoSL3BTyLDjwFomhUWixKu8VUw6jWe/8RXT1WtH95lLFg==",
+        "editor/editor.main.min.js": "sha512-CK3czr9gLG2z/ygdSM+gNenkN9AShfpW4gMjVyY06VgFHLoc4OCoO92Z8UkcBwVX0ufoYbJw3IVs1mHfXQeI3g=="
+    };
+%>
+<link rel="stylesheet" data-name="vs/editor/editor.main" href="<%= monaco %>/editor/editor.main.min.css" integrity="sha512-XjO5XYWl8u7tYF3CItEHgoWh8rtQmDeSzPJq4+4PIrbak7TiqeKbWv/4ZwHZ1HAf5dIWHXoguA/jobn2psKZ7w==" crossorigin="anonymous">
+<link href="<%= it.asset("/css/monaco.css") %>" rel="stylesheet">
+<% for (const [file, integrity] of Object.entries(scripts)) { %>
+    <script src="<%= monaco %>/<%= file %>" integrity="<%= integrity %>" crossorigin="anonymous" defer></script>
+<% } %>
+<% if (it.sanitizer) { %><script src="https://cdn.jsdelivr.net/gh/jitbit/HtmlSanitizer@master/HtmlSanitizer.js" defer></script><% } %>

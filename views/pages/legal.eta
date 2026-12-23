@@ -1,0 +1,7 @@
+<% layout("/layouts/base", {}); %>
+<%~ component("hero", { icon: `${it.icon} has-text-default fa-1x`, title: it.title, subtitle: it.subtitle }) %>
+<div class="container">
+    <div class="section legal">
+        <%~ it.text %>
+    </div>
+</div>

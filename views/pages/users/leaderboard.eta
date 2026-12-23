@@ -1,0 +1,21 @@
+<% layout("/layouts/base", {}); %>
+<%~ component("hero", { icon: "fad fa-podium-star has-text-default fa-1x", title: it.title, subtitle: it.subtitle }) %>
+<div class="container">
+    <div class="section content has-text-centered is-clipped">
+        <table class="is-table-scrollable">
+            <tr class="has-background-primary">
+                <th>Username</th>
+                <th>Place</th>
+                <th>Score</th>
+            </tr>
+            <% it.users.forEach((user, index) => { %>
+                <% const isSelf = user._id === it.req.user?.id; %>
+                <tr<%~ it.attributes({ class: isSelf && "has-text-default" }) %>>
+                    <td><a class="<%= isSelf ? "has-text-default" : "has-text-inherit" %>" href="/users/<%= user._id %>"><%= user.fullUsername %></a></td>
+                    <td>#<%= index + 1 %></td>
+                    <td><%= user.game.snakes.maxScore %></td>
+                </tr>
+            <% }); %>
+        </table>
+    </div>
+</div>

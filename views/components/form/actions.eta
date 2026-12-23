@@ -1,0 +1,3 @@
+<div class="field is-grouped">
+    <%~ component("buttons", { buttons: it.buttons }) %>
+</div>

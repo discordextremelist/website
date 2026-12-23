@@ -1,0 +1,33 @@
+<%
+    const { server, search, profile, queue } = it;
+    const path = `${it.linkPrefix}/servers/${server._id}`;
+    const isOwner = profile && "owner" in server && server.owner?.id === it.req.user?.id;
+
+    const view = { href: path, className: "is-default is-outlined", icon: "fas fa-eye", label: it.__("common.view") };
+    const join = { href: server.links.invite, external: true, className: "is-blurple is-outlined", icon: "fas fa-users-medical", label: it.__("common.join") };
+
+    /** @type {import("../../types.ts").Components["buttons"]["buttons"]} */
+    let buttons;
+    if (search) buttons = [{ ...view, icon: "fas fa-comments-alt", label: it.__("common.view.server") }];
+    else if (queue)
+        buttons = [
+            view,
+            join,
+            { href: `${path}/approve`, className: "is-success is-outlined", icon: "fas fa-check", label: it.__("common.staff.approve") },
+            { href: `${path}/decline`, className: "is-danger is-outlined", icon: "fas fa-times", label: it.__("common.staff.decline") }
+        ];
+    else
+        buttons = [
+            view,
+            isOwner && { href: `${path}/edit`, className: "is-warning is-outlined", icon: "fas fa-pencil", label: it.__("common.edit") },
+            join
+        ];
+%>
+<%~ component("cards/listing", {
+    kind: "server",
+    name: server.name,
+    description: server.shortDesc,
+    image: it.imageURL(server.icon),
+    alt: it.__("common.img.icon", server.name),
+    buttons
+}) %>

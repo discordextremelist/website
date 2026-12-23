@@ -20,10 +20,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import { AuthedPathRoute } from "../route.ts";
 import type { Response } from "express";
 import * as permission from "../../Util/Middleware/permissions.ts";
-import { auditUserIDParse } from "../../Util/Function/staff/audit.ts";
-import * as functions from "../../Util/Function/web/viewHelpers.ts";
+import {
+    AUDIT_TYPES,
+    auditUserIDParse
+} from "../../Util/Function/staff/audit.ts";
 import { variables } from "../../Util/Middleware/variables.ts";
 import { paginate } from "../../Util/Function/common/array.ts";
+import { renderPage } from "../../Util/Function/web/views.ts";
 
 export class AuditLog extends AuthedPathRoute<"get"> {
     constructor() {
@@ -58,15 +61,13 @@ export class AuditLog extends AuthedPathRoute<"get"> {
         }
 
         res.locals.premidPageInfo = res.__("premid.staff.audit");
-        res.render("templates/staff/audit", {
+        renderPage(res, "staff/audit", {
             title: res.__("page.staff.audit"),
             subtitle: res.__("page.staff.audit.subtitle"),
-            audit_type,
-            req,
-            logs,
-            logsPgArr: shown,
-            ...pagination,
-            functions
+            type: String(audit_type),
+            types: AUDIT_TYPES,
+            logs: shown,
+            ...pagination
         });
     }
 }

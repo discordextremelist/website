@@ -1,0 +1,20 @@
+<%/* A modal that posts one thing about the bot, such as its new owner. */%>
+<% const input = capture(() => { %>
+    <%= it.warning %>
+    <div>
+        <br />
+        <%~ component("form/input", { name: it.field, placeholder: it.placeholder, icon: it.icon, attrs: { required: true } }) %>
+    </div>
+<% }); %>
+<%~ component("modal", {
+    name: it.name,
+    title: it.title,
+    titleClass: `has-text-${it.colour}`,
+    bodyClass: `has-text-${it.colour}`,
+    action: it.action,
+    body: input,
+    footer: component("buttons", { buttons: [
+        { label: it.__("common.set"), className: "is-success", icon: "fas fa-check-circle" },
+        { label: it.__("common.cancel"), className: "is-danger", icon: "fas fa-times-circle", attrs: { type: "button", "data-close-modal": true } }
+    ] })
+}) %>

@@ -1,0 +1,16 @@
+<%/* On a phone the column is closed until its heading is tapped. */%>
+<div class="column is-one-third">
+    <div class="columnBody infoColumn">
+        <h4 class="is-size-4"<%~ it.attributes({ "data-collapse": it.phone && it.id }) %>>
+            <span><%= it.title %></span>
+            <% if (it.phone) { %>
+                <span>
+                    <i id="<%= it.arrowId %>" class="fas fa-chevron-left dropdown-arrow" aria-hidden="true"></i>
+                </span>
+            <% } %>
+        </h4>
+        <div id="<%= it.id %>" class="is-hidden-mobile">
+            <%~ it.body %>
+        </div>
+    </div>
+</div>

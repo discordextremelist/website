@@ -1,0 +1,14 @@
+<div class="container">
+    <div class="section">
+        <%~ component("form/errors", {}) %>
+
+        <form<%~ it.attributes({ id: "form", method: "POST", "data-action": it.action, "data-listings": it.listings, "data-listing": it.listing }) %>>
+            <%~ it.body %>
+
+            <%~ component("form/actions", { buttons: [
+                { label: it.__("common.submit"), className: "is-success", icon: "fas fa-check-circle", attrs: { type: "button", id: "submitButton" } },
+                { label: it.__("common.cancel"), href: it.cancelURL, className: "is-danger", icon: "fas fa-times-circle", attrs: { id: "cancelButton" } }
+            ] }) %>
+        </form>
+    </div>
+</div>

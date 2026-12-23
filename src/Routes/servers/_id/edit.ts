@@ -25,7 +25,6 @@ import {
     serverExists,
     serverExistsJson
 } from "../../../Util/Middleware/checks.ts";
-import { sanitizeMinimalHtmlEscaped } from "../../../Util/Function/web/sanitize.ts";
 import { logListingEvent } from "../../../Util/Function/listings/websiteLog.ts";
 import {
     reviewRequired,
@@ -39,6 +38,7 @@ import {
     editedServerFields
 } from "../../../Util/Function/servers/serverRecords.ts";
 import { updateRecord } from "../../../Util/Function/common/records.ts";
+import { renderPage } from "../../../Util/Function/web/views.ts";
 
 export class GetEditServer extends AuthedPathRoute<"get"> {
     constructor() {
@@ -58,14 +58,10 @@ export class GetEditServer extends AuthedPathRoute<"get"> {
 
         res.locals.premidPageInfo = res.__("premid.servers.edit", server.name);
 
-        const clean = sanitizeMinimalHtmlEscaped(server.longDesc);
-
-        res.render("templates/servers/edit", {
+        renderPage(res, "servers/form", {
             title: res.__("page.servers.edit.title"),
             subtitle: res.__("page.servers.edit.subtitle", server.name),
-            req,
-            server,
-            longDesc: clean
+            server
         });
     }
 }

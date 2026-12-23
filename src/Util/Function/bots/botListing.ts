@@ -17,6 +17,7 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import { BOT_TAGS } from "../listings/tags.ts";
 import {
     idErrors,
     invalidLinkErrors,
@@ -40,27 +41,16 @@ import type {
 import { OAuth2Scopes, RESTJSONErrorCodes, Routes } from "discord.js";
 import { URL } from "url";
 import fetch from "node-fetch";
-import settings from "../../../../settings.json" with { type: "json" };
 import refresh from "passport-oauth2-refresh";
 import * as discord from "../../Services/discord/index.ts";
 import { DAPI } from "../../Services/discord/index.ts";
 import { userCache } from "../../Services/cache/caches.ts";
 import * as libraryCache from "../../Services/cache/libCaching.ts";
 import { discordErrorJson, jsonError } from "../web/responses.ts";
+import { renderPage } from "../web/views.ts";
 
 // Helpers shared by the bot submit, edit and resubmit handlers, which all read
 // the same listing form, and by bot sync and AutoSync.
-
-/** The tag checkboxes on the bot listing form, and their display names. */
-export const BOT_TAGS = {
-    fun: "Fun",
-    social: "Social",
-    economy: "Economy",
-    utility: "Utility",
-    moderation: "Moderation",
-    multipurpose: "Multipurpose",
-    music: "Music"
-};
 
 /** The social links with a pattern to match, in the order they're checked. */
 const SOCIALS = ["mastodon", "bluesky", "gitlab", "forgejo"] as const;
@@ -475,32 +465,26 @@ export async function validateBotListing(
 export const formAppId = (req: AuthedRequest): string =>
     req.body.clientID || req.body.id;
 
-/** What the submit, edit and resubmit pages all need to show the form. */
-export const botFormLocals = (req: AuthedRequest) => ({
+/** The libraries the bot form offers, and the languages they're for. */
+export const botLibraries = () => ({
     libraries: libraryCache.getLibs(),
-    languages: libraryCache.getLanguages(),
-    req
+    languages: libraryCache.getLanguages()
 });
 
-/** The edit form for `bot`, or the same form for resubmitting it. */
+/** The form for editing `bot`, or for resubmitting it. */
 export function renderBotEditForm(
-    req: AuthedRequest,
     res: Response,
     bot: delBot,
-    page: "edit" | "resubmit",
-    longDesc: string
+    mode: "edit" | "resubmit"
 ) {
-    res.locals.premidPageInfo = res.__(`premid.bots.${page}`, bot.name);
+    res.locals.premidPageInfo = res.__(`premid.bots.${mode}`, bot.name);
 
-    res.render("templates/bots/edit", {
-        ...botFormLocals(req),
-        title: res.__(`page.bots.${page}.title`),
-        subtitle: res.__(`page.bots.${page}.subtitle`, bot.name),
-        settings,
-        bot,
-        editors: bot.editors ? bot.editors.join(" ") : "",
-        resubmit: page === "resubmit",
-        longDesc
+    renderPage(res, "bots/form", {
+        ...botLibraries(),
+        title: res.__(`page.bots.${mode}.title`),
+        subtitle: res.__(`page.bots.${mode}.subtitle`, bot.name),
+        mode,
+        bot
     });
 }
 

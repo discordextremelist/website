@@ -21,9 +21,6 @@ import express from "express";
 import type { Request, Response } from "express";
 
 import chunk from "chunk";
-import path from "path";
-import * as ejs from "ejs";
-import settings from "../../settings.json" with { type: "json" };
 
 import {
     botCache,
@@ -35,8 +32,7 @@ import { isListed } from "../Util/Function/listings/listing.ts";
 import { variables } from "../Util/Middleware/variables.ts";
 import type { ParsedQs } from "qs";
 import { jsonErrorMessage } from "../Util/Function/web/responses.ts";
-
-const renderPath = path.join(process.cwd(), "views/partials");
+import { renderComponent, renderPage } from "../Util/Function/web/views.ts";
 
 const router = express.Router();
 
@@ -46,10 +42,9 @@ router.get("/", variables, (req: Request, res: Response) => {
     let search: string | string[] | ParsedQs | ParsedQs[];
     search = typeof req.query.q === "string" ? req.query.q : "";
 
-    return res.render("templates/search", {
+    return renderPage(res, "search", {
         title: res.__("common.search"),
         subtitle: res.__("common.search.subtitle"),
-        req,
         search
     });
 });
@@ -82,21 +77,12 @@ router.post("/", variables, async (req: Request, res: Response) => {
 
     const matches = (id: string, name: string) =>
         id === query || name.toLowerCase().includes(query);
-    const renderCard = (card: string, locals: Record<string, unknown>) =>
-        ejs.renderFile(`${renderPath}/cards/${card}.ejs`, {
-            req,
-            linkPrefix: res.locals.linkPrefix,
-            search: true,
-            baseURL: settings.website.url,
-            __: res.locals.__,
-            ...locals
-        });
 
     const results = chunk(
-        await Promise.all([
+        [
             ...users
                 .filter((user) => matches(user._id, user.fullUsername))
-                .map((user) => renderCard("userCard", { user })),
+                .map((user) => renderComponent(res, "cards/user", { user })),
             ...bots
                 .filter(
                     (bot) =>
@@ -105,24 +91,25 @@ router.post("/", variables, async (req: Request, res: Response) => {
                         !bot.status.siteBot
                 )
                 .map((bot) =>
-                    renderCard("botCard", {
-                        bot,
-                        queue: false,
-                        verificationApp: false,
-                        profile: false
-                    })
+                    renderComponent(res, "cards/bot", { bot, search: true })
                 ),
             ...servers
                 .filter((server) => matches(server._id, server.name))
                 .map((server) =>
-                    renderCard("serverCard", { server, profile: false })
+                    renderComponent(res, "cards/server", {
+                        server,
+                        search: true
+                    })
                 ),
             ...templates
                 .filter((template) => matches(template._id, template.name))
                 .map((template) =>
-                    renderCard("templateCard", { template, profile: false })
+                    renderComponent(res, "cards/template", {
+                        template,
+                        search: true
+                    })
                 )
-        ]),
+        ],
         18
     );
     return res.json({

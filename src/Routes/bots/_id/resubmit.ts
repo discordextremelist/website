@@ -44,14 +44,13 @@ export class GetResubmitBot extends AuthedPathRoute<"get"> {
         if (
             refuseIf(
                 bot.status.archived === false,
-                req,
                 res,
                 "common.error.bot.notArchived"
             )
         )
             return;
 
-        renderBotEditForm(req, res, bot, "resubmit", bot.longDesc);
+        renderBotEditForm(res, bot, "resubmit");
     }
 }
 

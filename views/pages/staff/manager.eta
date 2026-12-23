@@ -1,0 +1,22 @@
+<% layout("/layouts/base", {}); %>
+<%
+    const ranks = /** @type {const} */ ([
+        { users: it.admin, label: "common.rank.admin.short", icon: "fad fa-crown", colour: "danger" },
+        { users: it.assistant, label: "common.rank.assistant.short", icon: "fad fa-swords", colour: "orange" },
+        { users: it.mod, label: "common.rank.mod.short", icon: "fad fa-hammer-war", colour: "success" }
+    ]);
+%>
+<%~ component("hero", { icon: "fad fa-users-cog has-text-default fa-1x", title: it.title, subtitle: it.subtitle }) %>
+<div class="container">
+    <div class="section">
+        <% ranks.forEach(({ users, label, icon, colour }, index) => { %>
+            <% if (index > 0) { %><br /><% } %>
+            <h3 class="is-size-3 has-text-<%= colour %>">
+                <%~ component("icon", { icon, className: "iconalign" }) %>
+                <span><%= it.__(label) %></span>
+            </h3>
+            <br />
+            <%~ component("cards", { cards: users.map((user) => component("staff/memberCard", { user })) }) %>
+        <% }); %>
+    </div>
+</div>

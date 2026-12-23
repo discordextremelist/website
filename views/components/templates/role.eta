@@ -1,0 +1,7 @@
+<% const { name, color } = it.role; %>
+<p>
+    <span class="icon">
+        <i class="fas fa-circle is-size-7" style="color: #<%= (color || 0xffffff).toString(16).padStart(6, "0") %>;" aria-hidden="true"></i>
+    </span>
+    <span><%= name %></span>
+</p>

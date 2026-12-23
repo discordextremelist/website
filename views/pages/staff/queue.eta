@@ -1,0 +1,13 @@
+<% layout("/layouts/base", {}); %>
+<%
+    const cards = [
+        ...(it.bots ?? []).map((bot) => component("cards/bot", { bot, queue: it.queue })),
+        ...(it.servers ?? []).map((server) => component("cards/server", { server, queue: true }))
+    ];
+%>
+<%~ component("hero", { icon: "fad fa-list-ul has-text-default fa-1x", title: it.title, subtitle: it.subtitle }) %>
+<div class="container">
+    <div class="section">
+        <%~ component("cards", { cards: cards.length ? cards : [`<h2 class="is-size-3">${it.__("page.staff.queue.empty")}</h2>`] }) %>
+    </div>
+</div>

@@ -19,6 +19,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 // Helpers shared by the server submit and edit handlers.
 
+import { SERVER_ONLY_TAGS } from "../listings/tags.ts";
 import type { Request, Response } from "express";
 import type { ParamsDictionary } from "express-serve-static-core";
 import type { ParsedQs } from "qs";
@@ -112,16 +113,16 @@ export function withServerInvite(
 
 export let reviewRequired = false; // Needs to be outside the functions, or it cannot be referenced outside x function - AJ
 
+const { contCreat, nsfw } = SERVER_ONLY_TAGS;
+
 export function tagHandler(
     req: Request<ParamsDictionary, any, any, ParsedQs>,
     server: false | delServer
 ) {
     const tags = [
         ...communityTags(req.body),
-        ...tickedNames(req.body, {
-            contCreat: "Content Creation",
-            nsfw: "NSFW"
-        })
+        // LGBT has its own rules, below.
+        ...tickedNames(req.body, { contCreat, nsfw })
     ];
 
     if (req.body.lgbt === true) {
@@ -146,7 +147,6 @@ export function tagHandler(
 export const notInReview = (req: AuthedRequest, res: Response) =>
     refuseIf(
         !req.attached.server!.status?.reviewRequired,
-        req,
         res,
         "common.error.server.notInQueue"
     );

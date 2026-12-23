@@ -1,0 +1,28 @@
+<% const form = capture(() => { %>
+    <div class="content">
+        <p class="has-text-danger"><%= it.warning %></p>
+        <form method="POST" action="<%= it.action %>">
+            <div class="field">
+                <label class="label" for="typedUsername"><%= it.__("page.account.data.delete.confirm.type") %></label>
+                <div class="control">
+                    <input name="typedUsername" id="typedUsername" autocomplete="off" class="input" type="text" required placeholder="<%= it.placeholder %>" pattern="<%= it.username %>" data-username="<%= it.username %>" disabled>
+                    <% if (it.help) { %><p class="help"><%= it.help %></p><% } %>
+                </div>
+            </div>
+            <div class="field">
+                <div class="control">
+                    <%~ component("button", { className: "is-danger", icon: "fas fa-shredder", label: it.submit, attrs: { type: "submit", id: "submitButton", disabled: true } }) %>
+                </div>
+            </div>
+        </form>
+    </div>
+<% }); %>
+<%~ component("modal", {
+    name: "deleteModal",
+    id: "deleteModal",
+    icon: "fad fa-warning",
+    title: it.title,
+    titleClass: "has-text-danger",
+    closable: true,
+    body: form
+}) %>

@@ -1,0 +1,14 @@
+<%/* A form that isn't for a listing, with a save button before `buttons`. */%>
+<div class="container">
+    <div class="section">
+        <%~ it.before %>
+        <form method="POST"<%~ it.attributes({ id: it.id, "data-guard": it.guard }) %>>
+            <%~ it.body %>
+            <br />
+            <%~ component("form/actions", { buttons: [
+                { label: it.submit ?? it.__("common.submit"), className: "is-success", icon: "fas fa-check-circle" },
+                ...it.buttons
+            ] }) %>
+        </form>
+    </div>
+</div>

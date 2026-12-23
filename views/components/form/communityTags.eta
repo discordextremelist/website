@@ -1,0 +1,13 @@
+<%/* In two columns, the first with seven tags. */%>
+<%
+    const tags = Object.entries(it.tags);
+    const columns = [tags.slice(0, 7), tags.slice(7)];
+%>
+<label class="label has-text-default"><%= it.__("common.tags") %></label>
+<div class="columns">
+    <% for (const column of columns) { %>
+        <div class="column is-one-quarter">
+            <%~ component("form/tags", { tags: Object.fromEntries(column), selected: it.selected }) %>
+        </div>
+    <% } %>
+</div>

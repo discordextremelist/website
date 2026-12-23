@@ -20,10 +20,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import { AuthedPathRoute } from "../route.ts";
 import type { Response } from "express";
 import * as permission from "../../Util/Middleware/permissions.ts";
-import { parseScopes } from "../../Util/Function/listings/listing.ts";
-import { SERVER_IDS } from "../../Util/Function/web/viewHelpers.ts";
 import { variables } from "../../Util/Middleware/variables.ts";
 import * as discord from "../../Util/Services/discord/index.ts";
+import { renderPage } from "../../Util/Function/web/views.ts";
 
 export class BotQueue extends AuthedPathRoute<"get"> {
     constructor() {
@@ -33,7 +32,7 @@ export class BotQueue extends AuthedPathRoute<"get"> {
     async handle(req: AuthedRequest, res: Response) {
         const bots = await global.db
             .collection<delQueueBot>("bots")
-            .aggregate([
+            .aggregate<delQueueBot>([
                 {
                     $lookup: {
                         from: "tickets",
@@ -75,15 +74,13 @@ export class BotQueue extends AuthedPathRoute<"get"> {
 
         res.locals.premidPageInfo = res.__("premid.staff.queue");
 
-        res.render("templates/staff/queue", {
+        renderPage(res, "staff/queue", {
             title: res.__("page.staff.queue"),
             subtitle: res.__("page.staff.queue.subtitle"),
-            req,
             bots: bots.filter(
                 ({ status }) => !status.approved && !status.archived
             ),
-            ...SERVER_IDS,
-            parseScopes: parseScopes
+            queue: "review"
         });
     }
 }
@@ -103,10 +100,9 @@ export class ServerQueue extends AuthedPathRoute<"get"> {
 
         res.locals.premidPageInfo = res.__("premid.staff.server_queue");
 
-        res.render("templates/staff/server_queue", {
+        renderPage(res, "staff/queue", {
             title: res.__("page.staff.server_queue"),
             subtitle: res.__("page.staff.server_queue.subtitle"),
-            req,
             servers: servers.filter(
                 ({ status }) => status && status.reviewRequired
             )
@@ -148,14 +144,13 @@ export class InviteQueue extends AuthedPathRoute<"get"> {
 
         res.locals.premidPageInfo = res.__("premid.staff.invite_queue");
 
-        res.render("templates/staff/invite_queue", {
+        renderPage(res, "staff/queue", {
             title: res.__("page.staff.invite_queue"),
             subtitle: res.__("page.staff.invite_queue.subtitle"),
-            req,
             bots: bots.filter(
                 ({ inServer, scopes }) => !inServer && (!scopes || scopes.bot)
             ),
-            ...SERVER_IDS
+            queue: "invite"
         });
     }
 }

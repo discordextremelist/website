@@ -29,6 +29,7 @@ import {
 } from "../../Util/Function/templates/templateListing.ts";
 import { jsonError } from "../../Util/Function/web/responses.ts";
 import { submittedTemplate } from "../../Util/Function/templates/templateRecords.ts";
+import { renderPage } from "../../Util/Function/web/views.ts";
 
 export class GetSubmitTemplate extends AuthedPathRoute<"get"> {
     constructor() {
@@ -38,10 +39,9 @@ export class GetSubmitTemplate extends AuthedPathRoute<"get"> {
     handle(req: AuthedRequest, res: Response) {
         res.locals.premidPageInfo = res.__("premid.templates.submit");
 
-        res.render("templates/serverTemplates/submit", {
+        renderPage(res, "templates/form", {
             title: res.__("common.nav.me.submitTemplate"),
-            subtitle: res.__("common.nav.me.submitTemplate.subtitle"),
-            req
+            subtitle: res.__("common.nav.me.submitTemplate.subtitle")
         });
     }
 }

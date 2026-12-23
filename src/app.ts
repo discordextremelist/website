@@ -71,9 +71,9 @@ import {
 import { uploadAuditLogs } from "./Util/Services/cache/auditCaching.ts";
 import { initBotRoutes } from "./Routes/bots/index.ts";
 import createHttpError from "http-errors";
-import { accentStyle } from "./Util/Function/web/accent.ts";
-import { asset, cacheAssets, PUBLIC_DIR } from "./Util/Function/web/assets.ts";
+import { cacheAssets, PUBLIC_DIR } from "./Util/Function/web/assets.ts";
 import { renderStatus } from "./Util/Function/web/responses.ts";
+import { renderPage } from "./Util/Function/web/views.ts";
 import { startSchedules } from "./Util/Services/jobs/scheduler.ts";
 
 startSchedules();
@@ -95,10 +95,7 @@ const corsMiddleware = (_req: Request, res: Response, next: () => void) => {
 app.use("/fonts/fa/webfonts/*", corsMiddleware);
 app.use("/upup.min.js", corsMiddleware);
 
-app.set("views", __dirname + "/views");
 app.use(express.static(PUBLIC_DIR, { setHeaders: cacheAssets }));
-app.locals.asset = asset;
-app.locals.accentStyle = accentStyle;
 
 new Promise<void>((resolve, reject) => {
     console.time("Mongo TTL");
@@ -243,8 +240,6 @@ new Promise<void>((resolve, reject) => {
                 }
             })();
         });
-        app.set("view engine", "ejs");
-
         app.use(
             logger(
                 ':req[cf-connecting-ip] - [:date[clf]] ":method :url HTTP/:http-version" :status :res[content-length] ":referrer"',
@@ -316,10 +311,9 @@ new Promise<void>((resolve, reject) => {
                 res.locals.premidPageInfo = res.__("premid.login");
                 res.locals.hideLogin = true;
 
-                res.render("templates/login", {
+                renderPage(res, "login", {
                     title: res.__("common.login.short"),
-                    subtitle: res.__("common.login.subtitle"),
-                    req
+                    subtitle: res.__("common.login.subtitle")
                 });
             }
         );
@@ -360,26 +354,18 @@ new Promise<void>((resolve, reject) => {
                 res: Response,
                 next: any
             ) => {
-                res.locals.message = err.message;
-                res.locals.error = err;
-
                 if (!settings.website.dev && err.message !== "Not Found") {
                     Sentry.captureException(err); // Capture the error in Sentry
                 }
 
                 if (err.message === "Not Found") {
-                    return renderStatus(
-                        req,
-                        res,
-                        404,
-                        res.__("common.error.404")
-                    );
+                    return renderStatus(res, 404, res.__("common.error.404"));
                 }
 
                 console.log("ERROR! ", err);
 
                 res.status(err.status || 500);
-                res.render("error", { error: err });
+                renderPage(res, "error", { error: err });
             }
         );
 

@@ -57,7 +57,6 @@ export class SyncTemplate extends AuthedPathRoute<"get"> {
             })
             .catch((error: DiscordAPIError) =>
                 discordErrorPage(
-                    req,
                     res,
                     error,
                     RESTJSONErrorCodes.UnknownGuildTemplate,

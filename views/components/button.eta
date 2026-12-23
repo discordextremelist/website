@@ -1,0 +1,17 @@
+<%
+    const tag = it.href === undefined ? "button" : "a";
+    const iconLast = it.mirrored && it.rtl;
+    const icon = it.icon ? component("icon", { icon: it.icon }) : "";
+    const attributes = it.attributes({
+        href: it.href,
+        class: `button ${it.className}${it.mirrored ? " page" : ""}`,
+        target: it.external && "_blank",
+        rel: it.external && "noopener",
+        ...it.attrs
+    });
+%>
+<<%= tag %><%~ attributes %>>
+    <% if (!iconLast) { %><%~ icon %><% } %>
+    <span><%= it.label %></span>
+    <% if (iconLast) { %><%~ icon %><% } %>
+</<%= tag %>>

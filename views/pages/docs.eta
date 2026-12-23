@@ -1,0 +1,119 @@
+<% const head = capture(() => { %>
+    <link href="<%= it.asset("/css/docs.css") %>" media="screen, print" rel="stylesheet">
+    <script src="/js/prism.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@widgetbot/crate@3" no-eval defer></script>
+<% }); %>
+<%
+    layout("/layouts/base", {
+        breadcrumbs: [["Documentation", "/docs"]],
+        head,
+        scripts: ["docs", "crate"],
+        pageData: {
+            crate: {
+                server: it.guild.main,
+                channel: it.channels.docsDefault,
+                shard: it.widgetbotv3,
+                notification: {
+                    content: "Feel free to send a message if you need community support!",
+                    timeout: 5000,
+                    avatar: `${it.baseURL}/img/logo-128px.png`
+                }
+            }
+        }
+    });
+%>
+<% const link = (/** @type {string} */ id, /** @type {string} */ hash, /** @type {string} */ label) => { %>
+    <a id="<%= id %>Nav" href="#<%= hash %>" data-docs="<%= id %>"<%~ it.attributes({ class: id === "intro" && "is-active" }) %>><%= label %></a>
+<% }; %>
+<%~ component("hero", { icon: "fad fa-books has-text-default fa-1x", title: it.title, subtitle: it.subtitle }) %>
+<div class="container section columns">
+    <div class="column is-one-quarter">
+        <aside class="menu">
+            <p class="menu-label"><%= it.__("docs.label.main") %></p>
+            <ul class="menu-list">
+                <li>
+                    <% link("intro", "intro", it.__("docs.intro")); %>
+                </li>
+                <li>
+                    <% link("reference", "references", it.__("docs.reference")); %>
+                </li>
+            </ul>
+            <p class="menu-label"><%= it.__("docs.label.api") %></p>
+            <ul class="menu-list">
+                <li>
+                    <% link("routes", "api-routes", it.__("docs.routes")); %>
+                    <% link("libraries", "api-libraries", it.__("docs.libraries")); %>
+                    <% link("examples", "api-examples", it.__("docs.examples")); %>
+                </li>
+            </ul>
+        </aside>
+    </div>
+    <div class="column is-three-quarters content">
+        <div id="intro">
+            <h3 class="is-size-3"><%= it.__("docs.intro.header") %></h3>
+        </div>
+        <div class="starts-hidden" id="reference">
+            <table>
+                <tr>
+                    <th><%= it.__("docs.reference.apiVersion") %></th>
+                    <th><%= it.__("docs.reference.status") %></th>
+                    <th><%= it.__("docs.reference.default") %></th>
+                </tr>
+                <%~ component("docs/apiVersion", { name: it.__("docs.reference.v2"), available: true }) %>
+                <%~ component("docs/apiVersion", { name: it.__("docs.reference.v1Revised"), available: false }) %>
+                <%~ component("docs/apiVersion", { name: it.__("docs.reference.v1"), available: false }) %>
+            </table>
+        </div>
+        <br />
+        <div class="starts-hidden" id="routes">
+            <article class="message is-info">
+                <div class="message-body content has-background-primary">
+                    <%~ component("icon", { icon: "fas fa-info-circle" }) %>
+                    <span><%~ it.__("docs.authRequired") %></span>
+                </div>
+            </article>
+            <br />
+            <%~ [
+                component("docs/route", { method: "get", path: "/stats", title: it.__("docs.routes.get.websiteStats"), response: "65cb6cd1172de028070610209b0e05af" }),
+                component("docs/route", { method: "get", path: "/health", title: it.__("docs.routes.get.websiteHealth"), response: "da202e9fd34dd3f06edc649a15401c9f" }),
+                component("docs/route", { method: "get", path: "/bot/:id", title: it.__("docs.routes.get.bot.info"), response: "7ad79701fe7fee875febcdc50397b524" }),
+                component("docs/route", {
+                    method: "post",
+                    path: "/bot/:id/stats",
+                    title: it.__("docs.routes.post.bot.stats"),
+                    locked: true,
+                    requestBody: "5913e4cb471b960594e17414a4354a7d",
+                    response: "f7b8162f17d963d0e7befafc6967754c"
+                }),
+                component("docs/route", { method: "get", path: "/server/:id", title: it.__("docs.routes.get.server.info"), response: "380cc7ff485967b0d3d5cf332f68e61d" }),
+                component("docs/route", { method: "get", path: "/template/:id", title: it.__("docs.routes.get.template.info"), response: "7eedec5a74f47be7027fc1620be60a2d" }),
+                component("docs/route", { method: "get", path: "/user/:id", title: it.__("docs.routes.get.user.info"), response: "355fdf54100ca265ecf8986275633093" })
+            ].join("<br />") %>
+        </div>
+        <div class="starts-hidden" id="libraries">
+            <%~ component("docs/library", {
+                title: "Node.JS using Del.js",
+                author: "@carolinaisslaying",
+                links: [["View Del.js on npm", "https://www.npmjs.com/package/@discordextremelist/del.js"]],
+                install: "npm i @discordextremelist/del.js --save",
+                gist: "fd54ecaf078b336ee321002ebcc8e16d",
+                wrapper: { label: "read the code on GitHub", url: "https://github.com/discordextremelist/del.js/blob/main/del.ts" }
+            }) %>
+            <br />
+            <%~ component("docs/library", {
+                title: "Del.py for Discord.py",
+                author: "@moksej",
+                links: [["View Del.py on PyPI", "https://pypi.org/project/DEL.py"]],
+                install: "pip install DEL.py",
+                gist: "42f98944ed7866c1d66d4366d16bf3da",
+                wrapper: { label: "read the examples MD file on GitHub", url: "https://github.com/discordextremelist/del.py/blob/master/examples.md" }
+            }) %>
+        </div>
+        <div class="starts-hidden" id="examples">
+            <%~ component("docs/library", { title: "Node.js using node-fetch", author: "@carolinaisslaying", links: [], install: "npm i node-fetch --save", gist: "a46ba05746c29e9d664a2efc6c2fbb75" }) %>
+            <br />
+            <br />
+            <%~ component("docs/library", { title: "Discord.py using aiohttp", author: "@duckmasteral", links: [], gist: "f034203c7152c3de75efe7f0879d9a97" }) %>
+        </div>
+    </div>
+</div>

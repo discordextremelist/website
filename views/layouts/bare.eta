@@ -1,0 +1,14 @@
+<!doctype HTML>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Discord Extreme List</title>
+    <script src="https://js.sentry-cdn.com/1fcecc392aa0480cb106746fe7fb50e4.min.js" crossorigin="anonymous"></script>
+    <script src="<%= it.asset("/js/sentry.js") %>"<%~ it.attributes({ "data-release": it.del && `website@${it.del.version}` }) %>></script>
+    <script type="module" src="<%= it.asset("/js/bare.js") %>"></script>
+    <style>body{background-color:black;color:white;}h1{color:red;}</style>
+</head>
+<body>
+<%~ it.body %>
+</body>
+</html>

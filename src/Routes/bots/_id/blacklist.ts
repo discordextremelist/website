@@ -16,7 +16,7 @@ export class BlacklistBot extends AuthedPathRoute<"get"> {
     async handle(req: AuthedRequest, res: e.Response, next: e.NextFunction) {
         let bot = await findBot(req.params.id);
         if (!bot) {
-            return renderStatus(req, res, 404, res.__("common.error.bot.404"));
+            return renderStatus(res, 404, res.__("common.error.bot.404"));
         }
         let old_val = bot.status.blacklist ?? false;
         let blacklisted = !old_val;

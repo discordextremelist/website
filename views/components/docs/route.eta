@@ -1,0 +1,16 @@
+<div>
+    <h5>
+        <span class="has-background-<%= it.method === "get" ? "link" : "success" %> del-http"><%= it.__(`docs.routes.${it.method}`) %></span>
+        <% if (it.locked) { %><%~ component("icon", { icon: "fas fa-lock-alt has-text-warning", title: it.__("docs.lock") }) %><% } %>
+        <span><%= it.title %></span>
+    </h5>
+    <code class="has-text-default has-background-primary has-soft-corners">https://api.discordextremelist.xyz/v2<%= it.path %></code>
+    <br />
+    <br />
+    <% if (it.requestBody) { %>
+        <h6 class="is-size-6"><%= it.__("docs.routes.requestBody") %></h6>
+        <%~ component("docs/gist", { id: it.requestBody }) %>
+    <% } %>
+    <h6 class="is-size-6"><%= it.__("docs.routes.response") %></h6>
+    <%~ component("docs/gist", { id: it.response }) %>
+</div>

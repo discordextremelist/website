@@ -1,0 +1,15 @@
+<%
+    const counts = it.user.staffTracking.handledBots[it.range];
+    const rows = /** @type {const} */ ([
+        ["total", counts.total, "link"],
+        ["modHidden", counts.modHidden, "info"],
+        ["approved", counts.approved, "success"],
+        ["declined", counts.declined, "warning"],
+        ["unapproved", counts.unapprove, "orange"],
+        ["removed", counts.remove, "danger"]
+    ]);
+%>
+<% rows.forEach(([name, count, colour], index) => { %>
+    <% if (index > 0) { %><br><% } %>
+    <strong class="has-text-<%= colour %>"><%= it.__(`page.staff.manager.botStat.${name}`) %></strong> <span class="has-text-<%= colour %>"><%= count %></span>
+<% }); %>

@@ -1,0 +1,16 @@
+<div class="field">
+    <%~ component("form/label", { label: it.label, note: it.note, details: it.details, detailsId: it.detailsId, labelId: it.labelId }) %>
+    <p class="control has-icons-left has-icons-right">
+        <input<%~ it.attributes({
+            id: it.id,
+            class: "input is-rounded",
+            type: it.type ?? "text",
+            name: it.name,
+            value: it.value,
+            placeholder: it.placeholder,
+            ...it.attrs
+        }) %>>
+        <%~ component("icon", { icon: it.icon, className: "is-small is-left" }) %>
+    </p>
+    <%~ it.after %>
+</div>

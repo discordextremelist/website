@@ -18,7 +18,6 @@ import { messageListingOwner } from "../../../Util/Function/listings/ownerMessag
 const inQueue = (req: AuthedRequest, res: e.Response) =>
     refuseIf(
         req.attached.bot!.status.approved === false,
-        req,
         res,
         "common.error.bot.inQueueHide"
     );
@@ -142,14 +141,7 @@ export class GetModUnhideBot extends AuthedPathRoute<"get"> {
     async handle(req: AuthedRequest, res: e.Response, next: e.NextFunction) {
         const bot = req.attached.bot!;
 
-        if (
-            refuseIf(
-                !bot.status.modHidden,
-                req,
-                res,
-                "common.error.bot.notHidden"
-            )
-        )
+        if (refuseIf(!bot.status.modHidden, res, "common.error.bot.notHidden"))
             return;
 
         await updateRecord(

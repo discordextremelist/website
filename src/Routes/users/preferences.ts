@@ -29,6 +29,7 @@ import {
     saveRecord,
     updateRecord
 } from "../../Util/Function/common/records.ts";
+import { renderPage } from "../../Util/Function/web/views.ts";
 
 export class GetPreferences extends AuthedPathRoute<"get"> {
     constructor() {
@@ -38,13 +39,10 @@ export class GetPreferences extends AuthedPathRoute<"get"> {
     async handle(req: AuthedRequest, res: Response) {
         res.locals.premidPageInfo = res.__("premid.preferences");
 
-        res.render("templates/users/accountPreferences", {
+        renderPage(res, "users/preferences", {
             title: res.__("common.nav.me.preferences"),
             subtitle: res.__("common.nav.me.preferences.subtitle"),
-            customGlobalCssDB: entities.decode(
-                req.user.db.preferences.customGlobalCss
-            ),
-            req
+            css: entities.decode(req.user.db.preferences.customGlobalCss)
         });
     }
 }

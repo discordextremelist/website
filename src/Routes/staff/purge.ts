@@ -24,6 +24,7 @@ import { userCache } from "../../Util/Services/cache/caches.ts";
 import { dropRecord } from "../../Util/Function/common/records.ts";
 import { variables } from "../../Util/Middleware/variables.ts";
 import { ownedListings } from "../../Util/Function/users/ownedListings.ts";
+import { renderPage } from "../../Util/Function/web/views.ts";
 
 let cutoff = new Date(2025, 0, 1); // 01/01/2025
 const ranks: (keyof delUser["rank"])[] = [
@@ -36,12 +37,10 @@ const ranks: (keyof delUser["rank"])[] = [
     "tester"
 ];
 
-const renderPurge = (req: AuthedRequest, res: Response, usersPurged: number) =>
-    res.render("templates/staff/purge", {
+const renderPurge = (res: Response, usersPurged: number) =>
+    renderPage(res, "staff/purge", {
         title: "User purge",
         subtitle: "User purge",
-        user: req.user,
-        req,
         usersPurged
     });
 
@@ -51,7 +50,7 @@ export class GetPurge extends AuthedPathRoute<"get"> {
     }
 
     async handle(req: AuthedRequest, res: Response) {
-        renderPurge(req, res, 0);
+        renderPurge(res, 0);
     }
 }
 
@@ -90,6 +89,6 @@ export class PostPurge extends AuthedPathRoute<"post"> {
             }
         }
         console.log(purgeCounter);
-        renderPurge(req, res, purgeCounter);
+        renderPurge(res, purgeCounter);
     }
 }

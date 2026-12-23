@@ -1,0 +1,2 @@
+<%~ component("button", { href: `${it.path}/sync`, mirrored: true, className: "is-success", icon: "fas fa-sync-alt", label: it.__("common.sync") }) %>
+<%~ component("button", { href: it.editPath ?? `${it.path}/edit`, mirrored: true, className: "is-warning", icon: "fas fa-pencil", label: it.__("common.edit") }) %>

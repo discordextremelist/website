@@ -1,0 +1,22 @@
+<% layout("/layouts/base", { breadcrumbs: [["About", "/about"]] }); %>
+<% const members = (/** @type {typeof it.staff} */ list) => { %>
+    <div class="columns is-multiline">
+        <%~ list.map((member) => component("cards/member", { member })).join("") %>
+    </div>
+<% }; %>
+<%~ component("hero", { icon: "fad fa-info-circle has-text-default fa-1x", title: it.title, subtitle: it.subtitle }) %>
+<div class="container">
+    <div class="section">
+        <h3 class="is-size-3"><%= it.__("page.about.history") %></h3>
+        <p><%= it.__("page.about.backstory") %></p>
+    </div>
+    <div class="section">
+        <h3 class="is-size-3"><%= it.__("page.about.staff") %></h3>
+        <% members(it.staff); %>
+        <br />
+        <h3 class="is-size-3"><%= it.__("page.about.donators") %></h3>
+        <% members(it.donators); %>
+        <h3 class="is-size-3"><%= it.__("page.about.contributors") %></h3>
+        <% members(it.contributors); %>
+    </div>
+</div>

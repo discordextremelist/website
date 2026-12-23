@@ -30,6 +30,7 @@ import {
 } from "../../Util/Function/servers/serverListing.ts";
 import { jsonError } from "../../Util/Function/web/responses.ts";
 import { submittedServer } from "../../Util/Function/servers/serverRecords.ts";
+import { renderPage } from "../../Util/Function/web/views.ts";
 
 export class GetSubmitServer extends AuthedPathRoute<"get"> {
     constructor() {
@@ -39,10 +40,9 @@ export class GetSubmitServer extends AuthedPathRoute<"get"> {
     handle(req: AuthedRequest, res: Response) {
         res.locals.premidPageInfo = res.__("premid.servers.submit");
 
-        res.render("templates/servers/submit", {
+        renderPage(res, "servers/form", {
             title: res.__("common.nav.me.submitServer"),
-            subtitle: res.__("common.nav.me.submitServer.subtitle"),
-            req
+            subtitle: res.__("common.nav.me.submitServer.subtitle")
         });
     }
 }

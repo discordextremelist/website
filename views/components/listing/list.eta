@@ -1,0 +1,14 @@
+<%/* A page of listings, with the page links above and below it. */%>
+<%
+    const { listings, cards, page, pages, pageParam } = it;
+    const pagination = component("pagination", { path: listings, page, pages, pageParam });
+%>
+<div class="container is-fluid">
+    <div class="section is-fluid">
+        <%~ pagination %>
+        <br />
+        <%~ component("cards", { cards: cards.length ? cards : [`<h2 class="is-size-3">${it.__(`common.error.fetchFail.${listings}`)}</h2>`] }) %>
+        <br />
+        <%~ pagination %>
+    </div>
+</div>

@@ -27,6 +27,7 @@ import {
     userCache
 } from "../../Util/Services/cache/caches.ts";
 import { variables } from "../../Util/Middleware/variables.ts";
+import { renderPage } from "../../Util/Function/web/views.ts";
 
 export class StaffHome extends AuthedPathRoute<"get"> {
     constructor() {
@@ -41,11 +42,9 @@ export class StaffHome extends AuthedPathRoute<"get"> {
 
         res.locals.premidPageInfo = res.__("premid.staff.home");
 
-        res.render("templates/staff/index", {
+        renderPage(res, "staff/home", {
             title: res.__("common.nav.me.staffPanel"),
             subtitle: res.__("common.nav.me.staffPanel.subtitle"),
-            user: req.user,
-            req,
             siteStats: {
                 botCount: bots.length,
                 serverCount: servers.length,

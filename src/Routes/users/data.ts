@@ -32,6 +32,7 @@ import {
     deleteListings,
     ownedListings
 } from "../../Util/Function/users/ownedListings.ts";
+import { renderPage } from "../../Util/Function/web/views.ts";
 
 /** Whether they already asked for their data in the last 24 hours. */
 const requestedRecently = ({ user }: AuthedRequest) =>
@@ -46,7 +47,6 @@ const confirmationWrong = (
 ) =>
     refuseIf(
         !!user && user.fullUsername !== req.body.typedUsername,
-        req,
         res,
         "common.error.account.data.confirmationUsernameIncorrect"
     );
@@ -57,10 +57,9 @@ export class GetAccountData extends AuthedPathRoute<"get"> {
     }
 
     async handle(req: AuthedRequest, res: Response) {
-        res.render("templates/users/data", {
+        renderPage(res, "users/data", {
             title: res.__("common.nav.me.data"),
             subtitle: res.__("common.nav.me.data.subtitle"),
-            req,
             dataRequestTimeout: requestedRecently(req)
         });
     }
@@ -74,7 +73,6 @@ export class RequestAccountData extends AuthedPathRoute<"get"> {
     async handle(req: AuthedRequest, res: Response) {
         if (requestedRecently(req))
             return renderStatus(
-                req,
                 res,
                 429,
                 res.__("common.error.account.data.alreadyDownloaded")
@@ -158,11 +156,11 @@ export class DeleteOwnAccountData extends AuthedPathRoute<"post"> {
         req.logout((err) => {
             if (err) {
                 // Returns error page with error log if session termination encounters an error.
-                return renderStatus(req, res, 500, err);
+                return renderStatus(res, 500, err);
             }
 
             // Returns success status page if session terminates successfully.
-            return renderSuccess(req, res, "common.success.account.delete");
+            return renderSuccess(res, "common.success.account.delete");
         });
     }
 }

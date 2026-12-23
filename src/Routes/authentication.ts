@@ -63,6 +63,9 @@ router.get(
         passport.authenticate("discord", {
             failureRedirect: "/auth/login",
             prompt: "none",
+            // Logging in starts a new session. Bring the old one's redirectTo
+            // and joinGuild along.
+            keepSessionInfo: true,
             scope: (req.query.scope as string) || OAuth2Scopes.Identify
         })(req, res, next),
 

@@ -23,7 +23,7 @@ import { variables } from "../../Util/Middleware/variables.ts";
 import * as permission from "../../Util/Middleware/permissions.ts";
 import { getForeground } from "../../Util/Function/common/format.ts";
 import { themes } from "../../../@types/enums.ts";
-import entities from "html-entities";
+import { decode } from "html-entities";
 import { DEFAULT_PREFERENCES } from "../../Util/Function/users/userRecords.ts";
 import {
     saveRecord,
@@ -42,7 +42,7 @@ export class GetPreferences extends AuthedPathRoute<"get"> {
         renderPage(res, "users/preferences", {
             title: res.__("common.nav.me.preferences"),
             subtitle: res.__("common.nav.me.preferences.subtitle"),
-            css: entities.decode(req.user.db.preferences.customGlobalCss)
+            css: decode(req.user.db.preferences.customGlobalCss)
         });
     }
 }

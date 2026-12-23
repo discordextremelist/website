@@ -1,0 +1,19 @@
+# pnpm's settings. This isn't a workspace, but this is where pnpm reads them.
+
+engineStrict: true
+
+# @types/express is extended through express-serve-static-core, which we only
+# have as one of its dependencies.
+shamefullyHoist: true
+
+# Packages that want to run a script when they're installed. Both of these
+# come with binaries for the systems we use, so neither needs to.
+allowBuilds:
+    "@parcel/watcher": false
+    "@sentry-internal/node-cpu-profiler": false
+
+# lib-comparison is a website. We only want its list of libraries.
+overrides:
+    "lib-comparison>astro": "-"
+    "lib-comparison>bulma": "-"
+    "lib-comparison>sass": "-"

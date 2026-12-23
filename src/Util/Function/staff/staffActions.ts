@@ -33,12 +33,7 @@ import { renderPage } from "../web/views.ts";
 
 /** What a staff member did. "other" only counts towards their totals. */
 export type StaffAction =
-    | "approved"
-    | "unapprove"
-    | "declined"
-    | "remove"
-    | "modHidden"
-    | "other";
+    "approved" | "unapprove" | "declined" | "remove" | "modHidden" | "other";
 
 /**
  * Count a staff action on the staff member's record: the total and, unless

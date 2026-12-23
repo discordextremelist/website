@@ -21,7 +21,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // every page used, shared instead of one per module.
 
 import mdi from "markdown-it";
-import entities from "html-entities";
+import { decode } from "html-entities";
 
 const md = new mdi();
 
@@ -35,5 +35,5 @@ export function renderMarkdown(text: string) {
  * rendered, then its HTML entities decoded.
  */
 export function renderLongDescription(text: string) {
-    return entities.decode(md.render(text));
+    return decode(md.render(text));
 }

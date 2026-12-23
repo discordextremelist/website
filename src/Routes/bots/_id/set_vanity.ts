@@ -34,8 +34,7 @@ export class SetVanity extends AuthedPathRoute<"post"> {
                     // import types it never[]; real configs list strings.
                     (
                         settings.website.bannedVanityURLs as
-                            | string[]
-                            | undefined
+                            string[] | undefined
                     )?.includes(vanity.toLowerCase()) === true,
                 res,
                 "common.error.bot.vanity.blacklisted"

@@ -10,26 +10,20 @@
   "engines": {
     "node": ">=22.18.0"
   },
-  "packageManager": "pnpm@8.15.5",
+  "packageManager": "pnpm@12.30.1",
   "dependencies": {
-    "@sentry/cli": "^2.41.1",
     "@sentry/node": "^9.1.0",
     "@sentry/profiling-node": "^9.1.0",
-    "@snyk/protect": "^1.984.0",
-    "@types/node-fetch": "^2.6.11",
-    "@types/ua-parser-js": "^0.7.39",
     "bulma": "^1.0.4",
     "chunk": "0.0.3",
     "color": "^4.2.1",
     "connect-redis": "^7.1.1",
     "datadog-metrics": "^0.9.3",
-    "debug": "~4.3.4",
     "del-i18n": "github:discordextremelist/i18n",
     "discord.js": "^14.11.0",
     "eta": "^4.6.1",
     "express": "^4.19.2",
     "express-session": "^1.18.0",
-    "express-sitemap": "^1.8.0",
     "helmet": "^7.1.0",
     "html-entities": "^2.3.2",
     "http-errors": "~2.0.0",
@@ -45,11 +39,9 @@
     "passport": "^0.7.0",
     "passport-oauth2": "^1.8.0",
     "sanitize-html": "^2.12.1",
-    "typescript": "^5.8.2",
     "ua-parser-js": "^2.0.2"
   },
   "devDependencies": {
-    "@sentry/types": "^9.1.0",
     "@types/chunk": "0.0.0",
     "@types/color": "^3.0.3",
     "@types/datadog-metrics": "^0.6.2",
@@ -61,27 +53,24 @@
     "@types/markdown-it": "^14.1.1",
     "@types/morgan": "^1.9.3",
     "@types/node": "^18.17.0",
+    "@types/node-fetch": "^2.6.11",
     "@types/passport": "^1.0.16",
     "@types/passport-oauth2": "^1.4.17",
     "@types/sanitize-html": "^2.11.0",
-    "just-pnpm": "^1.0.2",
-    "sass": "^1.72.0"
+    "prettier": "^3.0.0",
+    "sass": "^1.72.0",
+    "typescript": "^5.8.2"
   },
   "scripts": {
-    "preinstall": "npx only-allow pnpm",
     "check": "tsc --noEmit",
     "views-check": "node --no-warnings scripts/check-views.ts",
     "dev": "nodemon --exec \"NODE_ENV=development pnpm start\" --ext \".ts\"",
     "start": "node --max-old-space-size=4096 --import ./src/instrument.ts ./src/app.ts",
-    "postinstall": "mkdir -p ./data && tsc --declaration node_modules/lib-comparison/libs.ts && cp node_modules/lib-comparison/libs.js node_modules/lib-comparison/libs.d.ts ./data/",
+    "postinstall": "mkdir -p data && cp node_modules/lib-comparison/src/types.ts data/ && sed 's|./src/types|./types.ts|' node_modules/lib-comparison/libs.ts > data/libs.ts",
     "css-compile": "sass --load-path=node_modules --no-source-map --style=compressed assets/Sass/del.scss:assets/Public/css/del.css assets/Sass/listing.scss:assets/Public/css/listing.css assets/Sass/docs.scss:assets/Public/css/docs.css",
     "js-compile": "tsc -p assets/Scripts",
-    "snyk-protect": "snyk-protect",
-    "prepare": "pnpm run snyk-protect",
-    "pretty": "pnpx prettier --write src/ assets/Scripts/ scripts/ views/",
-    "sentry:build": "rm -rf dist/ && tsc",
-    "sentry:sourcemaps": "sentry-cli sourcemaps inject --org=delly --project=website --release=$npm_package_version ./dist && sentry-cli sourcemaps upload --org=delly --project=website --release=$npm_package_version ./dist",
-    "i18n:reinstall": "pnpm remove del-i18n && pnpm i discordextremelist/i18n --save"
+    "pretty": "prettier --write src/ assets/Scripts/ scripts/ views/",
+    "i18n:reinstall": "pnpm update del-i18n"
   },
   "repository": {
     "type": "git",
@@ -93,26 +82,5 @@
     "John Burke",
     "Advaith Jagathesan <advaithj1@gmail.com>"
   ],
-  "license": "AGPL-3.0",
-  "snyk": true,
-  "pnpm": {
-    "overrides": {
-      "semver@<5.7.2": ">=5.7.2",
-      "tough-cookie@<4.1.3": ">=4.1.3",
-      "undici@<5.28.4": ">=5.28.4",
-      "next@>=13.4.0 <14.1.1": ">=14.1.1",
-      "braces@<3.0.3": ">=3.0.3",
-      "ws@>=8.0.0 <8.17.1": ">=8.17.1",
-      "micromatch@<4.0.8": ">=4.0.8",
-      "body-parser@<1.20.3": ">=1.20.3",
-      "send@<0.19.0": ">=0.19.0",
-      "serve-static@<1.16.0": ">=1.16.0",
-      "express@<4.20.0": ">=4.20.0",
-      "path-to-regexp@<0.1.10": ">=0.1.10",
-      "next@>=13.5.1 <13.5.7": ">=13.5.7",
-      "cookie@<0.7.0": ">=0.7.0",
-      "next@>=10.0.0 <14.2.7": ">=14.2.7",
-      "esbuild@<=0.24.2": ">=0.25.0"
-    }
-  }
+  "license": "AGPL-3.0"
 }

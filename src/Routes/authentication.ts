@@ -22,7 +22,6 @@ import passport from "passport";
 import * as discord from "../Util/Services/discord/index.ts";
 import type { RESTPutAPIGuildMemberJSONBody } from "discord.js";
 import { OAuth2Scopes, Routes, DiscordAPIError } from "discord.js";
-import fetch from "node-fetch";
 import { userCache } from "../Util/Services/cache/caches.ts";
 import { DAPI } from "../Util/Services/discord/index.ts";
 import { DiscordStrategy } from "../Util/Services/discord/oauth.ts";

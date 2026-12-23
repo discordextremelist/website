@@ -35,6 +35,12 @@ export function shuffleArray<T>(array: T[]) {
     return array;
 }
 
+/** `items` in groups of `size`. The last one can be smaller. */
+export const chunk = <T>(items: T[], size: number): T[][] =>
+    Array.from({ length: Math.ceil(items.length / size) }, (_, i) =>
+        items.slice(i * size, (i + 1) * size)
+    );
+
 /** Listings and the audit log show this many entries a page. */
 const PAGE_SIZE = 15;
 

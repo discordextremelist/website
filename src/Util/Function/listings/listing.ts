@@ -23,7 +23,6 @@ import { COMMUNITY_TAGS } from "./tags.ts";
 import { URL } from "url";
 import type { Response } from "express";
 import { type DiscordAPIError, OAuth2Scopes } from "discord.js";
-import fetch from "node-fetch";
 import * as discord from "../../Services/discord/index.ts";
 import type { MessageKey } from "../common/types.ts";
 

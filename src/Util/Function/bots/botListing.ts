@@ -38,7 +38,6 @@ import type {
 } from "discord.js";
 import { OAuth2Scopes, RESTJSONErrorCodes, Routes } from "discord.js";
 import { URL } from "url";
-import fetch from "node-fetch";
 import * as discord from "../../Services/discord/index.ts";
 import { DAPI } from "../../Services/discord/index.ts";
 import { refreshAccessToken } from "../../Services/discord/oauth.ts";

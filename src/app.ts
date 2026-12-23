@@ -209,7 +209,7 @@ MongoClient.connect(settings.secrets.mongo.uri)
         await discord.bot.login(settings.secrets.discord.token);
         // to replace the needed to wait time for the below functions, instead of using a redundant blocking promise
         // just... do it once it is actually ready -AJ
-        discord.bot.once("ready", async () => {
+        discord.bot.once("clientReady", async () => {
             setTimeout(async () => {
                 await featuredCache.updateFeaturedBots();
                 await featuredCache.updateFeaturedSFWBots();

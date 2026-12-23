@@ -2,10 +2,6 @@
 
 engineStrict: true
 
-# @types/express is extended through express-serve-static-core, which we only
-# have as one of its dependencies.
-shamefullyHoist: true
-
 # Packages that want to run a script when they're installed. Both of these
 # come with binaries for the systems we use, so neither needs to.
 allowBuilds:

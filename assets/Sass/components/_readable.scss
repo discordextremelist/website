@@ -27,7 +27,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 @use "sass:list";
 @use "sass:map";
 @use "sass:math";
-@use "sass:meta";
 @use "../themes/palettes";
 @use "bulma/sass/utilities/derived-variables" as dv;
 @use "bulma/sass/utilities/functions" as fn;
@@ -54,11 +53,7 @@ $neutral: ("white", "black", "light", "dark", "text", "primary");
 
 @each $theme, $t in palettes.$themes {
     @each $name, $value in dv.$colors {
-        $colour: if(
-            meta.type-of($value) == "list",
-            list.nth($value, 1),
-            $value
-        );
+        $colour: list.nth($value, 1);
         @if $name == "primary" or $name == "black" {
             $colour: map.get($t, "primary");
         } @else if $name == "text" {
@@ -69,7 +64,9 @@ $neutral: ("white", "black", "light", "dark", "text", "primary");
             $readable: var(--delovr-text-colour);
 
             @if not list.index($neutral, $name) {
-                $step: if(map.get($t, "brightness") == "dark", 1%, -1%);
+                $step: if(
+                    sass(map.get($t, "brightness") == "dark"): 1%; else: -1%
+                );
                 $readable: $colour;
                 @while lowest-contrast($readable, $t) < $minimum {
                     $readable: color.adjust(

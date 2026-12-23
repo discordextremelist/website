@@ -51,7 +51,7 @@ async function fetchMembers(ids: string[], server: string, guild: Guild) {
     }
 }
 
-bot.on("ready", async (client) => {
+bot.on("clientReady", async (client) => {
     console.log(`Discord: Connected as ${client.user.tag} (${client.user.id})`);
 
     await uploadStatuses();

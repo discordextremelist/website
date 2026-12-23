@@ -341,8 +341,6 @@ MongoClient.connect(settings.secrets.mongo.uri)
 
         app.use(variables);
 
-        if (!settings.website.dev) Sentry.setupExpressErrorHandler(app);
-
         app.use((_req, _res, next) => {
             next(createHttpError(404));
         });

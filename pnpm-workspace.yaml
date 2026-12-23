@@ -6,7 +6,7 @@ engineStrict: true
 # come with binaries for the systems we use, so neither needs to.
 allowBuilds:
     "@parcel/watcher": false
-    "@sentry-internal/node-cpu-profiler": false
+    "@sentry/node-cpu-profiler": false
 
 # lib-comparison is a website. We only want its list of libraries.
 overrides:

@@ -18,8 +18,14 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import type { Request, Response } from "express";
+import { findBot } from "../Function/bots/findBot.ts";
 import { jsonError, renderStatus } from "../Function/web/responses.ts";
 
+/**
+ * Load the bot named by :id, which can be its ID or its vanity URL, and attach
+ * it to req.attached. :id becomes the bot's own ID, so the handler can only
+ * change the bot that the permission checks were made on.
+ */
 export const botExists = async (
     req: Request,
     res: Response,
@@ -27,9 +33,7 @@ export const botExists = async (
 ) => {
     // TODO: Use redis cache
     // TODO: For the aforementioned to work, I need to confirm all update operations call botCache.updateBot
-    const bot = await global.db.collection<delBot>("bots").findOne({
-        $or: [{ _id: req.params.id }, { vanityUrl: req.params.id }]
-    });
+    const bot = await findBot(req.params.id);
 
     if (!bot)
         return renderStatus(req, res, 404, res.__("common.error.bot.404"));
@@ -43,6 +47,7 @@ export const botExists = async (
             type: "Error",
             req
         });
+    req.params.id = bot._id;
     req.attached.bot = bot;
     next();
 };

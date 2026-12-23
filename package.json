@@ -21,7 +21,7 @@
     "del-i18n": "github:discordextremelist/i18n",
     "discord.js": "^14.11.0",
     "eta": "^4.6.1",
-    "express": "^4.19.2",
+    "express": "^5.3.0",
     "express-session": "^1.18.0",
     "helmet": "^7.1.0",
     "html-entities": "^2.3.2",
@@ -42,7 +42,8 @@
   "devDependencies": {
     "@types/color": "^3.0.3",
     "@types/datadog-metrics": "^0.6.2",
-    "@types/express": "^4.17.15",
+    "@types/express": "^5.0.6",
+    "@types/express-serve-static-core": "^5.1.5",
     "@types/express-session": "^1.17.10",
     "@types/http-errors": "^1.8.2",
     "@types/i18n": "^0.13.2",

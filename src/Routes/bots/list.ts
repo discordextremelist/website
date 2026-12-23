@@ -83,7 +83,7 @@ export class GetBots extends PathRoute<"get"> {
         );
         if (req.query.tag) {
             pageParam = `?tag=${req.query.tag}&page=`;
-            let tag = (req.query.tag as string).toLowerCase() as BotTags;
+            let tag = String(req.query.tag).toLowerCase() as BotTags;
             let props = tagMap[tag];
             if (props) {
                 icon = props.icon;

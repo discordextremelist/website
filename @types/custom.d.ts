@@ -66,6 +66,12 @@ declare module "discord.js" {
 }
 
 declare module "express-serve-static-core" {
+    /** Express types these as lists too, for wildcards. We have none. */
+    interface ParamsDictionary {
+        id: string;
+        lang: string;
+    }
+
     interface Request {
         session: any;
         user?: authUser;

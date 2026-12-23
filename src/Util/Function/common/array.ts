@@ -63,8 +63,7 @@ function pageCount(count: number) {
  * the page number.
  */
 export function paginate<T>(req: Request, items: T[], pageParam = "?page=") {
-    if (!req.query.page) req.query.page = "1";
-    const { page } = req.query;
+    const page = req.query.page || "1";
 
     return {
         shown: pageOf(items, page),

@@ -29,7 +29,6 @@ import {
 import { chunk } from "../Util/Function/common/array.ts";
 import { isListed } from "../Util/Function/listings/listing.ts";
 import { variables } from "../Util/Middleware/variables.ts";
-import type { ParsedQs } from "qs";
 import { jsonErrorMessage } from "../Util/Function/web/responses.ts";
 import { renderComponent, renderPage } from "../Util/Function/web/views.ts";
 
@@ -38,8 +37,7 @@ const router = express.Router();
 router.get("/", variables, (req: Request, res: Response) => {
     res.locals.premidPageInfo = res.__("premid.search");
 
-    let search: string | string[] | ParsedQs | ParsedQs[];
-    search = typeof req.query.q === "string" ? req.query.q : "";
+    const search = typeof req.query.q === "string" ? req.query.q : "";
 
     return renderPage(res, "search", {
         title: res.__("common.search"),

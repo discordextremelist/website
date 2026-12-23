@@ -92,7 +92,7 @@ const corsMiddleware = (_req: Request, res: Response, next: () => void) => {
     next();
 };
 
-app.use("/fonts/fa/webfonts/*", corsMiddleware);
+app.use("/fonts/fa/webfonts", corsMiddleware);
 app.use("/upup.min.js", corsMiddleware);
 
 app.use(express.static(PUBLIC_DIR, { setHeaders: cacheAssets }));
@@ -250,6 +250,11 @@ new Promise<void>((resolve, reject) => {
         );
         app.use(express.json());
         app.use(express.urlencoded({ extended: false }));
+        app.use((req, _res, next) => {
+            // Express leaves this undefined when there's no body.
+            req.body ??= {};
+            next();
+        });
 
         i18n.configure({
             locales: settings.website.locales.all,
@@ -331,7 +336,7 @@ new Promise<void>((resolve, reject) => {
         app.use("/:lang/search", searchRoute);
         app.use("/:lang/docs", docsRoute);
 
-        app.use("*", monacoRedirect);
+        app.use(monacoRedirect);
 
         app.use("/:lang/bots", initBotRoutes());
         app.use("/:lang/servers", initServerRoutes());
@@ -369,7 +374,8 @@ new Promise<void>((resolve, reject) => {
             }
         );
 
-        app.listen(settings.website.port.value || 3000, () => {
+        app.listen(settings.website.port.value || 3000, (error) => {
+            if (error) throw error;
             console.log(
                 `Website: Ready on port ${settings.website.port.value || 3000}`
             );

@@ -54,10 +54,8 @@ export class PostPreferences extends AuthedPathRoute<"post"> {
 
     async handle(req: AuthedRequest, res: Response) {
         // Refer to docs/THEME.md in the root directory of this project.
-        const theme =
-            req.body.theme === "dark" || req.body.theme === "light"
-                ? themes[req.body.theme as "dark" | "light"]
-                : themes.black;
+        // An unknown theme is saved as black, the first one.
+        const theme = Math.max(themes.indexOf(req.body.theme), 0);
 
         const preferences = {
             customGlobalCss: req.body.customCss,

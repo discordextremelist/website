@@ -32,7 +32,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
  * the Mongo/Redis globals, none of which exist at lint time.
  *
  * Usage:
- *     node --experimental-transform-types scripts/route-inventory.ts
+ *     node scripts/route-inventory.ts
  */
 
 import { readdirSync, readFileSync, statSync } from "fs";

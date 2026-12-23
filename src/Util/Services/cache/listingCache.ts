@@ -31,7 +31,11 @@ export class ListingCache<
     T extends { _id: string },
     Missing extends null | undefined = null
 > {
-    constructor(readonly name: string) {}
+    readonly name: string;
+
+    constructor(name: string) {
+        this.name = name;
+    }
 
     async get(id: string): Promise<T | Missing> {
         const raw = await global.redis?.hget(this.name, id);

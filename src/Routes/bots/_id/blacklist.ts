@@ -23,15 +23,15 @@ export class BlacklistBot extends AuthedPathRoute<"get"> {
         await recordAudit({
             type: blacklisted ? "BOT_BLACKLIST_ADD" : "BOT_BLACKLIST_REMOVE",
             executor: req.user.id,
-            target: req.params.id,
+            target: bot._id,
             reason: req.body.reason,
             details: {
                 old: old_val,
                 new: blacklisted
             }
         });
-        await blacklistUpdate(req.params.id, blacklisted);
-        await botCache.update(req.params.id);
-        return res.redirect(`/bots/${req.params.id}`);
+        await blacklistUpdate(bot._id, blacklisted);
+        await botCache.update(bot._id);
+        return res.redirect(`/bots/${bot._id}`);
     }
 }

@@ -26,6 +26,8 @@ export class SetVanity extends AuthedPathRoute<"post"> {
             req.body.vanity.includes(".") ||
             req.body.vanity.includes("/") ||
             req.body.vanity.includes("\\") ||
+            // All digits is a Discord ID, which could be another bot's.
+            /^\d+$/.test(req.body.vanity) ||
             (settings.website.bannedVanityURLs &&
                 // The list is empty in settings.example.json, so the JSON
                 // import types it never[]; real configs list strings.

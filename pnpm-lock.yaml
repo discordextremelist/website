@@ -288,8 +288,8 @@ importers:
         specifier: ^1.9.10
         version: 1.9.10
       '@types/node':
-        specifier: ^18.17.0
-        version: 18.19.130
+        specifier: ^26.6.12
+        version: 26.6.12
       '@types/passport':
         specifier: ^1.0.17
         version: 1.0.17
@@ -718,6 +718,9 @@ packages:
 
   '@types/node@18.19.130':
     resolution: {integrity: sha512-GRaXQx6jGfL8sKfaIDD6OupbIHBr9jv7Jnaml9tB7l4v068PAOXqfcujMMo5PhbIs6ggR1XODELqahT2R8v0fg==}
+
+  '@types/node@26.6.12':
+    resolution: {integrity: sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg==}
 
   '@types/oauth@0.9.6':
     resolution: {integrity: sha512-H9TRCVKBNOhZZmyHLqFt9drPM9l+ShWiqqJijU1B8P3DX3ub84NjxDuy+Hjrz+fEca5Kwip3qPMKNyiLgNJtIA==}
@@ -1743,6 +1746,9 @@ packages:
   undici-types@5.26.5:
     resolution: {integrity: sha512-JlCMO+ehdEIKqlFxk6IfVoAUVmgz7cU7zD/h9XZ0qzeosSHmUJVOzSQvvYSYWXkFXC+IfLKSIffhv0sVZup6pA==}
 
+  undici-types@8.9.0:
+    resolution: {integrity: sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==}
+
   undici@6.29.2:
     resolution: {integrity: sha512-C+UmjyhIX6k9Mtr3VtxoPU6FmxV44MSEX/y/TSJG67OkAAYdrCUyBf9V9WGGejinKm/x3vj9CYCTmF5NV0cq2w==}
     engines: {node: '>=18.17'}
@@ -1799,7 +1805,7 @@ snapshots:
   '@datadog/datadog-api-client@1.66.0':
     dependencies:
       '@types/buffer-from': 1.1.3
-      '@types/node': 18.19.130
+      '@types/node': 26.6.12
       '@types/pako': 1.0.7
       buffer-from: 1.1.2
       cross-fetch: 3.2.0
@@ -2148,19 +2154,19 @@ snapshots:
   '@types/body-parser@2.2.0':
     dependencies:
       '@types/connect': 3.4.38
-      '@types/node': 18.19.130
+      '@types/node': 26.6.12
 
   '@types/buffer-from@1.1.3':
     dependencies:
-      '@types/node': 18.19.130
+      '@types/node': 26.6.12
 
   '@types/connect@3.4.38':
     dependencies:
-      '@types/node': 18.19.130
+      '@types/node': 26.6.12
 
   '@types/express-serve-static-core@5.1.5':
     dependencies:
-      '@types/node': 18.19.130
+      '@types/node': 26.6.12
       '@types/qs': 6.15.1
       '@types/range-parser': 1.2.7
       '@types/send': 1.2.1
@@ -2181,7 +2187,7 @@ snapshots:
 
   '@types/morgan@1.9.10':
     dependencies:
-      '@types/node': 18.19.130
+      '@types/node': 26.6.12
 
   '@types/node@16.9.1': {}
 
@@ -2189,9 +2195,13 @@ snapshots:
     dependencies:
       undici-types: 5.26.5
 
+  '@types/node@26.6.12':
+    dependencies:
+      undici-types: 8.9.0
+
   '@types/oauth@0.9.6':
     dependencies:
-      '@types/node': 18.19.130
+      '@types/node': 26.6.12
 
   '@types/pako@1.0.7': {}
 
@@ -2215,12 +2225,12 @@ snapshots:
 
   '@types/send@1.2.1':
     dependencies:
-      '@types/node': 18.19.130
+      '@types/node': 26.6.12
 
   '@types/serve-static@2.2.0':
     dependencies:
       '@types/http-errors': 2.0.5
-      '@types/node': 18.19.130
+      '@types/node': 26.6.12
 
   '@types/webidl-conversions@7.0.3': {}
 
@@ -2230,7 +2240,7 @@ snapshots:
 
   '@types/ws@8.18.2':
     dependencies:
-      '@types/node': 18.19.130
+      '@types/node': 26.6.12
 
   '@typescript/typescript-aix-ppc64@7.1.2':
     optional: true
@@ -3221,6 +3231,8 @@ snapshots:
   uid2@0.0.4: {}
 
   undici-types@5.26.5: {}
+
+  undici-types@8.9.0: {}
 
   undici@6.29.2: {}
 

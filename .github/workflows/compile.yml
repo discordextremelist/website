@@ -7,7 +7,8 @@ on:
   pull_request:
 
 jobs:
-  node22:
+  check:
+    # main requires this check by this name, so change them both together.
     name: node v22 - tsc
     runs-on: ubuntu-latest
     steps:
@@ -16,7 +17,7 @@ jobs:
         uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
-          node-version: '22.14.0'
+          node-version: '26'
           cache: 'pnpm'
       - name: dependencies
         run: pnpm i

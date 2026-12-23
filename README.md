@@ -22,18 +22,18 @@ Note that we do not support running public clones of the project: you are allowe
 
 ### Node.js
 
-DEL requires [Node.js](https://nodejs.org) v22.7.0+. We currently recommend using the latest v22 LTS version.
+DEL requires [Node.js](https://nodejs.org) v26, which runs its TypeScript as it is.
 
 ### MongoDB
 
-A [MongoDB](https://mongodb.com) instance is required - it must match the configuration in the `settings.json` file.
+A [MongoDB](https://mongodb.com) instance, version 4.4 or later, is required - it must match the configuration in the `settings.json` file.
 
 ### Redis
 
 [Redis](https://redis.io) or [Memurai](https://memurai.com) must be installed and running - it must match the configuration in the `settings.json` file.
 
 ### PNPM Packages
-We use [pnpm](https://pnpm.io/installation). Install all of the dependencies by running `pnpm i`.
+We use [pnpm](https://pnpm.io/installation) 12. Node.js doesn't come with it any more, so install it first: `npm i -g pnpm@12`. Then install all of the dependencies by running `pnpm i`.
 
 ## Configuration
 
@@ -41,7 +41,7 @@ Rename `settings.example.json` to `settings.json` and fill it out appropriately,
 
 ## Running DEL
 
-Run `pnpm start` to start DEL.
+Run `pnpm start` to start DEL, or `pnpm dev` to also restart it when its code changes.
 
 ## Changing DEL
 

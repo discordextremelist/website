@@ -8,7 +8,7 @@
     "doc": "docs"
   },
   "engines": {
-    "node": ">=22.18.0"
+    "node": ">=26"
   },
   "packageManager": "pnpm@12.30.1",
   "dependencies": {
@@ -46,7 +46,7 @@
     "@types/http-errors": "^2.0.5",
     "@types/i18n": "^0.13.12",
     "@types/morgan": "^1.9.10",
-    "@types/node": "^18.17.0",
+    "@types/node": "^26.6.12",
     "@types/passport": "^1.0.17",
     "@types/passport-oauth2": "^1.8.0",
     "@types/sanitize-html": "^2.16.2",
@@ -57,7 +57,7 @@
   "scripts": {
     "check": "tsc --noEmit",
     "views-check": "node --no-warnings scripts/check-views.ts",
-    "dev": "nodemon --exec \"NODE_ENV=development pnpm start\" --ext \".ts\"",
+    "dev": "NODE_ENV=development node --watch --import ./src/instrument.ts ./src/app.ts",
     "start": "node --max-old-space-size=4096 --import ./src/instrument.ts ./src/app.ts",
     "postinstall": "mkdir -p data && cp node_modules/lib-comparison/src/types.ts data/ && sed 's|./src/types|./types.ts|' node_modules/lib-comparison/libs.ts > data/libs.ts",
     "css-compile": "sass --quiet-deps --load-path=node_modules --no-source-map --style=compressed assets/Sass/del.scss:assets/Public/css/del.css assets/Sass/listing.scss:assets/Public/css/listing.css assets/Sass/docs.scss:assets/Public/css/docs.css",

@@ -80,8 +80,6 @@ export async function castVote(
         bot._id,
         { votes },
         {
-            // The ID or vanity URL the vote was sent to.
-            target: req.params.id,
             type: before.includes(req.user.id)
                 ? `REMOVE_${word}_BOT`
                 : `${word}_BOT`,

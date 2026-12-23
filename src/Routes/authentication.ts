@@ -19,18 +19,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import express from "express";
 import passport from "passport";
-import { Strategy } from "passport-discord";
-import type { VerifyCallback } from "passport-oauth2";
-import refresh from "passport-oauth2-refresh";
 import * as discord from "../Util/Services/discord/index.ts";
-import type {
-    RESTPostOAuth2AccessTokenResult,
-    RESTPutAPIGuildMemberJSONBody
-} from "discord.js";
+import type { RESTPutAPIGuildMemberJSONBody } from "discord.js";
 import { OAuth2Scopes, Routes, DiscordAPIError } from "discord.js";
 import fetch from "node-fetch";
 import { userCache } from "../Util/Services/cache/caches.ts";
 import { DAPI } from "../Util/Services/discord/index.ts";
+import { DiscordStrategy } from "../Util/Services/discord/oauth.ts";
 
 import settings from "../../settings.json" with { type: "json" };
 import * as tokenManager from "../Util/Services/access/adminTokenManager.ts";
@@ -42,27 +37,11 @@ import {
 
 const router = express.Router();
 
-const strategy = new Strategy(
-    {
-        clientID: settings.secrets.discord.id,
-        clientSecret: settings.secrets.discord.secret,
-        callbackURL: settings.website.url + settings.website.callback
-    },
-    (
-        _accessToken: string,
-        refreshToken: string,
-        params: RESTPostOAuth2AccessTokenResult,
-        profile: Strategy.Profile,
-        done: VerifyCallback
-    ) => {
-        process.nextTick(() => {
-            return done(null, { ...profile, refreshToken, ...params });
-        });
-    }
+passport.use(
+    new DiscordStrategy((accessToken, refreshToken, params, profile, done) =>
+        done(null, { ...profile, ...params, accessToken, refreshToken })
+    )
 );
-
-passport.use(strategy);
-refresh.use(strategy);
 
 passport.serializeUser((user, done) => done(null, user));
 // The session holds whatever serializeUser stored, so it's a user object.

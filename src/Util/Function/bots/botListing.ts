@@ -29,21 +29,19 @@ import {
 } from "../listings/listing.ts";
 import type { MessageKey } from "../common/types.ts";
 import { patterns } from "./patterns.ts";
-import { isDiscordAPIError } from "../common/discordErrors.ts";
 import type { Response } from "express";
 import type {
     APIApplication,
     APIApplicationCommand,
-    RESTPostOAuth2AccessTokenResult,
     APIUser,
     DiscordAPIError
 } from "discord.js";
 import { OAuth2Scopes, RESTJSONErrorCodes, Routes } from "discord.js";
 import { URL } from "url";
 import fetch from "node-fetch";
-import refresh from "passport-oauth2-refresh";
 import * as discord from "../../Services/discord/index.ts";
 import { DAPI } from "../../Services/discord/index.ts";
+import { refreshAccessToken } from "../../Services/discord/oauth.ts";
 import { userCache } from "../../Services/cache/caches.ts";
 import * as libraryCache from "../../Services/cache/libCaching.ts";
 import { discordErrorJson, jsonError } from "../web/responses.ts";
@@ -72,12 +70,8 @@ export function parseEditors(raw: string): any[] {
  * The bot's slash commands. When `wanted` is set (the form's or the listing's
  * slash-commands flag) and `user` has an OAuth token, they are fetched from
  * Discord with that token, refreshing it first if it has expired; otherwise
- * `initial` is returned unchanged. Refresh errors go to onError, if given.
- *
- * Known bug, preserved deliberately (ISSUES I-8): requestNewAccessToken is
- * callback-style, so the `await` below does not wait for it. An expired token
- * is refreshed in the background while the fetch still uses the old one, and
- * refresh errors reach onError late.
+ * `initial` is returned unchanged. If the refresh fails, `initial` is returned
+ * too, after giving the error to onError.
  */
 export async function fetchSlashCommands(
     user: delUser,
@@ -89,47 +83,37 @@ export async function fetchSlashCommands(
     let commands = initial;
 
     if (wanted && user.auth) {
+        let { accessToken } = user.auth;
+
         if (Date.now() > user.auth.expires) {
-            await refresh.requestNewAccessToken(
-                "discord",
-                user.auth.refreshToken,
-                async (
-                    err,
-                    accessToken,
-                    refreshToken,
-                    result: RESTPostOAuth2AccessTokenResult
-                ) => {
-                    if (err) {
-                        if (isDiscordAPIError(err)) {
-                            onError?.(`${err.statusCode} ${err.data}`);
-                        } else {
-                            onError?.(err.message);
+            const tokens = await refreshAccessToken(
+                user.auth.refreshToken
+            ).catch((error: Error) => {
+                onError?.(error.message);
+            });
+            if (!tokens) return initial;
+
+            accessToken = tokens.access_token;
+            await global.db.collection("users").updateOne(
+                { _id: user._id },
+                {
+                    $set: {
+                        auth: {
+                            ...user.auth,
+                            accessToken,
+                            refreshToken: tokens.refresh_token,
+                            expires: Date.now() + tokens.expires_in * 1000
                         }
-                    } else {
-                        await global.db.collection("users").updateOne(
-                            { _id: user._id },
-                            {
-                                $set: {
-                                    auth: {
-                                        accessToken,
-                                        refreshToken,
-                                        expires:
-                                            Date.now() +
-                                            result.expires_in * 1000
-                                    }
-                                }
-                            }
-                        );
-                        await userCache.update(user._id);
                     }
                 }
             );
+            await userCache.update(user._id);
         }
 
         const receivedCommands = (await (
             await fetch(DAPI + Routes.applicationCommands(applicationId), {
                 headers: {
-                    authorization: `Bearer ${user.auth.accessToken}`
+                    authorization: `Bearer ${accessToken}`
                 }
             })
         )
@@ -309,8 +293,8 @@ export async function widgetbotErrors(
  * (unset on submit). `inviteScopes` also rejects a discord.com invite that
  * lacks the chosen scopes; only edit asks for that.
  *
- * Errors come back in one fixed order. As before, fetchSlashCommands can add
- * a token refresh error to the list after this returns (ISSUES I-8).
+ * Errors come back in one fixed order, ending with fetchSlashCommands' token
+ * refresh error, if there's one.
  */
 export async function validateBotListing(
     req: AuthedRequest,

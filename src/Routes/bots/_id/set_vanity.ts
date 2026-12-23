@@ -28,6 +28,8 @@ export class SetVanity extends AuthedPathRoute<"post"> {
         if (
             refuseIf(
                 ["/", "\\", "."].some((char) => vanity.includes(char)) ||
+                    // All digits is a Discord ID, which could be another bot's.
+                    /^\d+$/.test(vanity) ||
                     // The list is empty in settings.example.json, so the JSON
                     // import types it never[]; real configs list strings.
                     (

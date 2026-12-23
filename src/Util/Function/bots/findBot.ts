@@ -17,11 +17,19 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-/** Matches the bot whose ID or vanity URL is `id`. */
-export const byIdOrVanity = (id: string) => ({
-    $or: [{ _id: id }, { vanityUrl: id }]
-});
-
-/** The bot whose ID or vanity URL is `id`, from the database. */
-export const findBot = (id: string) =>
-    global.db.collection<delBot>("bots").findOne(byIdOrVanity(id));
+/**
+ * The bot whose ID is `id`, or else the one whose vanity URL is, from the
+ * database.
+ *
+ * The ID always wins. Don't combine the two in one $or query: that returns
+ * whichever bot is stored first, so a bot whose vanity URL is another bot's ID
+ * could be found in its place, and its owner would pass that bot's permission
+ * checks.
+ */
+export async function findBot(id: string) {
+    const bots = global.db.collection<delBot>("bots");
+    return (
+        (await bots.findOne({ _id: id })) ??
+        (await bots.findOne({ vanityUrl: id }))
+    );
+}

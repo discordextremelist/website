@@ -22,7 +22,7 @@
 }
 </script>
 <link rel="stylesheet" data-name="vs/editor/editor.main" href="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.20.0/min/vs/editor/editor.main.min.css" integrity="sha512-XjO5XYWl8u7tYF3CItEHgoWh8rtQmDeSzPJq4+4PIrbak7TiqeKbWv/4ZwHZ1HAf5dIWHXoguA/jobn2psKZ7w==" crossorigin="anonymous">
-<link href="/css/monaco.css" rel="stylesheet">
+<link href="<%= asset("/css/monaco.css") %>" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.slim.min.js" integrity="sha512-/DXTXr6nQodMUiq+IUJYCt2PPOUjrHJ9wFrqpJ3XkgPNOZVfMok7cRw6CSxyCQxXn6ozlESsSh1/sMCTF1rL/g==" crossorigin="anonymous" async></script><%- include("../../partials/nav.ejs") %>
 <script src="https://cdn.jsdelivr.net/gh/jitbit/HtmlSanitizer@master/HtmlSanitizer.js"></script>
 <section class="hero is-primary">
@@ -52,9 +52,9 @@
 </section>
 <div class="container">
     <div class="section">
-        <article id="errors" style="display: none;" class="message is-danger">
+        <article id="errors" class="message is-danger starts-hidden">
             <div class="message-body content has-background-primary">
-                <ul id="errorList" style="margin-top: unset;">
+                <ul class="mt-0" id="errorList">
 
                 </ul>
             </div>
@@ -67,7 +67,7 @@
             <br>
             <div class="field">
                 <label class="label has-text-default"><span id="idText"><%= __("page.bots.generalInfo.clientID") %></span> <span class="has-text-danger">*</span></label>
-                <p id="idDetails" style="padding-bottom: 10px;" class="is-size-7 has-text-default">
+                <p id="idDetails" class="is-size-7 has-text-default has-padding-below">
                     <%= __("page.bots.generalInfo.clientID.detailsEdit") %>
                 </p>
                 <p class="control has-icons-left has-icons-right" required>
@@ -76,7 +76,7 @@
                         <i aria-hidden="true" class="fas fa-hashtag"></i>
                     </span>
                 </p>
-                <p id="appName" style="margin-top: 10px;" class="is-size-7 has-text-default"></p>
+                <p id="appName" class="is-size-7 has-text-default has-space-above"></p>
             </div>
             <br>
             <label class="label has-text-default"><%= __("page.bots.generalInfo.scopes") %> <span class="has-text-danger">*</span></label>
@@ -89,9 +89,9 @@
                 <label class="has-text-default" for="slashcommands"><%= __("common.applicationCommands") %></label>
             </div>
             <br>
-            <div class="field" id="clientIDBlock" style="display: none">
+            <div class="field starts-hidden" id="clientIDBlock">
                 <label class="label has-text-default"><%= __("page.bots.generalInfo.clientID") %></label>
-                <p style="padding-bottom: 10px;" class="is-size-7 has-text-default">
+                <p class="is-size-7 has-text-default has-padding-below">
                     <%= __("page.bots.generalInfo.clientID.details") %>
                 </p>
                 <p class="control has-icons-left has-icons-right">
@@ -104,7 +104,7 @@
             </div>
             <div class="field">
                 <label class="label has-text-default"><%= __("page.bots.generalInfo.editors") %> <span class="has-text-default">(<%= __("common.form.spaceSeparated") %>)</span></label>
-                <p style="padding-bottom: 10px;" class="is-size-7 has-text-default">
+                <p class="is-size-7 has-text-default has-padding-below">
                     <%= __("page.bots.generalInfo.editors.notice") %>
                 </p>
                 <p class="control has-icons-left has-icons-right">
@@ -182,7 +182,7 @@
             <br>
             <div class="field">
                 <label for="aiLabelSwitch" class="label has-text-shadow-blue"><%= __("page.bots.labels.ai.question") %></label>
-                <p style="padding-bottom: 10px;" class="is-size-7 has-text-shadow-blue">
+                <p class="is-size-7 has-text-shadow-blue has-padding-below">
                     <%= __("page.bots.labels.ai.details") %>
                 </p>
                 <input id="form_aiLabelSwitch" type="checkbox" name="useCustomColour" class="switch is-rounded is-shadow-blue">
@@ -190,7 +190,7 @@
             </div>
             <div class="field">
                 <label for="nsfwLabelSwitch" class="label has-text-pink"><%= __("page.bots.labels.nsfw.question") %></label>
-                <p style="padding-bottom: 10px;" class="is-size-7 has-text-pink">
+                <p class="is-size-7 has-text-pink has-padding-below">
                     <%= __("page.bots.labels.nsfw.details") %>
                 </p>
                 <input id="form_nsfwLabelSwitch" type="checkbox" name="useCustomColour" class="switch is-rounded is-pink">
@@ -254,7 +254,7 @@
             <br>
             <div class="field">
                 <label class="label has-text-default"><%= __("page.bots.privacyPolicy") %> <span class="has-text-danger">*</span></label>
-                <p style="padding-bottom: 10px" class="is-size-7 has-text-default">
+                <p class="is-size-7 has-text-default has-padding-below">
                     <%- __("page.bots.privacyPolicy.required", {
                         a: '<a class="has-text-info" target="blank" rel="noopener" href="https://gist.github.com/advaith1/58c61df8f4c7ba984fc72945f0aa5f9c">',
                         ea: "</a>"
@@ -322,20 +322,20 @@
             <br>
             <div class="field">
                 <label for="customColorSwitch" class="label has-text-default"><%= __("page.bots.theme.useCustomColor") %></label>
-                <p style="padding-bottom: 10px;" class="is-size-7 has-text-default">
+                <p class="is-size-7 has-text-default has-padding-below">
                     <%= __("page.bots.theme.useCustomColor.details") %>
                 </p>
                 <input id="form_customColourSwitch" type="checkbox" name="useCustomColour" class="switch is-rounded is-info">
                 <label for="form_customColourSwitch"></label>
             </div>
             <br>
-            <div class="field" id="customColor" style="display: none">
+            <div class="field starts-hidden" id="customColor">
                 <label class="label has-text-default"><%= __("page.bots.theme.color") %></label>
-                <p style="padding-bottom: 10px;" class="is-size-7 has-text-default">
+                <p class="is-size-7 has-text-default has-padding-below">
                     <%= __("page.bots.theme.color.details") %>
                 </p>
                 <p class="control">
-                    <input id="form_colour" class="backdrop" name="colour" type="color" value="#BA2EFF" style="width:30%; background-color: transparent; border-color: transparent;">
+                    <input id="form_colour" class="backdrop colour-input" name="colour" type="color" value="#BA2EFF">
                 </p>
                 <br>
             </div>
@@ -381,7 +381,7 @@
             <br>
             <div class="field">
                 <label class="label has-text-default"><%= __("common.widgetbot.form.moreOptions") %></label>
-                <p style="cursor: pointer; padding-bottom: 10px;" onclick="window.open('https://docs.widgetbot.io/embed/crate/options/');" target="_blank" rel="noopener" class="is-size-7 has-text-default">
+                <p onclick="window.open('https://docs.widgetbot.io/embed/crate/options/');" target="_blank" rel="noopener" class="is-size-7 has-text-default is-clickable has-padding-below">
                     <%= __("common.widgetbot.form.docs") %>
                 </p>
                 <p class="control has-icons-left has-icons-right">
@@ -409,20 +409,20 @@
             <br>
             <div class="field">
                 <label class="label has-text-default"><%= __("page.bots.longDesc") %> (<%= __("common.form.htmlMarkdown") %>) <span class="has-text-danger">*</span></label>
-                <div onkeyup="monacoToField();" id="longDescEditor" class="editorBackdrop" style="width:99%;height:500px;"></div>
+                <div onkeyup="monacoToField();" id="longDescEditor" class="editorBackdrop code-editor"></div>
                 <textarea hidden name="longDescription" id="longDesc" required></textarea>
             </div>
             <br>
             <div class="field">
                 <label class="label has-text-default"><%= __("page.bots.modNotes") %></label>
-                <p style="padding-bottom: 10px;" class="is-size-7 has-text-default">
+                <p class="is-size-7 has-text-default has-padding-below">
                     <%= __("page.bots.modNotes.placeholder") %>
                 </p>
-                <div onkeyup="monacoToField();" id="modNotesEditor" class="editorBackdrop" style="width:99%;height:300px;"></div>
+                <div onkeyup="monacoToField();" id="modNotesEditor" class="editorBackdrop code-editor is-short"></div>
                 <textarea hidden name="modNotes" id="modNotes"></textarea>
             </div>
-            <div style="padding-bottom: 10px;">
-                <span style="font-size: 12px;" class="has-text-default">
+            <div class="has-padding-below">
+                <span class="has-text-default is-size-7">
                     <%- __("common.form.joinServer.full", {
                         a: "",
                         ea: ""

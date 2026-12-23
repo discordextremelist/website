@@ -1,14 +1,6 @@
 <%- include("../../partials/header.ejs") %>
 <%- include("../../partials/nav.ejs") %>
 <%
-    let defaultColour = "#BA2EFF";
-    let foreground = "#ffffff";
-
-    if (req.user) {
-        defaultColour = req.user.db.preferences.defaultColour || "#BA2EFF"
-        foreground = req.user.db.preferences.defaultForegroundColour || "#ffffff"
-    }
-
     for (i = 0; i < users.length; i++) {
         users[i].position = i + 1;
     }
@@ -29,8 +21,8 @@
     </div>
     </section>
     <div class="container">
-        <div style="text-align: center;" class="section content" style="overflow: hidden;">
-            <table style="width:100%">
+        <div class="section content has-text-centered is-clipped">
+            <table class="is-table-scrollable">
                 <tr class="has-background-primary">
                   <th>Username</th>
                   <th>Place</th>
@@ -40,14 +32,4 @@
               </table>
         </div>     
     </div>
-    <style>
-        table {
-            display: block;
-            width: 100%;
-            overflow: auto;
-            word-break: normal;
-            word-break: keep-all;
-            -webkit-overflow-scrolling: touch;
-        }
-    </style>
 <%- include("../../partials/footer.ejs") %>

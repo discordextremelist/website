@@ -1,6 +1,5 @@
 <%- include("../../partials/header.ejs") %>
 <%- include("../../partials/nav.ejs") %>
-<%- include("../../partials/isDefaultCSS/button.ejs") %>
 <section class="hero is-primary">
     <div class="hero-body">
         <br />
@@ -31,8 +30,8 @@
                     <% } %>
                 </div>
             </div>
-            <br id="reasonInputBR" style="display: none;" />
-            <div id="reasonInput" style="display: none;" class="field">
+            <br class="starts-hidden" id="reasonInputBR" />
+            <div id="reasonInput" class="field starts-hidden">
                 <label class="label has-text-default"><%= __("common.reason") %> <span class="has-text-danger">*</span></label>
                 <p class="control has-icons-left has-icons-right">
                     <input class="input is-rounded" type="text" id="reason" name="reason" placeholder="<%= placeholder %>">

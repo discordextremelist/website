@@ -1,11 +1,11 @@
 <br />
 </div>
 </div>
-<div style="padding: 1.25rem;" id="siteFooter" class="has-text-centered has-background-black">
+<div id="siteFooter" class="has-text-centered has-background-black">
     <!-- This is a license notice, removing or modifying this is a breach of the DEL Open Source license. -->
-    <a onclick="showLicense()" style="padding-bottom: 10px" title="<%= __("common.footer.copyright.title.0") %>" id="licenseNotice" class="has-text-default" target="_blank" rel="noopener"><%- __("common.footer.copyright", { currentYear: new Date().getFullYear(), names: "Carolina Mitchell, John Burke, Advaith Jagathesan;" }) %></a>
+    <a onclick="showLicense()" title="<%= __("common.footer.copyright.title.0") %>" id="licenseNotice" class="has-text-default has-padding-below" target="_blank" rel="noopener"><%- __("common.footer.copyright", { currentYear: new Date().getFullYear(), names: "Carolina Mitchell, John Burke, Advaith Jagathesan;" }) %></a>
     <!-- END -->
-    <div id="generalLicenseInfo" style="display: none;">
+    <div class="starts-hidden" id="generalLicenseInfo">
         <%= __("common.footer.trademark", { name: "Carolina Mitchell" }) %>
     <br />
         <%= __("common.footer.discordDisclaimer") %>
@@ -21,12 +21,12 @@
         <i class="fab fa-patreon fa-del-social" aria-hidden="true"></i>
     </a>
     <br />
-    <span id="premidPageInfo" style="display: none;"><%= premidPageInfo || __("common.page") %></span>
+    <span class="is-hidden" id="premidPageInfo"><%= premidPageInfo || __("common.page") %></span>
 </div>
 <script>
     function showLicense(){document.getElementById("licenseNotice").setAttribute("onclick",""),document.getElementById("licenseNotice").setAttribute("title",'<%= __("common.footer.copyright.title.1") %>'),document.getElementById("generalLicenseInfo").style.display="block",document.getElementById("footerBreak").style.display="none",setTimeout(()=>{document.getElementById("licenseNotice").setAttribute("href","https://github.com/discordextremelist/website/blob/main/LICENSE")},500)};
     (function(o){"use strict";var e=navigator.serviceWorker;if(!e)return this.UpUp=null,o;var i={"service-worker-url":"upup.min.js","registration-options":{}},s=!1,n="font-weight: bold; color: #00f;";this.UpUp={start:function(t){this.addSettings(t),e.register(i["service-worker-url"],i["registration-options"]).then(function(t){s&&console.log("Service worker registration successful with scope: %c"+t.scope,n),(t.installing||e.controller||t.active).postMessage({action:"set-settings",settings:i})}).catch(function(t){s&&console.log("Service worker registration failed: %c"+t,n)})},addSettings:function(e){"string"==typeof(e=e||{})&&(e={content:e}),["content","content-url","assets","service-worker-url","cache-version"].forEach(function(t){e[t]!==o&&(i[t]=e[t])}),e.scope!==o&&(i["registration-options"].scope=e.scope)},debug:function(t){s=!(0<arguments.length)||!!t}}}).call(this);
-    document.addEventListener("DOMContentLoaded",function(){var t=Array.prototype.slice.call(document.querySelectorAll(".navbar-burger"),0);0<t.length&&t.forEach(function(e){e.addEventListener("click",function(){var t=document.getElementById(e.dataset.target);e.classList.toggle("is-active"),t.classList.toggle("is-active")})})});UpUp.start({"content-url":"offline.html",assets:["/css/themes/black.css", "/fonts/fa/css/all.css", "/fonts/offline-fonts.css","/fonts/fa/webfonts/fa-duotone-900.woff2"],"service-worker-url":"/upup.min.js"});
+    document.addEventListener("DOMContentLoaded",function(){var t=Array.prototype.slice.call(document.querySelectorAll(".navbar-burger"),0);0<t.length&&t.forEach(function(e){e.addEventListener("click",function(){var t=document.getElementById(e.dataset.target);e.classList.toggle("is-active"),t.classList.toggle("is-active")})})});UpUp.start({"content-url":"offline.html",assets:["/css/del.css", "/fonts/fa/css/all.css", "/fonts/lexend-deca/lexend-deca-latin.woff2","/fonts/fa/webfonts/fa-duotone-900.woff2"],"service-worker-url":"/upup.min.js"});
     document.querySelectorAll(".navbar-link").forEach(function(e){e.addEventListener("click",function(){e.nextElementSibling.classList.toggle("is-hidden-touch")})});
     console.log(`%cSTOP! DELLYTIME%c\n\nDEBUG INFORMATION:\n%cVersion/Channel: <%= del.version %>\nNode: <%= del.node %>\nResponse time: <%= Date.now() - requestedAt %>ms\n\nUser-Agent: ${navigator.userAgent}`,"color: red; font-size: xx-large; background-color: #000; padding: 10px; border-radius: 5px;","color: yellow; font-size: medium;","font-size: x-small;");
 </script>

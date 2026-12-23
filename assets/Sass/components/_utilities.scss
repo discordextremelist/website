@@ -1,0 +1,130 @@
+/*
+Discord Extreme List - Discord's unbiased list.
+
+Copyright (C) 2020-2025 Carolina Mitchell, John Burke, Advaith Jagathesan
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published
+by the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+// Single-purpose classes, for what Bulma's own helpers don't cover.
+
+@charset "UTF-8";
+
+.is-middle {
+    vertical-align: middle;
+}
+
+.is-ltr {
+    direction: ltr;
+}
+
+.is-full-height {
+    height: 100%;
+}
+
+.is-pre-wrap {
+    white-space: pre-wrap;
+}
+
+// Lets a column be narrower than its content, so the content can scroll
+.is-shrinkable {
+    min-width: 0;
+}
+
+.has-space-above {
+    margin-top: 10px !important;
+}
+
+.has-padding-below {
+    padding-bottom: 10px;
+}
+
+.has-soft-corners {
+    border-radius: 0.5em;
+}
+
+.button.is-greyed {
+    background-color: #b5b5b5;
+}
+
+.code-editor {
+    height: 500px;
+    width: 99%;
+
+    &.is-short {
+        height: 300px;
+    }
+}
+
+.colour-input {
+    background-color: transparent;
+    border-color: transparent;
+    width: 30%;
+}
+
+.is-table-scrollable {
+    display: block;
+    overflow: auto;
+    width: 100%;
+    word-break: keep-all;
+}
+
+// Listing tags (views/partials/tag.ejs)
+.tag.is-pride {
+    background-image: linear-gradient(
+        141deg,
+        #ff000e 0,
+        #ff000e 16.6%,
+        #ff5000 16.7%,
+        #ff5000 33.3%,
+        #fcba03 33.4%,
+        #fcba03 49.9%,
+        #138f3e 50%,
+        #138f3e 66.6%,
+        #3558a0 66.7%,
+        #3558a0 83.3%,
+        #880082 83.4%,
+        #880082 100%
+    );
+    border: none;
+}
+
+.tag.is-pride-pastel {
+    background-image: linear-gradient(
+        141deg,
+        #ff9bb3 0%,
+        #ff7ba2 15%,
+        #ffb5a7 25%,
+        #ffc8a2 35%,
+        #ffed9e 45%,
+        #98e5b7 60%,
+        #7dcfe6 75%,
+        #b0a6e3 85%,
+        #c8a0d5 100%
+    );
+    border: none;
+}
+
+// Hidden until a script sets the element's style.display. For anything that
+// stays hidden, use Bulma's is-hidden. The class is doubled to override Bulma's
+// .columns:not(.is-desktop).
+.starts-hidden.starts-hidden {
+    display: none;
+}
+
+// A bot's page with a banner, which the view sets as the background image
+.hero.has-banner {
+    background-position: center;
+    background-size: cover;
+}

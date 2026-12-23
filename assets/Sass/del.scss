@@ -17,8 +17,21 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-@use "theme" with (
-    $primary: #0e0e0e,
-    $bg: #000000,
-    $white: #ffffff
-);
+// The site's one stylesheet: Bulma once, then each theme as a block of custom
+// properties. Pages choose a theme with data-deltheme on <html>. See
+// docs/THEME.md.
+
+@charset "UTF-8";
+
+@use "bulma";
+@use "themes/themes";
+@use "components/fonts";
+@use "components/site";
+@use "components/buttons";
+@use "components/accent";
+@use "components/readable";
+@use "components/pages";
+@use "components/utilities";
+@use "components/rtl";
+@use "extensions/switch";
+@use "extensions/checkradio";

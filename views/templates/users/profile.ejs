@@ -32,9 +32,7 @@
     </style>
 <% } %>
 
-<%- include("../../partials/isDefaultCSS/button.ejs") %>
-<style>.tag:not(body){color: <%= foreground %>;background-color: <%= defaultColour %>;}</style>
-<section class="hero is-primary">
+<section class="hero is-primary is-accent-tags">
     <div class="hero-body">
         <br>
         <div class="container">
@@ -47,51 +45,51 @@
                         if (userStatus === "dnd") statusInfo = __("page.users.status.dnd")
                         if (userStatus === "offline") statusInfo = __("page.users.status.offline")
                     %>
-                    <img class="image" title="<%= statusInfo %>" style="margin: auto; width: 128px; border-radius: 50%; animation: <%= userStatus %> 2s infinite !important;" src="<%= userProfile.avatar.hash ? userProfile.avatar.url : `${baseURL}/img/defaultavatar` %>.<% if (userProfile.avatar.hash) { %><%= userProfile.avatar.hash.startsWith('a_') ? 'gif' : 'webp' %><% } else { %>webp<% } %>?size=256" alt="<%= userProfile.fullUsername %>'s Avatar" onerror="this.onerror = null;this.src = '/img/defaultavatar.webp';console.log('Failed to load item\'s avatar/icon, using default instead.');" >
+                    <img class="image listing-avatar is-<%= userStatus %>" title="<%= statusInfo %>" src="<%= userProfile.avatar.hash ? userProfile.avatar.url : `${baseURL}/img/defaultavatar` %>.<% if (userProfile.avatar.hash) { %><%= userProfile.avatar.hash.startsWith('a_') ? 'gif' : 'webp' %><% } else { %>webp<% } %>?size=256" alt="<%= userProfile.fullUsername %>'s Avatar" onerror="this.onerror = null;this.src = '/img/defaultavatar.webp';console.log('Failed to load item\'s avatar/icon, using default instead.');" >
                 </div>
                 <div class="column is-10">
                     <h1 class="is-size-1 <% if (mobile) { %>has-text-centered<% } %>">
                         <% if (!phone) { %>
-                            <span id="userName" style="overflow-wrap: break-word;"><%= userProfile.fullUsername %></span>
+                            <span id="userName"><%= userProfile.fullUsername %></span>
                         <% } %>
                         <% if (userProfileIsBanned === true || userProfile.rank.tester === true || userProfile.rank.translator === true || userProfile.rank.premium === true || userProfile.rank.mod === true || userProfile.rank.admin === true) { %>
                             <% if (userProfileIsBanned === true) { %>
-                                <span style="vertical-align: middle;" title="<%= __("common.rank.banned") %>" class="icon is-medium is-size-3 iconalign">
+                                <span title="<%= __("common.rank.banned") %>" class="icon is-medium is-size-3 iconalign is-middle">
                                     <i aria-hidden="true" class="fad fa-ban has-text-danger fa-1x"></i>
                                 </span>
                             <% } else { %>
                                 <% if (userProfile.rank.premium === true) { %>
-                                    <span style="vertical-align: middle;" title="<%= __("common.rank.donator") %>" class="icon is-medium is-size-3 iconalign">
+                                    <span title="<%= __("common.rank.donator") %>" class="icon is-medium is-size-3 iconalign is-middle">
                                         <i aria-hidden="true" class="fas fa-heart has-text-red fa-1x"></i>
                                     </span>
                                 <% } %>
                                 <% if (userProfile.rank.covid === true) { %>
-                                    <span style="vertical-align: middle;" title="<%= __("common.rank.covid") %>" class="icon is-medium is-size-3 iconalign">
+                                    <span title="<%= __("common.rank.covid") %>" class="icon is-medium is-size-3 iconalign is-middle">
                                         <i aria-hidden="true" class="fad fa-shield-virus has-text-magenta fa-1x"></i>
                                     </span>
                                 <% } %>
                                 <% if (userProfile.rank.tester === true) { %>
-                                    <span style="vertical-align: middle;" title="<%= __("common.rank.tester") %>" class="icon is-medium is-size-3 iconalign">
+                                    <span title="<%= __("common.rank.tester") %>" class="icon is-medium is-size-3 iconalign is-middle">
                                         <i aria-hidden="true" class="fad fa-vial has-text-link fa-1x"></i>
                                     </span>
                                 <% } %>
                                 <% if (userProfile.rank.translator === true) { %>
-                                    <span style="vertical-align: middle;" title="<%= __("common.rank.translator") %>" class="icon is-medium is-size-3 iconalign">
+                                    <span title="<%= __("common.rank.translator") %>" class="icon is-medium is-size-3 iconalign is-middle">
                                         <i aria-hidden="true" class="fad fa-globe has-text-info fa-1x"></i>
                                     </span>
                                 <% } %>
                                 <% if (userProfile.rank.mod === true) { %>
-                                    <span style="vertical-align: middle;" title="<%= __("common.rank.mod") %>" class="icon is-medium is-size-3 iconalign">
+                                    <span title="<%= __("common.rank.mod") %>" class="icon is-medium is-size-3 iconalign is-middle">
                                         <i aria-hidden="true" class="fad fa-hammer-war has-text-success fa-1x"></i>
                                     </span>
                                 <% } %>
                                 <% if (userProfile.rank.assistant === true ) { %>
-                                    <span style="vertical-align: middle;" title="<%= __("common.rank.assistant") %>" class="icon is-medium is-size-3 iconalign">
+                                    <span title="<%= __("common.rank.assistant") %>" class="icon is-medium is-size-3 iconalign is-middle">
                                         <i aria-hidden="true" class="fad fa-swords has-text-orange fa-1x"></i>
                                     </span>
                                 <% } %>
                                 <% if (userProfile.rank.admin === true ) { %>
-                                    <span style="vertical-align: middle;" title="<%= __("common.rank.admin") %>" class="icon is-medium is-size-3 iconalign">
+                                    <span title="<%= __("common.rank.admin") %>" class="icon is-medium is-size-3 iconalign is-middle">
                                         <i aria-hidden="true" class="fad fa-crown has-text-danger fa-1x"></i>
                                     </span>
                                 <% } %>
@@ -100,7 +98,7 @@
                             <% if (phone) { %><br><% } %>
                         <% } %>
                         <% if (phone) { %>
-                            <span id="userName" style="overflow-wrap: break-word;"><%= userProfile.fullUsername %></span>
+                            <span id="userName"><%= userProfile.fullUsername %></span>
                         <% } %>
                     </h1>
                     <% if (userProfileIsBanned === false) { %><h2 class="subtitle <% if (mobile) { %>has-text-centered<% } %>"><% if (userProfile.rank.admin === true) { %><%- userProfile.profile.bio %><% } else { %><%= userProfile.profile.bio || __("page.users.bio.nil") %><% } %></h2><% } %>
@@ -134,12 +132,12 @@
                                         <div class="dropdown-trigger">
                                             <%-
                                                 include("../../partials/button.ejs", {
-                                                    className: "button is-dark",
+                                                    className: "button is-dark is-ltr",
                                                     icon: "fas fa-cogs",
                                                     tag: "dropdownButton",
                                                     message: __("common.staffManagement"),
                                                     href: "",
-                                                    additional: "style=\"direction: ltr;\""
+                                                    additional: ""
                                                 });
                                             %>
                                         </div>
@@ -331,8 +329,7 @@
     </div>
 </div>
 <div class="modal" id="deleteModal">
-    <div class="modal-background" style="backdrop-filter: blur(8px);
-        background-color: rgba(255, 0, 0, 0.111) !important;"></div>
+    <div class="modal-background"></div>
     <div class="modal-card">
         <header class="modal-card-head">
             <p class="modal-card-title has-text-danger">
@@ -393,7 +390,6 @@
     document.querySelector('.modal-background').addEventListener('click', closeDeleteModal);
 </script>
 <script src="/js/bulma-toast.min.js" async></script>
-<%- include("../../partials/isDefaultCSS/notification.ejs") %>
 <script>function copyToClipboard(t){const hideWB=document.createElement("style");hideWB.innerHTML="widgetbot-crate {display: none;}";document.body.appendChild(hideWB);const e=document.createElement("textarea");e.value=t,e.setAttribute("readonly",""),e.style={position:"absolute",left:"-9999px"},document.body.appendChild(e),e.select(),document.execCommand("copy"),document.body.removeChild(e),bulmaToast.toast({message:"Copied to clipboard",type:"is-default",position:"bottom-right",duration:2e3,opacity:.75,animate:{in:"fadeInRight",out:"fadeOutRight"}});setTimeout(()=>{hideWB.innerHTML="widgetbot-crate {display: block;}"},3000)}
         const dropdowns=document.querySelectorAll(".dropdown:not(.is-hoverable)");function closeDropdowns(){dropdowns.forEach(function(o){o.classList.remove("is-active")})}dropdowns.length>0&&(dropdowns.forEach(function(o){o.addEventListener("click",function(n){n.stopPropagation(),o.classList.toggle("is-active")})}),document.addEventListener("click",function(o){closeDropdowns()})),document.addEventListener("keydown",function(o){let n=o||window.event;"Esc"!==n.key&&"Escape"!==n.key||closeDropdowns()});</script>
 <%- include("../../partials/footer.ejs") %>

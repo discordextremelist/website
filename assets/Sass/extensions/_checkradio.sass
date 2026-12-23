@@ -1,9 +1,11 @@
 // Credit to https://github.com/Wikiki/bulma-checkradio
-// This is a modified verison of their work to make it compatible with Bulma v1.0
+// This is a modified version of their work, for Bulma 1 and with colours as custom
+// properties: each is-<colour> class only sets --colour and --invert.
 
 @charset "UTF-8"
 
 @use "sass:math"
+@use "colours"
 
 $checkbox-radius: 4px !default
 $checkbox-border: .1rem solid #d9dadb !default
@@ -11,13 +13,12 @@ $checkbox-block-background: #f2f2f2 !default
 $checkbox-checked-width: .1rem !default
 $checkradio-focus: 1px dotted #c0c1c2 !default
 $checkradio-top-offset: 0rem !default
-$primary: #fff !default
+$primary: var(--delovr-primary-colour)
 $size-normal: 1rem
 $size-small: 0.75rem
 $size-medium: 1.25rem
 $size-large: 1.5rem
-$colors: () !default
-$text: #fff !default
+$text: var(--delovr-text-colour)
 
 =checkbox-size($size)
   $newSize: $size * 1.5
@@ -27,12 +28,10 @@ $text: #fff !default
   + label
     font-size: $size
     padding-left: $size * 2
-    &::before,
-    &:before
+    &::before
       width: $newSize
       height: $newSize
-    &::after,
-    &:after
+    &::after
       width: $width
       height: $height
       top: ( ( math.div($newSize, 2) ) - ( math.div($height, 2) ) ) * 0.9
@@ -40,14 +39,12 @@ $text: #fff !default
 
   &.is-block
     + label
-      &::before,
-      &:before
+      &::before
         width: 1.25 * $size
         height: 1.25 * $size
         left: .175rem
         top: .175rem
-      &::after,
-      &:after
+      &::after
         top: .2rem + $size * 0.125
         left: .2rem + $size * 0.45
 
@@ -55,8 +52,7 @@ $text: #fff !default
     + label
       padding-left: 0
       padding-right: $size * 2
-      &::after,
-      &:after
+      &::after
         left: auto
         right: $height
 
@@ -71,9 +67,7 @@ $text: #fff !default
     line-height: $newSize
     padding-left: $size * 2
     &::before,
-    &:before,
-    &::after,
-    &:after
+    &::after
       width: $width
       height: $height
   &.is-rtl
@@ -100,22 +94,19 @@ $text: #fff !default
       margin-left: 0
 
     &:hover
-      &::before,
-      &:before
+      &::before
         animation-duration: 0.4s
         animation-fill-mode: both
         animation-name: hover-color
 
-    &::before,
-    &:before
+    &::before
       position: absolute
       left: 0
       top: $checkradio-top-offset
       content: ''
       border: $checkbox-border
 
-    &::after,
-    &:after
+    &::after
       position: absolute
       display: none
       content: ''
@@ -125,38 +116,32 @@ $text: #fff !default
     + label
       margin-right: 0rem
       margin-left: 0.5rem
-      &::before,
-      &:before
+      &::before
         left: auto
         right: 0
 
   &:focus
     + label
-      &::before,
-      &:before
+      &::before
         outline: $checkradio-focus
 
   &:hover:not([disabled])
     + label
-      &::before,
-      &:before
+      &::before
         border-color: $primary !important
 
   &:checked
     + label
-      &::before,
-      &:before
+      &::before
         border: $checkbox-border
     &[disabled]
       cursor: not-allowed
       + label
         opacity: 0.5
     + label
-      &::before,
-      &:before
+      &::before
         animation-name: none
-      &::after,
-      &:after
+      &::after
         display: inline-block
 
   &[disabled]
@@ -165,30 +150,24 @@ $text: #fff !default
       opacity: 0.5
       cursor: not-allowed
       &:hover,
-      &:before,
       &::before,
-      &::after,
-      &:after
+      &::after
         cursor: not-allowed
 
     &:hover
       cursor: not-allowed
-      &::before,
-      &:before
+      &::before
         animation-name: none
 
-    &::before,
-    &:before
+    &::before
       cursor: not-allowed
 
-    &::after,
-    &:after
+    &::after
       cursor: not-allowed
 
   &.has-no-border
     + label
-      &::before,
-      &:before
+      &::before
         border: none !important
 
   &.is-block
@@ -196,21 +175,19 @@ $text: #fff !default
     + label
       width: 100% !important
       background: $checkbox-block-background
-      color: findColorInvert( $checkbox-block-background )
+      color: rgba(0, 0, 0, 0.7)
       padding-right: .75em
     &:hover:not([disabled])
       + label
-        background: darken($checkbox-block-background, 5%)
+        background: #e5e5e5
 
 
 .is-checkradio[type="checkbox"]
   + label
-    &::before,
-    &:before
+    &::before
       border-radius: $checkbox-radius
 
-    &::after,
-    &:after
+    &::after
       box-sizing: border-box
       transform: translateY($checkradio-top-offset) rotate(45deg)
       border-width: $checkbox-checked-width
@@ -221,8 +198,7 @@ $text: #fff !default
 
   &.is-circle
     + label
-      &::before,
-      &:before
+      &::before
         border-radius: 50%
 
   +checkbox-size($size-normal)
@@ -233,84 +209,64 @@ $text: #fff !default
   &.is-large
     +checkbox-size($size-large)
 
-  @each $name, $pair in $colors
-    $color: nth($pair, 1)
-    $color-invert: nth($pair, 2)
-    &.is-#{$name}
+  &
+    &.has-background-color
+      + label
+        &::before
+          border-color: transparent !important
+          background-color: var(--colour) !important
+    &:hover:not([disabled])
+      + label
+        &::before
+          border-color: var(--colour) !important
+    &:checked
+      + label
+        &::after
+          border-color: var(--colour) !important
       &.has-background-color
         + label
-          &::before,
-          &:before
+          &::before
             border-color: transparent !important
-            background-color: $color !important
+            background-color: var(--colour) !important
+          &::after
+            border-color: var(--invert) !important
+            background-color: var(--colour) !important
+    &.is-block
       &:hover:not([disabled])
         + label
-          &::before,
-          &:before
-            border-color: $color !important
+          &::after,
+          &::before
+            border-color: var(--colour) !important
       &:checked
         + label
-          &::after,
-          &:after
-            border-color: $color !important
-        &.has-background-color
-          + label
-            &::before,
-            &:before
-              border-color: transparent !important
-              background-color: $color !important
-            &::after,
-            &:after
-              border-color: $color-invert !important
-              background-color: $color !important
-      &.is-block
+          color: var(--invert)
+          border-color: var(--colour) !important
+          background: var(--colour)
+          &::after
+            border-color: var(--invert) !important
         &:hover:not([disabled])
           + label
+            background: color-mix(in srgb, var(--colour) 90%, black)
             &::after,
-            &:after,
-            &::before,
-            &:before
-              border-color: $color !important
-        &:checked
-          + label
-            color: $color-invert
-            border-color: $color !important
-            background: $color
-            &::after,
-            &:after
-              border-color: $color-invert !important
-          &:hover:not([disabled])
-            + label
-              background: darken($color, 5%)
-              &::after,
-              &:after,
-              &::before,
-              &:before
-                border-color: darken($color-invert, 5%) !important
+            &::before
+              border-color: var(--invert) !important
 
   &:indeterminate
     + label
-      &::after,
-      &:after
+      &::after
         display: inline-block
         transform: rotate(90deg)
         border-bottom: none
-    @each $name, $pair in $colors
-      $color: nth($pair, 1)
-      $color-invert: nth($pair, 2)
-      &.is-#{$name}
-        + label
-          &::after,
-          &:after
-            border-color: $color
+    &
+      + label
+        &::after
+          border-color: var(--colour)
 
 .is-checkradio[type="radio"]
   + label
-    &::before,
-    &:before
+    &::before
       border-radius: 50%
-    &::after,
-    &:after
+    &::after
       border-radius: 50%
       background: $primary
       left: 0
@@ -319,20 +275,17 @@ $text: #fff !default
   &:checked
     &.has-background-color
       + label
-        &::before,
-        &:before
+        &::before
           border-color: $text !important
           background-color: $text !important
-        &::after,
-        &:after
+        &::after
           border-color: $text !important
           background-color: $text !important
 
   &.is-rtl
     + label
       padding-left: 0
-      &::after,
-      &:after
+      &::after
         left: auto
         right: 0
 
@@ -344,34 +297,26 @@ $text: #fff !default
   &.is-large
     +radio-size($size-large)
 
-  @each $name, $pair in $colors
-    $color: nth($pair, 1)
-    $color-invert: nth($pair, 2)
-    &.is-#{$name}
+  &
+    &.has-background-color
+      + label
+        &::before
+          border-color: var(--colour) !important
+          background-color: var(--colour) !important
+    &:hover:not([disabled])
+      + label
+        &::before
+          border-color: var(--colour) !important
+    &:checked
+      + label
+        &::after
+          border-color: var(--colour) !important
+          background-color: var(--colour) !important
       &.has-background-color
         + label
-          &::before,
-          &:before
-            border-color: $color !important
-            background-color: $color !important
-      &:hover:not([disabled])
-        + label
-          &::before,
-          &:before
-            border-color: $color !important
-      &:checked
-        + label
-          &::after,
-          &:after
-            border-color: $color !important
-            background-color: $color !important
-        &.has-background-color
-          + label
-            &::before,
-            &:before
-              border-color: $color !important
-              background-color: $color !important
-            &::after,
-            &:after
-              border-color: $color-invert !important
-              background-color: $color-invert !important
+          &::before
+            border-color: var(--colour) !important
+            background-color: var(--colour) !important
+          &::after
+            border-color: var(--invert) !important
+            background-color: var(--invert) !important

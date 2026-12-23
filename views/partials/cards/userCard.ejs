@@ -1,12 +1,12 @@
 <div class="column is-one-third" is-user-card>
-    <div class="box has-background-primary" style="overflow: hidden; height: 100%;">
+    <div class="box has-background-primary is-clipped is-full-height">
         <article class="media">
             <div class="media-left">
                 <figure class="image is-64x64">
                     <img width="64" height="64" class="is-rounded" loading="lazy" src="<%= user.avatar.hash ? user.avatar.url : `${baseURL}/img/defaultavatar` %>.webp?size=128" alt="<%= __("common.img.avatar", user.fullUsername) %>" onerror="this.onerror = null;this.src = '/img/defaultavatar.webp';console.log('<%= __("common.img.loadFail", user._id) %>');" >
                 </figure>
             </div>
-            <div style="overflow: hidden;" class="media-content">
+            <div class="media-content is-clipped">
                 <div class="content">
                     <p>
                     <span class="is-size-4 title has-text-default is-mobile">

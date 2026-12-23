@@ -1,0 +1,201 @@
+/*
+Discord Extreme List - Discord's unbiased list.
+
+Copyright (C) 2020-2025 Carolina Mitchell, John Burke, Advaith Jagathesan
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published
+by the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+// Styles that only one or two pages use. The documentation and listing pages
+// have more of their own, in docs.scss and listing.scss.
+
+@charset "UTF-8";
+
+@use "sass:color";
+
+// Home
+
+#delLogo {
+    border-radius: 50%;
+    height: 128px;
+    padding: 5px;
+    width: 128px;
+
+    &:hover {
+        content: url("/img/animated.gif");
+    }
+}
+
+// About
+
+@each $rank,
+    $colour
+        in (
+            admin: #cd0930,
+            assistant: #f24405,
+            mod: #0dbf04,
+            booster: #cd52ff,
+            donator: #cd52ff,
+            tester: #3096ff,
+            translator: #15c4ff
+        )
+{
+    .has-background-contrib-#{$rank} {
+        background: linear-gradient(
+            -35deg,
+            color.change($colour, $alpha: 0.5) 20%,
+            $colour 130%
+        );
+        box-shadow: 0 2px 52px 0 transparent;
+
+        &:hover {
+            box-shadow: 0 2px 52px 0 color.change($colour, $alpha: 0.3);
+        }
+    }
+}
+
+// Privacy policy, terms and guidelines
+
+.legal {
+    h1 {
+        font-size: 2rem;
+        font-weight: bolder;
+    }
+
+    h2 {
+        font-size: 1.5rem;
+        font-weight: bold;
+    }
+
+    p,
+    ol,
+    ul {
+        padding-block-end: 15px;
+    }
+
+    ol,
+    ul {
+        padding-left: 35px;
+    }
+
+    ul {
+        list-style: unset;
+    }
+}
+
+// Profile
+
+#userName {
+    overflow-wrap: break-word;
+}
+
+#deleteModal .modal-background {
+    backdrop-filter: blur(8px);
+    background-color: rgb(255 0 0 / 0.111);
+}
+
+// Search
+
+.card-placeholder {
+    height: 180px;
+}
+
+// Snake
+
+#game {
+    background: black;
+}
+
+.snakeDeath {
+    filter: drop-shadow(0 4px 5px #cd0930);
+}
+
+.snakePoint {
+    filter: drop-shadow(0 4px 5px #0dbf04);
+}
+
+.snakeNormal {
+    filter: drop-shadow(0 4px 5px #ffffff);
+}
+
+// Staff panel
+
+.stats {
+    border-radius: 5px;
+    padding: 15px;
+
+    .heading.main {
+        margin-top: 5px;
+    }
+}
+
+.stats-header {
+    background-color: color-mix(
+        in srgb,
+        var(--delovr-recessed-colour) 74%,
+        transparent
+    );
+    filter: drop-shadow(0 0 1px black);
+    padding: 3px;
+}
+
+.staff-avatar {
+    border-radius: 50%;
+    height: 32px;
+    margin-left: 6px;
+    vertical-align: middle;
+    width: auto;
+}
+
+.staff-separator {
+    color: #354146;
+    vertical-align: middle;
+}
+
+.modal-card-head {
+    &.is-warning,
+    &.is-info {
+        border-radius: 6px 6px 0 0;
+    }
+
+    &.is-warning {
+        border-bottom: 1px solid #ffdd57;
+    }
+
+    &.is-info {
+        border-bottom: 1px solid #3298dc;
+    }
+}
+
+.prettyprint {
+    font-family: "Cascadia Code", monospace;
+
+    .str {
+        color: #ff8d00;
+    }
+
+    .kwd {
+        color: #1bff2d;
+    }
+
+    .clo,
+    .opn,
+    .pun {
+        color: #5089ff;
+    }
+
+    .lit {
+        color: #c395ff;
+    }
+}

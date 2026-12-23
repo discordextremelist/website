@@ -1,15 +1,5 @@
 <%- include("../../partials/header.ejs") %>
 <%- include("../../partials/nav.ejs") %>
-<%
-    let defaultColour = "#BA2EFF";
-    let foreground = "#ffffff";
-
-    if (req.user) {
-        defaultColour = req.user.db.preferences.defaultColour || "#BA2EFF"
-        foreground = req.user.db.preferences.defaultForegroundColour || "#ffffff"
-    }
-%>
-<%- include("../../partials/isDefaultCSS/button.ejs") %>
 <section class="hero is-primary">
     <div class="hero-body">
         <div class="container has-text-centered">
@@ -87,34 +77,17 @@
             <% if (logsPgArr.length === 0) { %>
                 <h2 class="is-size-3"><%= __("common.error.fetchFail.logs") %></h2>
             <% } else { %>
-                <%- logsPgArr.map(log => include("../../partials/cards/log.ejs", { log, defaultColour })).join("") %>
+                <%- logsPgArr.map(log => include("../../partials/cards/log.ejs", { log })).join("") %>
             <% } %>
         <% } %>
         <br />
         <%- include("../../partials/pagination.ejs", { linkLocation: "staff/audit" }) %>
     </div>
 </div>
-<style>
-    .str {
-        color: #ff8d00;
-    }
-    .kwd {
-        color: #1bff2d;
-    }
-    .clo, .opn, .pun {
-        color: #5089ff;
-    }
-    .lit {
-        color: #c395ff;
-    }
-    code {
-        font-family: "Cascadia Code", monospace;
-    }
-</style>
 <script>
     function toggleShowRaw(log) {
         const logDocument = document.getElementById(`rawLOG-${log}`);
-        document.getElementById(`rawLOG-${log}`).style.display === "none" ? logDocument.style.display = "block" : logDocument.style.display = "none";
+        logDocument.style.display = logDocument.style.display === "block" ? "none" : "block";
     }
     const select_elem = document.getElementById("form_auditType");
     select_elem.addEventListener("change", e => {

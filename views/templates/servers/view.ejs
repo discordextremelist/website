@@ -27,22 +27,20 @@
 </script>
 
 <%- include("../../partials/nav.ejs") %>
-<style>.tag:not(body).is-default{background-color:<%= defaultColour %>;color:<%= foreground %>}</style>
-<%- include("../../partials/isDefaultCSS/codeTag.ejs") %>
-<link href="/css/listing.css?v=<%= cssVersion %>" media="screen, print" rel="stylesheet" />
+<link href="<%= asset("/css/listing.css") %>" media="screen, print" rel="stylesheet" />
 <section class="hero is-primary">
     <div class="hero-body">
         <br>
         <div class="container">
             <div class="columns">
                 <div class="column is-2">
-                    <img class="image" title="<%= server.name %>'s Icon'" style="margin: auto; width: 128px; border-radius: 50%;" src="<%= server.icon.hash ? server.icon.url : `${baseURL}/img/defaultavatar` %>.webp?size=512" alt="<%= server.name %>'s Icon" onerror="this.onerror = null;this.src = '/img/defaultavatar.webp';console.log('Failed to load item\'s avatar/icon, using default instead.');" draggable="false">
+                    <img class="image listing-avatar" title="<%= server.name %>'s Icon'" src="<%= server.icon.hash ? server.icon.url : `${baseURL}/img/defaultavatar` %>.webp?size=512" alt="<%= server.name %>'s Icon" onerror="this.onerror = null;this.src = '/img/defaultavatar.webp';console.log('Failed to load item\'s avatar/icon, using default instead.');" draggable="false">
                 </div>
                 <div class="column is-10">
                     <h1 class="is-size-1 <% if (mobile) { %>has-text-centered<% } %>">
                         <% if (!phone) { %><span id="serverName"><%= server.name %></span><% } %>
                         <% if (server.status && server.status.reviewRequired === true) { %>
-                            <span style="vertical-align: middle;" title="<%= __("common.rank.reviewRequired") %>" class="icon is-medium is-size-3 iconalign">
+                            <span title="<%= __("common.rank.reviewRequired") %>" class="icon is-medium is-size-3 iconalign is-middle">
                                 <i aria-hidden="true" class="fad fa-exclamation-triangle has-text-danger fa-1x"></i>
                             </span>
                         <% } %>
@@ -93,12 +91,12 @@
                                     <div class="dropdown-trigger">
                                         <%- 
                                             include("../../partials/button.ejs", { 
-                                                className: "button is-dark", 
+                                                className: "button is-dark is-ltr", 
                                                 icon: "fas fa-cogs", 
                                                 tag: "dropdownButton", 
                                                 message: __("common.staffManagement"), 
                                                 href: "", 
-                                                additional: "style=\"direction: ltr;\""
+                                                additional: ""
                                             });
                                         %>
                                     </div>
@@ -369,9 +367,9 @@
         </div>
     </div>
 </section> 
-<div class="container" style="overflow: hidden;">
+<div class="container is-clipped">
     <% if (req.user?.db.preferences.experiments === true && server.previewChannel) { %>
-        <div style="margin: 1.5em 1.5em 0">
+        <div class="mt-5 mx-5">
             <widgetbot
                 server="<%= server._id %>"
                 channel="<%= server.previewChannel %>"
@@ -381,7 +379,7 @@
             <script src="https://cdn.jsdelivr.net/npm/@widgetbot/html-embed"></script>
         </div>
     <% } %> 
-    <div id="content" class="section content" style="white-space: pre-wrap;"><%- longDesc || __("common.unavailable.longDesc") %></div>
+    <div id="content" class="section content is-pre-wrap"><%- longDesc || __("common.unavailable.longDesc") %></div>
 </div>
 <div class="modal deleteModal">
     <div class="modal-background"></div>
@@ -524,7 +522,6 @@
 <% if (req.user && req.user.db.rank.mod === true) { %>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.5.2/animate.min.css" integrity="sha384-OHBBOqpYHNsIqQy8hL1U+8OXf9hH6QRxi0+EODezv82DfnZoV7qoHAZDwMwEJvSw" crossorigin="anonymous">
     <script src="/js/bulma-toast.min.js" async></script>
-    <%- include("../../partials/isDefaultCSS/notification.ejs") %>
     <script>function copyToClipboard(t){const hideWB=document.createElement("style");hideWB.innerHTML="widgetbot-crate {display: none;}";document.body.appendChild(hideWB);const e=document.createElement("textarea");e.value=t,e.setAttribute("readonly",""),e.style={position:"absolute",left:"-9999px"},document.body.appendChild(e),e.select(),document.execCommand("copy"),document.body.removeChild(e),bulmaToast.toast({message:"Copied to clipboard",type:"is-default",position:"bottom-right",duration:2e3,opacity:.75,animate:{in:"fadeInRight",out:"fadeOutRight"}});setTimeout(()=>{hideWB.innerHTML="widgetbot-crate {display: block;}"},3000)}</script>
 <% } %>
 <script>const dropdowns=document.querySelectorAll(".dropdown:not(.is-hoverable)");function closeDropdowns(){dropdowns.forEach(function(o){o.classList.remove("is-active")})}dropdowns.length>0&&(dropdowns.forEach(function(o){o.addEventListener("click",function(n){n.stopPropagation(),o.classList.toggle("is-active")})}),document.addEventListener("click",function(o){closeDropdowns()})),document.addEventListener("keydown",function(o){let n=o||window.event;"Esc"!==n.key&&"Escape"!==n.key||closeDropdowns()});</script>

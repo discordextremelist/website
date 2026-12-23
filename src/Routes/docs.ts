@@ -32,10 +32,7 @@ router.get("/", variables, async (req: Request, res: Response) => {
         title: res.__("common.nav.more.docs"),
         subtitle: res.__("docs.subtitle"),
         req,
-        settings,
-        tableTdThClr: ["dark", "black"].includes(res.locals.preferredTheme)
-            ? "whitesmoke"
-            : "#000000"
+        settings
     });
 });
 

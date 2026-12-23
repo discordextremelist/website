@@ -7,41 +7,15 @@
 
     <link href="/img/logo.png" type="image/png" rel="shortcut-icon">
     <link href="/img/logo.png" type="image/png" rel="icon">
-    <link href="/css/themes/<%= preferredTheme %>.css?v=<%= cssVersion %>" media="screen, print" rel="stylesheet" async>
-    <% if (pageType.bot === true) { 
-        let color = "#BA2EFF"
-        if (req.user) color = req.user.db.preferences.defaultColour
-        if (bot.theme?.useCustomColour) {
-            color = bot.theme.colour;
-            foreground = functions.getForeground(color);
-        }
-    %>
-    <style>
-        .has-text-default { color: <%= color || "#BA2EFF" %> !important; }
-        .select:not(.is-multiple):not(.is-loading)::after { border-color: <%= color || "#BA2EFF" %> !important; }
-        .has-text-default:hover { color: <% if (req.user) { %><%= colour(`${req.user.db.preferences.defaultColour}`).darken(0.1) || colour("#BA2EFF").darken(0.1) %><% } else { %><%= colour("#BA2EFF").darken(0.1) %><% } %>; }
-        .has-background-default { background-color: <%= color || "#BA2EFF" %>; color: <%= foreground || "#ffffff" %>; }
-        ::-webkit-scrollbar{width:10px}::-webkit-scrollbar-track{background:<%= siteThemeColour %>}::-webkit-scrollbar-thumb{background:<%= color || "#BA2EFF" %>}::-webkit-scrollbar-thumb:hover{background:<%= color || "#BA2EFF" %>}
-    </style>
-    <% } else { %>
-        <style>
-            .has-text-default { color: <% if (req.user) { %><%= req.user.db.preferences.defaultColour || "#BA2EFF" %><% } else { %>#BA2EFF<% } %> !important; }
-            .select:not(.is-multiple):not(.is-loading)::after { border-color: <% if (req.user) { %><%= req.user.db.preferences.defaultColour || "#BA2EFF" %><% } else { %>#BA2EFF<% } %> !important; }
-            .has-text-default:hover { color: <% if (req.user) { %><%= colour(`${req.user.db.preferences.defaultColour}`).darken(0.1) || colour("#BA2EFF").darken(0.1) %><% } else { %><%= colour("#BA2EFF").darken(0.1) %><% } %>; }
-            .has-background-default { background-color: <% if (req.user) { %><%= req.user.db.preferences.defaultColour || "#BA2EFF" %><% } else { %>#BA2EFF<% } %>; color: <% if (req.user) { %><%= req.user.db.preferences.defaultForegroundColour || "#ffffff" %><% } else { %>#ffffff<% } %>; }
-            ::-webkit-scrollbar{width:10px}::-webkit-scrollbar-track{background:<%= siteThemeColour %>}::-webkit-scrollbar-thumb{background:<% if (req.user) { %><%= req.user.db.preferences.defaultColour || "#BA2EFF" %><% } else { %>#BA2EFF<% } %>}::-webkit-scrollbar-thumb:hover{background:<% if (req.user) { %><%= req.user.db.preferences.defaultColour || "#BA2EFF" %><% } else { %>#BA2EFF<% } %>}
-            <% if (req.user) { %>.editorBackdrop { filter: drop-shadow(0px 1px 2px <%= req.user.db.preferences.defaultColour || "#BA2EFF" %>) }<% } %>
-            .is-checkradio[type="checkbox"].is-default.has-background-color+label::before { background-color: <%= req.user?.db.preferences.defaultColour || "#BA2EFF" %> !important }
-        </style>
-    <% } %>
+    <link rel="preload" href="/fonts/lexend-deca/lexend-deca-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link href="<%= asset("/css/del.css") %>" media="screen, print" rel="stylesheet">
+    <style><%= accentStyle(req.user?.db.preferences, pageType.bot === true ? bot : undefined) %></style>
     <% if (req.user) { %><style><%= req.user.db.preferences.customGlobalCss %></style><% } %>
 
-    <link href="https://fonts.googleapis.com/css?family=Lexend+Deca&display=swap" media="screen" rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'">
-
-    <link href="/fonts/fa/css/all.css?v=293849023842" media="screen" rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <link rel="preload" href="/fonts/fa/webfonts/fa-solid-900.woff2?v=293849023842" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/fa/webfonts/fa-brands-400.woff2?v=293849023842" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/fa/webfonts/fa-duotone-900.woff2?v=293849023842" as="font" type="font/woff2" crossorigin>
+    <link href="<%= asset("/fonts/fa/css/all.css") %>" media="screen" rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" href="/fonts/fa/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/fa/webfonts/fa-brands-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/fa/webfonts/fa-duotone-900.woff2" as="font" type="font/woff2" crossorigin>
 
     <link rel="manifest" href="/manifest.json">
     <link rel="search" title="Search" href="<%= linkPrefix %>/search">
@@ -182,7 +156,6 @@
     <meta name="msapplication-TileImage" content="/img/logo-144px.png">
     <meta name="msapplication-config" content="/browserconfig.xml">
 
-    <% if (htmlDir === "rtl") { %><%- include("./rtl.ejs") %><% } %>
     
     <script type="application/ld+json">
         {

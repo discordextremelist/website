@@ -26,77 +26,62 @@
     }
 </script>
 <%- include("../../partials/nav.ejs") %>
-<%
-    let defaultColour = "#BA2EFF";
-    let foreground = "#ffffff";
-    if (req.user) {
-        defaultColour = req.user.db.preferences.defaultColour || "#BA2EFF";
-        foreground = req.user.db.preferences.defaultForegroundColour || "#ffffff";
-    }
-
-    if (bot.theme && bot.theme.useCustomColour) {
-        defaultColour = bot.theme.colour;
-        foreground = functions.getForeground(bot.theme.colour);
-    }
-%>
-<link href="/css/listing.css?v=<%= cssVersion %>" media="screen, print" rel="stylesheet" />
-<style>.message{background-color:#f5f5f5;border-radius:4px;font-size:1rem}.message strong{color:currentColor}.message a:not(.button):not(.tag):not(.dropdown-item){color:currentColor;text-decoration:underline}.message.is-small{font-size:.75rem}.message.is-medium{font-size:1.25rem}.message.is-large{font-size:1.5rem}.message.is-default{background-color:<%= defaultColour %>}.message.is-default .message-header{background-color:<%= defaultColour %>;color:<%= foreground %>}.message.is-default .message-body{border-color:#fff;color:<%= defaultColour %>}</style>
-<%- include("../../partials/isDefaultCSS/codeTag.ejs") %>
-<section class="hero is-primary" <% if (bot.theme && bot.theme.banner) { %>style="background-image: url(<%= bot.theme.banner %>); background-size: cover; background-position: center"<% } %>>
+<link href="<%= asset("/css/listing.css") %>" media="screen, print" rel="stylesheet" />
+<section class="hero is-primary <% if (bot.theme?.banner) { %>has-banner<% } %>" <% if (bot.theme?.banner) { %>style="background-image: url(<%= bot.theme.banner %>)"<% } %>>
     <div class="hero-body">
         <br>
         <div class="container">
             <div class="columns">
                 <div class="column is-2">
-                    <img class="image" <% if (showStatus) { %>title="<%= __(`page.bots.status.${botStatus}`) %>"<% } %> style="margin: auto; width: 128px; border-radius: 50%; <% if (showStatus) { %>animation: <%= botStatus %> 2s infinite !important;<% } %>" src="<%= bot.icon?.url || bot.avatar?.url || `${baseURL}/img/defaultavatar` %>.webp?size=512" alt="<%= __('common.img.avatar', bot.name) %>" onerror="this.onerror = null;this.src = '/img/defaultavatar.webp';console.log('<%= __("common.img.loadFail") %>');">
+                    <img class="image listing-avatar<% if (showStatus) { %> is-<%= botStatus %><% } %>" <% if (showStatus) { %>title="<%= __(`page.bots.status.${botStatus}`) %>"<% } %>  src="<%= bot.icon?.url || bot.avatar?.url || `${baseURL}/img/defaultavatar` %>.webp?size=512" alt="<%= __('common.img.avatar', bot.name) %>" onerror="this.onerror = null;this.src = '/img/defaultavatar.webp';console.log('<%= __("common.img.loadFail") %>');">
                 </div>
             <div class="column is-10<% if (mobile) { %> has-text-centered<% } %>">
                     <h1 class="is-size-1">
                         <% if (!phone) { %><span id="botName"><%= bot.name %></span><% } %>
                         <% if (bot.status.premium) { %>
-                            <span style="vertical-align: middle;" title="<%= __("common.rank.premium.bot") %>" class="icon is-medium is-size-3 iconalign">
+                            <span title="<%= __("common.rank.premium.bot") %>" class="icon is-medium is-size-3 iconalign is-middle">
                                 <i aria-hidden="true" class="fas fa-star has-text-warning fa-1x"></i>
                             </span>
                         <% } %>
 
                         <% if (bot.labels?.ai) { %>
-                            <span style="vertical-align: middle;" title="<%= __("common.labels.ai") %>" class="icon is-medium is-size-3 iconalign">
+                            <span title="<%= __("common.labels.ai") %>" class="icon is-medium is-size-3 iconalign is-middle">
                                 <i aria-hidden="true" class="fad fa-microchip-ai has-text-shadow-blue fa-1x"></i>
                             </span>
                         <% } %>
 
                         <% if (bot.labels?.nsfw) { %>
-                            <span style="vertical-align: middle;" title="<%= __("common.labels.nsfw") %>" class="icon is-medium is-size-3 iconalign">
+                            <span title="<%= __("common.labels.nsfw") %>" class="icon is-medium is-size-3 iconalign is-middle">
                                 <i aria-hidden="true" class="fad fa-square-heart has-text-pink-05-invert fa-1x"></i>
                             </span>
                         <% } %>
 
                         <% if (bot.status.siteBot) { %>
-                            <span style="vertical-align: middle;" title="<%= __("common.rank.siteBot") %>" class="icon is-size-3 is-medium iconalign">
+                            <span title="<%= __("common.rank.siteBot") %>" class="icon is-size-3 is-medium iconalign is-middle">
                                 <i aria-hidden="true" class="fad fa-cogs has-text-grey-lighter fa-1x"></i>
                             </span>
                         <% } %>
 
                         <% if (!bot.status.approved && !bot.status.archived) { %>
-                            <span style="vertical-align: middle;" title="<%= __("common.rank.unapproved") %>" class="icon is-medium is-size-3 iconalign">
+                            <span title="<%= __("common.rank.unapproved") %>" class="icon is-medium is-size-3 iconalign is-middle">
                                 <i aria-hidden="true" class="fad fa-exclamation-triangle has-text-danger fa-1x"></i>
                             </span>
                         <% } %>
 
                         <% if (bot.status.archived) { %>
-                            <span style="vertical-align: middle;" title="<%= __("common.rank.archived") %>" class="icon is-medium is-size-3 iconalign">
+                            <span title="<%= __("common.rank.archived") %>" class="icon is-medium is-size-3 iconalign is-middle">
                                 <i aria-hidden="true" class="fad fa-archive has-text-warning fa-1x"></i>
                             </span>
                         <% } %>
 
                         <% if (bot.status.hidden || bot.status.modHidden) { %>
-                            <span style="vertical-align: middle;" title="<%= __("common.rank.hidden") %>" class="icon is-medium is-size-3 iconalign">
-                                <i aria-hidden="true" class="fad fa-eye-slash has-text-white fa-1x"></i>
+                            <span title="<%= __("common.rank.hidden") %>" class="icon is-medium is-size-3 iconalign is-middle">
+                                <i aria-hidden="true" class="fad fa-eye-slash has-text-inherit fa-1x"></i>
                             </span>
                         <% } %>
 
                         <% if (bot.status.blacklist) { %>
-                            <span style="vertical-align: middle;" title="<%= __("common.rank.blacklist") %>" class="icon is-medium is-size-3 iconalign">
+                            <span title="<%= __("common.rank.blacklist") %>" class="icon is-medium is-size-3 iconalign is-middle">
                                 <i aria-hidden="true" class="fad fa-lock-keyhole has-text-red fa-1x"></i>
                             </span>
                         <% } %>
@@ -217,12 +202,12 @@
                                 <div class="dropdown-trigger">
                                     <%-
                                         include("../../partials/button.ejs", {
-                                            className: "button is-orange",
+                                            className: "button is-orange is-ltr",
                                             icon: "fas fa-key",
                                             tag: "dropdownButton",
                                             message: __("page.bots.manageToken"),
                                             href: "",
-                                            additional: "style=\"direction: ltr;\""
+                                            additional: ""
                                         });
                                     %>
                                 </div>
@@ -242,12 +227,12 @@
                             <% if (!bot.status.blacklist && (bot.status.hidden && bot.status.approved)) { %>
                                 <%-
                                     include("../../partials/button.ejs", {
-                                        className: "button is-white",
+                                        className: "button is-white is-greyed",
                                         icon: "fas fa-eye",
                                         tag: "a",
                                         message: __("common.unhide"),
                                         href: `${linkPrefix}/bots/${bot._id}/unhide`,
-                                        additional: 'style="background-color: #b5b5b5"'
+                                        additional: ""
                                     });
                                 %>
                             <% } %>
@@ -267,12 +252,12 @@
                                 <div class="dropdown-trigger">
                                     <%-
                                         include("../../partials/button.ejs", {
-                                            className: "button is-dark",
+                                            className: "button is-dark is-ltr",
                                             icon: "fas fa-cogs",
                                             tag: "dropdownButton",
                                             message: __("common.staffManagement"),
                                             href: "",
-                                            additional: "style=\"direction: ltr;\""
+                                            additional: ""
                                         });
                                     %>
                                 </div>
@@ -645,9 +630,9 @@
                         <div class="container">
                             <article class="message is-warning">
                                 <div class="message-header">
-                                    <p style="color: <%= foreground %>;"><%= __("page.bots.modNotes.view") %></p>
+                                    <p><%= __("page.bots.modNotes.view") %></p>
                                 </div>
-                                <div class="message-body" style="background-color: black; color <%= foreground %>;">
+                                <div class="message-body">
                                     <%= bot.modNotes %>
                                 </div>
                             </article>
@@ -658,9 +643,9 @@
                         <div class="container">
                             <article class="message is-danger">
                                 <div class="message-header">
-                                    <p style="color: <%= foreground %>;"><%= __("page.bots.lastDenyReason.view") %></p>
+                                    <p><%= __("page.bots.lastDenyReason.view") %></p>
                                 </div>
-                                <div class="message-body" style="background-color: black; color <%= foreground %>;">
+                                <div class="message-body">
                                     <%= bot.lastDenyReason %>
                                 </div>
                             </article>
@@ -672,12 +657,12 @@
         </div>
     </div>
 </section>
-<div class="container" style="overflow: hidden;">
+<div class="container is-clipped">
     <div id="content" class="section content"><%- longDesc %></div>
 </div>
 <% if (bot.commands?.length > 0) { %>
     <div class="container commands">
-        <div class="section" style="padding-top: 1rem">
+        <div class="section pt-4">
             <h1 class="title"><%= __("common.slashCommands") %></h1>
             <ul>
                 <% bot.commands?.filter(c => c.type === 1).sort((a, b) => a.name.localeCompare(b.name)).map(c => { %>
@@ -712,7 +697,7 @@
                     </span>
                     <span><%= __("common.archive") %></span>
                 </a>
-                <a class="button is-white" style="background-color: #b5b5b5" <% if (!bot.status.hidden && !bot.status.modHidde && bot.status.approved) { %>href="<%= linkPrefix %>/bots/<%= bot._id %>/hide"<% } else { %>disabled<% } %>>
+                <a class="button is-white is-greyed" <% if (!bot.status.hidden && !bot.status.modHidde && bot.status.approved) { %>href="<%= linkPrefix %>/bots/<%= bot._id %>/hide"<% } else { %>disabled<% } %>>
                     <span class="icon">
                         <i aria-hidden="true" class="fas fa-eye-slash"></i>
                     </span>
@@ -924,7 +909,6 @@
 <% if (req.user && bot.owner.id === req.user.id || req.user && req.user.db.rank.mod === true) { %>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.5.2/animate.min.css" integrity="sha384-OHBBOqpYHNsIqQy8hL1U+8OXf9hH6QRxi0+EODezv82DfnZoV7qoHAZDwMwEJvSw" crossorigin="anonymous">
     <script src="/js/bulma-toast.min.js" async></script>
-    <%- include("../../partials/isDefaultCSS/notification.ejs") %>
     <script>function copyToClipboard(t){const hideWB=document.createElement("style");hideWB.innerHTML="widgetbot-crate {display: none;}";document.body.appendChild(hideWB);const e=document.createElement("textarea");e.value=t,e.setAttribute("readonly",""),e.style={position:"absolute",left:"-9999px"},document.body.appendChild(e),e.select(),document.execCommand("copy"),document.body.removeChild(e),bulmaToast.toast({message:"Copied to clipboard",type:"is-default",position:"bottom-right",duration:2e3,opacity:.75,animate:{in:"fadeInRight",out:"fadeOutRight"}});setTimeout(()=>{hideWB.innerHTML="widgetbot-crate {display: block;}"},3000)}
             const dropdowns=document.querySelectorAll(".dropdown:not(.is-hoverable)");function closeDropdowns(){dropdowns.forEach(function(o){o.classList.remove("is-active")})}dropdowns.length>0&&(dropdowns.forEach(function(o){o.addEventListener("click",function(n){n.stopPropagation(),o.classList.toggle("is-active")})}),document.addEventListener("click",function(o){closeDropdowns()})),document.addEventListener("keydown",function(o){let n=o||window.event;"Esc"!==n.key&&"Escape"!==n.key||closeDropdowns()});</script>
 <% } %>

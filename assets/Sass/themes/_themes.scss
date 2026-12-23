@@ -1,0 +1,157 @@
+/*
+Discord Extreme List - Discord's unbiased list.
+
+Copyright (C) 2020-2025 Carolina Mitchell, John Burke, Advaith Jagathesan
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published
+by the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+// Writes the themes out as custom properties. Black is also the default, for
+// pages without a data-deltheme.
+
+@charset "UTF-8";
+
+@use "sass:list";
+@use "sass:map";
+@use "sass:meta";
+@use "bulma/sass/themes/light";
+@use "bulma/sass/themes/setup";
+@use "bulma/sass/utilities/css-variables" as cv;
+@use "bulma/sass/utilities/derived-variables" as dv;
+@use "palettes";
+
+// What Bulma sets for any light or dark scheme, however it's coloured
+$schemes: (
+    "light": (
+        "soft-l": 90%,
+        "bold-l": 20%,
+        "soft-invert-l": 20%,
+        "bold-invert-l": 90%,
+        "text-weak-l": 48%,
+        "text-l": 0%,
+        "text-strong-l": 21%,
+        "text-title-l": 14%,
+        "hover-background-l-delta": -5%,
+        "active-background-l-delta": -10%,
+        "hover-border-l-delta": -10%,
+        "active-border-l-delta": -20%,
+        "hover-color-l-delta": -5%,
+        "active-color-l-delta": -10%
+    ),
+    "dark": (
+        "soft-l": 20%,
+        "bold-l": 90%,
+        "soft-invert-l": 90%,
+        "bold-invert-l": 20%,
+        "text-weak-l": 53%,
+        "text-l": 71%,
+        "text-strong-l": 93%,
+        "text-title-l": 100%,
+        "hover-background-l-delta": 5%,
+        "active-background-l-delta": 10%,
+        "hover-border-l-delta": 10%,
+        "active-border-l-delta": 20%,
+        "hover-color-l-delta": 5%,
+        "active-color-l-delta": 10%
+    )
+);
+
+@mixin theme($name) {
+    $t: map.get(palettes.$themes, $name);
+    $primary: map.get($t, "primary");
+    $text: map.get($t, "text");
+    $brightness: map.get($t, "brightness");
+    $surface: palettes.surface($name);
+
+    // DEL's own colours. Users' custom CSS may use these names.
+    --delovr-primary-colour: #{$primary};
+    --delovr-page-colour: #{map.get($t, "page")};
+    --delovr-recessed-colour: #{map.get($t, "recessed")};
+    --delovr-text-colour: #{$text};
+    --delovr-subtitle-colour: #{map.get($t, "subtitle")};
+    --delovr-navbar-colour: #{$text};
+
+    // Black's palettes are already in :root, as the colours Bulma was set up
+    // with, and Dark has the same text colour.
+    @if $primary != palettes.primary("black") {
+        @include cv.generate-color-palette("primary", $primary);
+        @include cv.generate-basic-palette("black", $primary);
+        --del-white-invert: #{$primary};
+    }
+    @if $text != palettes.text("black") {
+        @include cv.generate-color-palette("text", $text);
+    }
+
+    // A shade of each colour that can be read on the theme's surfaces
+    @each $colour, $value in dv.$colors {
+        $base: if(
+            meta.type-of($value) == "list",
+            list.nth($value, 1),
+            $value
+        );
+        @if $colour == "primary" or $colour == "black" {
+            $base: $primary;
+        } @else if $colour == "text" {
+            $base: $text;
+        }
+        @include cv.generate-on-scheme-colors($colour, $base, $surface);
+    }
+
+    @include cv.register-vars(map.get($schemes, $brightness));
+    @include cv.register-vars(
+        (
+            "scheme-brightness": $brightness,
+            "scheme-h": map.get($t, "scheme-h"),
+            "scheme-s": map.get($t, "scheme-s"),
+            "scheme-main-l": map.get($t, "main-l"),
+            "scheme-main-bis-l": map.get($t, "main-bis-l"),
+            "scheme-main-ter-l": map.get($t, "main-ter-l"),
+            "background-l": map.get($t, "background-l"),
+            "border-weak-l": map.get($t, "border-weak-l"),
+            "border-l": map.get($t, "border-l"),
+            "text": $text
+        )
+    );
+    @include cv.register-hsl(
+        "shadow",
+        if($brightness == "dark", white, dv.$shadow-color)
+    );
+
+    // "Primary" and "black" are both the theme's own surface colour, so the
+    // text on them is the theme's text.
+    @if $brightness == "dark" {
+        --del-primary-invert: #{$text};
+        --del-primary-invert-l: 100%;
+        // Bulma darkens these to nothing when they're darker than the surface
+        --del-primary-on-scheme-l: var(--del-text-strong-l);
+        --del-black-on-scheme-l: var(--del-text-strong-l);
+        --del-navbar-dropdown-item-color-l: 100%;
+    }
+    --del-black-invert: var(--del-primary-invert);
+    --del-black-invert-l: var(--del-primary-invert-l);
+}
+
+:root {
+    @include light.light-theme;
+    @include setup.setup-theme;
+    @include theme("black");
+}
+
+@each $name in map.keys(palettes.$themes) {
+    @if $name != "black" {
+        [data-deltheme="#{$name}"] {
+            @include theme($name);
+        }
+    }
+}

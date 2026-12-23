@@ -1,0 +1,98 @@
+/*
+Discord Extreme List - Discord's unbiased list.
+
+Copyright (C) 2020-2025 Carolina Mitchell, John Burke, Advaith Jagathesan
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published
+by the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+// The three themes. This is the only place a theme's colours are set: the
+// views, the scripts and the extensions all read them as custom properties.
+
+@charset "UTF-8";
+
+@use "sass:map";
+
+$themes: (
+    "black": (
+        // The navbar, heroes, footer and anything else that's "primary"
+        "primary": #0e0e0e,
+        "page": #000000,
+        // Set into something primary: disabled pagination and staff stats
+        "recessed": #000000,
+        "text": #ffffff,
+        "subtitle": #d8d8d8,
+        "brightness": "dark",
+        // The hue and saturation of cards, boxes, inputs, menus and borders,
+        // and how light each of them is
+        "scheme-h": 0,
+        "scheme-s": 0%,
+        "main-l": 9%,
+        "main-bis-l": 11%,
+        "main-ter-l": 13%,
+        "background-l": 14%,
+        "border-weak-l": 21%,
+        "border-l": 24%
+    ),
+    "dark": (
+        "primary": #23272a,
+        "page": #2c2f33,
+        "recessed": #111112,
+        "text": #ffffff,
+        "subtitle": #d8d8d8,
+        "brightness": "dark",
+        "scheme-h": 206,
+        "scheme-s": 9%,
+        "main-l": 15%,
+        "main-bis-l": 17%,
+        "main-ter-l": 19%,
+        "background-l": 23%,
+        "border-weak-l": 26%,
+        "border-l": 29%
+    ),
+    "light": (
+        "primary": #ececec,
+        "page": #ffffff,
+        "recessed": #ececec,
+        "text": #000000,
+        "subtitle": #3b3b3b,
+        "brightness": "light",
+        "scheme-h": 221,
+        "scheme-s": 14%,
+        "main-l": 100%,
+        "main-bis-l": 98%,
+        "main-ter-l": 96%,
+        "background-l": 96%,
+        "border-weak-l": 93%,
+        "border-l": 86%
+    )
+);
+
+@function primary($theme) {
+    @return map.get($themes, $theme, "primary");
+}
+
+@function text($theme) {
+    @return map.get($themes, $theme, "text");
+}
+
+// The colour of a theme's cards, boxes and inputs
+@function surface($theme) {
+    $t: map.get($themes, $theme);
+    @return hsl(
+        map.get($t, "scheme-h"),
+        map.get($t, "scheme-s"),
+        map.get($t, "main-l")
+    );
+}

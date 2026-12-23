@@ -1,0 +1,284 @@
+/*
+Discord Extreme List - Discord's unbiased list.
+
+Copyright (C) 2020-2025 Carolina Mitchell, John Burke, Advaith Jagathesan
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published
+by the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+// The documentation page, and the GitHub Gists embedded in it. Loaded after
+// del.css.
+
+@charset "UTF-8";
+
+.menu-list a {
+    &.is-active {
+        background-color: var(--delovr-accent);
+        color: var(--delovr-accent-invert);
+    }
+
+    &:hover {
+        background-color: var(--delovr-primary-colour);
+        color: var(--delovr-accent);
+    }
+}
+
+pre {
+    background: var(--delovr-primary-colour);
+}
+
+code {
+    padding: 5px;
+}
+
+.pre-rounded {
+    border-radius: 5px;
+}
+
+.del-http {
+    border-radius: 20px;
+    padding: 4px;
+}
+
+.content table {
+    th,
+    td {
+        border: 1px solid transparent;
+        border-width: 0 0 1px;
+        color: var(--delovr-text-colour) !important;
+        padding: 0.5em 0.75em;
+        vertical-align: top;
+    }
+}
+
+.file {
+    align-items: stretch;
+    background-color: var(--delovr-primary-colour);
+    display: flex;
+    justify-content: flex-start;
+    position: relative;
+}
+
+.gist {
+    .gist-file {
+        border: unset;
+    }
+
+    .gist-data {
+        background-color: var(--delovr-primary-colour);
+        border-bottom: unset;
+        border-radius: 5px;
+    }
+
+    .gist-meta {
+        display: none;
+    }
+
+    .blob-code,
+    .blob-num {
+        background: var(--delovr-primary-colour);
+    }
+}
+
+// GitHub's highlighting is for light pages, so dark themes use Twilight's
+// colours instead.
+[data-theme="dark"] {
+    .CodeMirror,
+    .highlight {
+        background: var(--delovr-primary-colour) !important;
+        color: #ccc !important;
+    }
+
+    .blob-code,
+    .blob-code-inner {
+        color: #ccc !important;
+    }
+
+    .pl-c,
+    .pl-c span,
+    .pl-pdc {
+        color: #5b6270 !important;
+        font-style: italic !important;
+    }
+
+    .pl-c1,
+    .pl-cn,
+    .pl-e,
+    .pl-en,
+    .pl-eoa,
+    .pl-eoac,
+    .pl-eoac .pl-pde,
+    .pl-kou,
+    .pl-mm,
+    .pl-mq,
+    .pl-mp .pl-s3,
+    .pl-s3,
+    .pl-sok,
+    .pl-sv {
+        color: #d19965 !important;
+    }
+
+    .pl-sr .pl-cce {
+        color: #56b5c2 !important;
+        font-weight: 400 !important;
+    }
+
+    .pl-ef,
+    .pl-enf,
+    .pl-eoai,
+    .pl-kos,
+    .pl-mh .pl-pdh,
+    .pl-mr {
+        color: #61afef !important;
+    }
+
+    .pl-enc,
+    .pl-entc,
+    .pl-pse .pl-s2,
+    .pl-s2,
+    .pl-sc,
+    .pl-smp,
+    .pl-sr .pl-sre,
+    .pl-stj,
+    .pl-v {
+        color: #e4bf7a !important;
+    }
+
+    .pl-enm,
+    .pl-ko,
+    .pl-mp1 .pl-sf,
+    .pl-ms,
+    .pl-pdc1,
+    .pl-scp,
+    .pl-smc,
+    .pl-som,
+    .pl-vpf,
+    .pl-mo,
+    .pl-va,
+    .pl-vpu {
+        color: #aab1bf !important;
+    }
+
+    .pl-ens,
+    .pl-vi {
+        color: #be5046 !important;
+    }
+
+    .pl-ent,
+    .pl-entm,
+    .pl-mh,
+    .pl-pdv,
+    .pl-smi,
+    .pl-sol,
+    .pl-entl {
+        color: #df6b75 !important;
+    }
+
+    .pl-enti,
+    .pl-mai .pl-sf,
+    .pl-ml,
+    .pl-sf,
+    .pl-sr,
+    .pl-sr .pl-sra,
+    .pl-src,
+    .pl-st,
+    .pl-vo {
+        color: #56b5c2 !important;
+    }
+
+    .pl-eoi,
+    .pl-pds,
+    .pl-pse .pl-s1,
+    .pl-s,
+    .pl-s1,
+    .pl-mri {
+        color: #97c279 !important;
+    }
+
+    .pl-k,
+    .pl-kolp,
+    .pl-mc,
+    .pl-pde {
+        color: #c578dd !important;
+    }
+
+    .pl-mb {
+        color: #d19965 !important;
+        font-weight: 700 !important;
+    }
+
+    .pl-mi,
+    .pl-pdi {
+        color: #c578dd !important;
+        font-style: italic !important;
+    }
+
+    .pl-mp,
+    .pl-stp {
+        color: #818896 !important;
+    }
+
+    .pl-pdb {
+        color: #e4bf7a !important;
+        font-weight: 700 !important;
+    }
+
+    .pl-mi1,
+    .pl-mdht {
+        color: #97c279 !important;
+        background: #020 !important;
+    }
+
+    .pl-md,
+    .pl-mdhf {
+        color: #df6b75 !important;
+        background: #200 !important;
+    }
+
+    .pl-mdr {
+        color: #aab1bf !important;
+        font-weight: 400 !important;
+    }
+
+    .pl-mdh,
+    .pl-mdi {
+        color: #df6b75 !important;
+        font-weight: 400 !important;
+    }
+
+    .pl-corl {
+        color: #df6b75 !important;
+        text-decoration: underline !important;
+    }
+
+    .pl-ib {
+        background-color: #df6b75 !important;
+    }
+
+    .pl-bu,
+    .pl-ii {
+        background-color: #e05151 !important;
+    }
+
+    .pl-ms1 {
+        color: #aab1bf !important;
+        background-color: #373b41 !important;
+    }
+
+    .pl-token.active,
+    .pl-token:hover {
+        background: #61afef !important;
+        color: var(--delovr-primary-colour) !important;
+    }
+}

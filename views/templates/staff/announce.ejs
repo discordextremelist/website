@@ -3,7 +3,7 @@
 <%- include("../../partials/nav.ejs") %>
     <section class="hero is-primary">
         <div class="hero-body">
-            <div class="container has-text-centered" style="text-align: center;">
+            <div class="container has-text-centered">
                 <br />
                 <h1 class="title">
                     <span class="icon is-medium iconalign">
@@ -23,7 +23,7 @@
             <% if (notification) { %>
             <article class="message is-success">
                 <div class="message-body content has-background-primary">
-                    <ul style="margin-top: unset;">
+                    <ul class="mt-0">
                         <li><%= notification %></li>
                     </ul>
                 </div>
@@ -55,11 +55,11 @@
                     <input onclick="hideCustom();" class="is-checkradio is-circle has-background-color is-magenta" id="magenta" type="radio" value="#BA2EFF" name="colour" <% if (announcement.colour === "#BA2EFF") { %>checked="checked"<% } %>>
                     <label for="magenta" class="has-text-magenta"><%= __("page.staff.announcer.colours.magenta") %></label>
                     <input onclick="hideCustom();" class="is-checkradio is-circle has-background-color is-light" id="preferred" type="radio" value="preferred" name="colour" <% if (announcement.colour === "preferred") { %>checked="checked"<% } %>>
-                    <label for="preferred" class="has-text-light"><%= __("page.staff.announcer.colours.preferred") %></label>
+                    <label for="preferred"><%= __("page.staff.announcer.colours.preferred") %></label>
                     <input onclick="showCustom();" class="is-checkradio is-circle has-background-color is-light" id="custom" type="radio" value="custom" name="colour" <% if (!announcement.default.includes(announcement.colour)) { %>checked="checked"<% } %>>
-                    <label for="custom" class="has-text-light"><%= __("page.staff.announcer.colours.custom") %></label>
+                    <label for="custom"><%= __("page.staff.announcer.colours.custom") %></label>
                 </div>
-                <div style="display: <% if (!announcement.default.includes(announcement.colour)) { %>block<% } else { %>none<% } %>;" id="colourPicker">
+                <div class="<% if (announcement.default.includes(announcement.colour)) { %>starts-hidden<% } %>" id="colourPicker">
                     <br />
                     <div class="field">
                         <label class="label has-text-default"><%= __("page.staff.announcer.colours.customPicker") %></label>

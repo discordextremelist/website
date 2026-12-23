@@ -1,0 +1,143 @@
+/*
+Discord Extreme List - Discord's unbiased list.
+
+Copyright (C) 2020-2025 Carolina Mitchell, John Burke, Advaith Jagathesan
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published
+by the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+// The pages for one bot, server or template, whose descriptions are Markdown
+// or HTML from their owners. Loaded after del.css.
+
+@charset "UTF-8";
+
+$headings: (
+    h1: 48px,
+    h2: 40px,
+    h3: 32px,
+    h4: 24px,
+    h5: 20px,
+    h6: 16px
+);
+
+@each $heading, $size in $headings {
+    #{$heading} {
+        font-size: $size;
+    }
+
+    .content #{$heading} {
+        color: var(--delovr-text-colour);
+        font-weight: inherit;
+    }
+}
+
+strong {
+    color: var(--delovr-text-colour);
+}
+
+code,
+pre {
+    background-color: var(--delovr-primary-colour);
+    color: var(--delovr-page-accent);
+}
+
+code {
+    border-radius: 5px;
+}
+
+pre {
+    border-radius: 0.5em;
+}
+
+table {
+    display: block;
+    overflow: auto;
+    width: 100%;
+    word-break: keep-all;
+
+    th {
+        color: var(--delovr-subtitle-colour);
+    }
+}
+
+.content a:hover {
+    color: #1c5abd;
+}
+
+blockquote {
+    background-color: transparent !important;
+}
+
+.message {
+    border-radius: 4px;
+}
+
+.tab-content {
+    display: none;
+
+    &.is-active {
+        display: block;
+    }
+}
+
+.infoColumn {
+    background-color: var(--delovr-primary-colour);
+    border-radius: 5px;
+    padding: 15px;
+}
+
+// Bots' slash commands
+
+.command {
+    margin-bottom: 0.5rem;
+    outline: none;
+
+    &:hover,
+    &:active,
+    &:focus {
+        opacity: 0.9;
+    }
+}
+
+.command-optional {
+    font-size: 0.9rem;
+}
+
+.command-options {
+    list-style: disc;
+    margin-left: 2rem;
+}
+
+.option {
+    height: 1.4rem !important;
+    padding: 0 0.5rem !important;
+}
+
+// Templates' channels
+
+#channelList {
+    margin-left: 5px;
+}
+
+.is-outdented {
+    margin-left: -15px;
+}
+
+.command-note {
+    color: var(--del-grey-light);
+
+    [data-theme="light"] & {
+        color: var(--del-grey-dark);
+    }
+}

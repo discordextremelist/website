@@ -76,7 +76,7 @@ export class GetBot extends PathRoute<"get"> {
             looped += 1;
 
             if (user) {
-                editors += `<a class="has-text-white" href="${
+                editors += `<a class="has-text-inherit" href="${
                     settings.website.url
                 }${res.locals.linkPrefix}/users/${user._id}">${
                     sen(user.fullUsername) || "Unknown#0000"

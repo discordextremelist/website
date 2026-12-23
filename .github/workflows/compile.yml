@@ -24,3 +24,10 @@ jobs:
         run: cp settings.example.json settings.json
       - name: tsc
         run: pnpm check
+      - name: css is up to date
+        run: |
+          pnpm css-compile
+          git diff --exit-code --stat -- assets/Public/css || {
+            echo "::error::The compiled CSS doesn't match assets/Sass. Run pnpm css-compile and commit the result."
+            exit 1
+          }

@@ -1,6 +1,5 @@
 <%- include("../../partials/header.ejs") %>
 <%- include("../../partials/nav.ejs") %>
-<%- include("../../partials/isDefaultCSS/button.ejs") %>
 <section class="hero is-primary">
     <div class="hero-body">
         <br />
@@ -28,7 +27,7 @@
         <div class="section">
             <h3 class="is-size-3 has-text-warning"><%= __("page.account.data.download") %></h2>
             <p><%= __("page.account.data.download.details.0") %></p>
-            <div class="content" style="padding-top: 1em;">
+            <div class="content pt-4">
                 <ul>
                     <li><%= __("page.account.data.download.details.1") %></li>
                     <li><%= __("page.account.data.download.details.2") %></li>
@@ -67,8 +66,7 @@
         </div>
     </div>
     <div class="modal" id="deleteModal">
-        <div class="modal-background" style="backdrop-filter: blur(8px);
-        background-color: rgba(255, 0, 0, 0.111) !important;"></div>
+        <div class="modal-background"></div>
         <div class="modal-card">
             <header class="modal-card-head">
                 <p class="modal-card-title has-text-danger">

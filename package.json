@@ -49,11 +49,10 @@
     "@types/node": "^18.17.0",
     "@types/passport": "^1.0.17",
     "@types/passport-oauth2": "^1.8.0",
-    "@types/qs": "^6.15.1",
     "@types/sanitize-html": "^2.16.2",
     "prettier": "^3.10.3",
     "sass": "^2.3.0",
-    "typescript": "^5.8.2"
+    "typescript": "^7.1.2"
   },
   "scripts": {
     "check": "tsc --noEmit",

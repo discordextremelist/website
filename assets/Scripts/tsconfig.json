@@ -9,11 +9,7 @@
         "rootDir": ".",
         "outDir": "../Public/js",
         "rewriteRelativeImportExtensions": true,
-        "emitDeclarationOnly": false,
-        "declaration": false,
-        "sourceMap": false,
-        "inlineSources": false,
-        "sourceRoot": ""
+        "noEmit": false
     },
     "include": ["."],
     "exclude": []

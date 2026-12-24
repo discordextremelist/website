@@ -17,7 +17,8 @@ if (!settings.website.dev) {
             cookies: redacted,
             httpHeaders: { request: redacted, response: redacted },
             httpBodies: [],
-            urlQueryParams: redacted,
+            // Discord sends people back with a login code and state in the URL
+            urlQueryParams: { deny: [...redacted.deny, "code", "state"] },
             databaseQueryData: false,
             genAI: { inputs: false, outputs: false },
             graphQL: { document: true, variables: false },

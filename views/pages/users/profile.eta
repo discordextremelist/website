@@ -90,7 +90,7 @@
         }) %>
     <% } %>
 <% }); %>
-<% const section = (/** @type {"h2" | "h3"} */ tag, /** @type {string} */ heading, /** @type {string[]} */ cards, /** @type {string | undefined} */ id) => { %>
+<% const section = (/** @type {"h2" | "h3"} */ tag, /** @type {string} */ heading, /** @type {string[]} */ cards, /** @type {string | undefined} */ id = undefined) => { %>
     <br />
     <<%= tag %><%~ it.attributes({ id }) %> class="is-size-4 has-text-centered"><%= heading %></<%= tag %>>
     <br />

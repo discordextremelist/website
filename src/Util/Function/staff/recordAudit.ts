@@ -46,5 +46,7 @@ export function recordAudit(entry: AuditEntry) {
     doc.reason = entry.reason || "None specified.";
     if ("reasonType" in entry) doc.reasonType = entry.reasonType;
     if ("details" in entry) doc.details = entry.details;
-    return global.db.collection("audit").insertOne(doc);
+    return global.db
+        .collection<Record<string, unknown>>("audit")
+        .insertOne(doc);
 }

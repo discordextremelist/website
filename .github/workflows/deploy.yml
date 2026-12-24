@@ -33,27 +33,6 @@ jobs:
                   echo "::error title=package.json version doesn't match the release tag::$reason%0A%0A${steps//$'\n'/%0A}"
                   printf '## Deploy blocked: version mismatch\n\n%s\n\n%s\n' "$reason" "$steps" >> "$GITHUB_STEP_SUMMARY"
                   exit 1
-    sentry-sourcemaps:
-        needs: check-version
-        runs-on: ubuntu-latest
-        steps:
-        - uses: actions/checkout@v7
-        - name: installs pnpm
-          uses: pnpm/action-setup@v6
-        - uses: actions/setup-node@v7
-          with:
-            node-version: '22.14.0'
-            cache: 'pnpm'
-        - name: dependencies
-          run: pnpm i
-        - name: settings
-          run: cp settings.example.json settings.json
-        - name: run sentry:build
-          run: pnpm run sentry:build
-        - name: run sentry:sourcemaps
-          run: pnpm run sentry:sourcemaps
-          env:
-            SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
     build:
         needs: check-version
         runs-on: ubuntu-latest

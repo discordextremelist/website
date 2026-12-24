@@ -22,7 +22,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import settings from "../../../../settings.json" with { type: "json" };
 import type { Guild } from "discord.js";
 import { hostname } from "os";
-import chunk from "chunk";
+import { chunk } from "../../Function/common/array.ts";
 import { botCache } from "../cache/caches.ts";
 import { bot } from "./client.ts";
 import { guilds } from "./guilds.ts";
@@ -51,7 +51,7 @@ async function fetchMembers(ids: string[], server: string, guild: Guild) {
     }
 }
 
-bot.on("ready", async (client) => {
+bot.on("clientReady", async (client) => {
     console.log(`Discord: Connected as ${client.user.tag} (${client.user.id})`);
 
     await uploadStatuses();
@@ -83,10 +83,9 @@ bot.on("ready", async (client) => {
         });
         const beforePrimary = guilds.main.members.cache.size;
         const beforeSecondary = guilds.bot.members.cache.size;
-        let chunks = chunk<string>(botsToFetch, 750);
-        for (const chunk of chunks) {
-            await fetchMembers(chunk, "main", guilds.main);
-            await fetchMembers(chunk, "bots", guilds.bot);
+        for (const ids of chunk(botsToFetch, 750)) {
+            await fetchMembers(ids, "main", guilds.main);
+            await fetchMembers(ids, "bots", guilds.bot);
         }
         const afterPrimary = guilds.main.members.cache.size;
         const afterSecondary = guilds.bot.members.cache.size;

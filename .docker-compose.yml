@@ -15,7 +15,7 @@ services:
       - public
 
   mongo:
-    image: mongo
+    image: mongo:4.4 # The same as production
     restart: always
     env_file: .env.production
     networks:
@@ -23,7 +23,7 @@ services:
     volumes:
       - ./data/mongo:/data/db
     healthcheck:
-      test: ["CMD", "echo 'db.runCommand(\"ping\").ok' | mongo mongo:27017/test --quiet"]
+      test: ["CMD", "mongo", "--quiet", "--eval", "quit(db.runCommand('ping').ok ? 0 : 1)"]
       interval: 10s
       timeout: 10s
       retries: 5
@@ -42,7 +42,7 @@ services:
 
   redis:
     restart: always
-    image: redis:7-alpine
+    image: redis:8.6-alpine
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s

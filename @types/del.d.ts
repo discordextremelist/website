@@ -29,9 +29,7 @@ declare global {
         locale: string;
         flags: UserFlags;
         public_flags: UserFlags;
-        provider: "discord";
         accessToken: string;
-        fetchedAt: string;
         refreshToken: string;
         impersonator?: Snowflake;
         db: delUser;

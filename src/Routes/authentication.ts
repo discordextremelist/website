@@ -19,18 +19,12 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import express from "express";
 import passport from "passport";
-import { Strategy } from "passport-discord";
-import type { VerifyCallback } from "passport-oauth2";
-import refresh from "passport-oauth2-refresh";
 import * as discord from "../Util/Services/discord/index.ts";
-import type {
-    RESTPostOAuth2AccessTokenResult,
-    RESTPutAPIGuildMemberJSONBody
-} from "discord.js";
+import type { RESTPutAPIGuildMemberJSONBody } from "discord.js";
 import { OAuth2Scopes, Routes, DiscordAPIError } from "discord.js";
-import fetch from "node-fetch";
 import { userCache } from "../Util/Services/cache/caches.ts";
 import { DAPI } from "../Util/Services/discord/index.ts";
+import { DiscordStrategy } from "../Util/Services/discord/oauth.ts";
 
 import settings from "../../settings.json" with { type: "json" };
 import * as tokenManager from "../Util/Services/access/adminTokenManager.ts";
@@ -42,27 +36,11 @@ import {
 
 const router = express.Router();
 
-const strategy = new Strategy(
-    {
-        clientID: settings.secrets.discord.id,
-        clientSecret: settings.secrets.discord.secret,
-        callbackURL: settings.website.url + settings.website.callback
-    },
-    (
-        _accessToken: string,
-        refreshToken: string,
-        params: RESTPostOAuth2AccessTokenResult,
-        profile: Strategy.Profile,
-        done: VerifyCallback
-    ) => {
-        process.nextTick(() => {
-            return done(null, { ...profile, refreshToken, ...params });
-        });
-    }
+passport.use(
+    new DiscordStrategy((accessToken, refreshToken, params, profile, done) =>
+        done(null, { ...profile, ...params, accessToken, refreshToken })
+    )
 );
-
-passport.use(strategy);
-refresh.use(strategy);
 
 passport.serializeUser((user, done) => done(null, user));
 // The session holds whatever serializeUser stored, so it's a user object.
@@ -71,21 +49,39 @@ passport.deserializeUser((user, done) => done(null, user as Express.User));
 router.use(express.json());
 router.use(express.urlencoded({ extended: true }));
 
-router.get("/login/joinGuild", (req, res) => {
+/** Send someone to Discord to log in, or finish the login once they're back. */
+const discordLogin = (scope: string | string[]) =>
+    passport.authenticate("discord", {
+        failureRedirect: "/auth/login",
+        prompt: "none",
+        // Logging in starts a new session. Bring the old one's redirectTo
+        // and joinGuild along.
+        keepSessionInfo: true,
+        scope
+    });
+
+router.get("/login/joinGuild", (req, res, next) => {
     req.session.joinGuild = true;
-    res.redirect(
-        `/auth/login/callback?scope=${OAuth2Scopes.Identify} ${OAuth2Scopes.GuildsJoin}`
+    discordLogin([OAuth2Scopes.Identify, OAuth2Scopes.GuildsJoin])(
+        req,
+        res,
+        next
     );
 });
 
 router.get(
     "/login/callback",
-    (req, res, next) =>
-        passport.authenticate("discord", {
-            failureRedirect: "/auth/login",
-            prompt: "none",
-            scope: (req.query.scope as string) || OAuth2Scopes.Identify
-        })(req, res, next),
+    (req, res, next) => {
+        // No code means an ordinary login is starting, or someone cancelled on
+        // Discord. Forget any earlier login that asked to join the server.
+        if (!req.query.code) req.session.joinGuild = false;
+
+        discordLogin((req.query.scope as string) || OAuth2Scopes.Identify)(
+            req,
+            res,
+            next
+        );
+    },
 
     async (req, res, next) => {
         // passport.authenticate above only calls this handler after a

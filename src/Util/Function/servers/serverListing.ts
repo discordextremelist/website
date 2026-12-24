@@ -21,8 +21,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import { SERVER_ONLY_TAGS } from "../listings/tags.ts";
 import type { Request, Response } from "express";
-import type { ParamsDictionary } from "express-serve-static-core";
-import type { ParsedQs } from "qs";
 import type { APIInvite, DiscordAPIError } from "discord.js";
 import { RESTJSONErrorCodes, Routes } from "discord.js";
 import { listingCodeError } from "../listings/listingCode.ts";
@@ -115,10 +113,7 @@ export let reviewRequired = false; // Needs to be outside the functions, or it c
 
 const { contCreat, nsfw } = SERVER_ONLY_TAGS;
 
-export function tagHandler(
-    req: Request<ParamsDictionary, any, any, ParsedQs>,
-    server: false | delServer
-) {
+export function tagHandler(req: Request, server: false | delServer) {
     const tags = [
         ...communityTags(req.body),
         // LGBT has its own rules, below.

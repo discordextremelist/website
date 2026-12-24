@@ -3,7 +3,6 @@ import { variables } from "../../../Util/Middleware/variables.ts";
 import * as permission from "../../../Util/Middleware/permissions.ts";
 import * as checks from "../../../Util/Middleware/checks.ts";
 import type { Response } from "express";
-import fetch from "node-fetch";
 import { Vibrant } from "node-vibrant/node";
 import { jsonError } from "../../../Util/Function/web/responses.ts";
 
@@ -31,7 +30,7 @@ export class GetAccentColor extends AuthedPathRoute<"get"> {
                 "Unable to fetch avatar!" // TODO: Translate
             ]);
         const palette = await Vibrant.from(
-            await bot_avatar.buffer()
+            Buffer.from(await bot_avatar.arrayBuffer())
         ).getPalette();
         // Greyscale or near-flat avatars have no Vibrant swatch, so fall back
         // through the others before giving up.

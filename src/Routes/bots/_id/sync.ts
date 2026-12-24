@@ -35,6 +35,7 @@ export class SyncBot extends AuthedPathRoute<"get"> {
             // The body sync has always sent: errors holds one list of one message.
             (message) => jsonError(res, 500, [[message]])
         );
+        if (res.headersSent) return;
 
         const userFlags = await fetchUserFlags(bot.scopes?.bot, bot._id);
 

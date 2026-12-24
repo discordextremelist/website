@@ -68,7 +68,12 @@ export async function uploadStatuses() {
             async (g) =>
                 await global.redis?.hmset(
                     prefix,
-                    ...g.members.cache.map((m) => [m.id, m.presence?.status])
+                    new Map(
+                        g.members.cache.map((m) => [
+                            m.id,
+                            m.presence?.status || PresenceUpdateStatus.Offline
+                        ])
+                    )
                 )
         )
     );

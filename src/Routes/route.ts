@@ -23,8 +23,8 @@ export abstract class PathRoute<T extends RouteMethod> {
         this.handlers = handlers;
     }
 
-    // Handlers may be sync or async. Sync ones must stay sync: Express 4
-    // forwards a thrown error to the error handler, but not a rejected promise.
+    // Handlers may be sync or async. Express sends anything they throw to the
+    // error handler either way.
     abstract handle(
         req: Request,
         res: Response,

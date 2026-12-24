@@ -23,7 +23,7 @@ import { variables } from "../../Util/Middleware/variables.ts";
 import * as permission from "../../Util/Middleware/permissions.ts";
 import { getForeground } from "../../Util/Function/common/format.ts";
 import { themes } from "../../../@types/enums.ts";
-import entities from "html-entities";
+import { decode } from "html-entities";
 import { DEFAULT_PREFERENCES } from "../../Util/Function/users/userRecords.ts";
 import {
     saveRecord,
@@ -42,7 +42,7 @@ export class GetPreferences extends AuthedPathRoute<"get"> {
         renderPage(res, "users/preferences", {
             title: res.__("common.nav.me.preferences"),
             subtitle: res.__("common.nav.me.preferences.subtitle"),
-            css: entities.decode(req.user.db.preferences.customGlobalCss)
+            css: decode(req.user.db.preferences.customGlobalCss)
         });
     }
 }
@@ -54,10 +54,8 @@ export class PostPreferences extends AuthedPathRoute<"post"> {
 
     async handle(req: AuthedRequest, res: Response) {
         // Refer to docs/THEME.md in the root directory of this project.
-        const theme =
-            req.body.theme === "dark" || req.body.theme === "light"
-                ? themes[req.body.theme as "dark" | "light"]
-                : themes.black;
+        // An unknown theme is saved as black, the first one.
+        const theme = Math.max(themes.indexOf(req.body.theme), 0);
 
         const preferences = {
             customGlobalCss: req.body.customCss,

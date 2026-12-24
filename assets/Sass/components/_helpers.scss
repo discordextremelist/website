@@ -103,7 +103,7 @@ $shades-used: ("pink-05-invert");
 }
 
 @each $value in current, inherit {
-    $colour: if($value == current, currentColor, inherit);
+    $colour: if(sass($value == current): currentColor; else: inherit);
 
     .has-text-#{$value} {
         color: $colour !important;

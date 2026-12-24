@@ -126,13 +126,12 @@ export const variables = async (
         console.error("UA parsing failed, defaulting to desktop mode: ", e);
     }
 
-    let theme = req.user?.db?.preferences?.theme;
-
-    if (req.query.theme) theme = themes[req.query.theme as keyof typeof themes];
+    const theme = req.query.theme
+        ? themes.find((name) => name === req.query.theme)
+        : themes[req.user?.db?.preferences?.theme ?? 0];
 
     // An unknown theme is black. Its colours are in assets/Sass/themes.
-    res.locals.preferredTheme =
-        typeof theme === "number" ? (themes[theme] ?? "black") : "black";
+    res.locals.preferredTheme = theme ?? "black";
     res.locals.monacoTheme =
         res.locals.preferredTheme === "light" ? "vs-light" : "vs-dark";
 

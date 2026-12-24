@@ -25,7 +25,7 @@ import type { Request, Response } from "express";
 
 import path from "path";
 import session from "express-session";
-import RedisStore from "connect-redis";
+import { RedisStore } from "connect-redis";
 import createError from "http-errors";
 import passport from "passport";
 import logger from "morgan";
@@ -48,7 +48,7 @@ import { sitemapIndex, sitemapGenerator } from "./Util/Middleware/sitemap.ts";
 
 import i18n from "i18n";
 import { MongoClient } from "mongodb";
-import Redis from "ioredis";
+import { Redis, type RedisOptions } from "ioredis";
 import { hostname } from "os";
 
 import settings from "../settings.json" with { type: "json" };
@@ -92,30 +92,25 @@ const corsMiddleware = (_req: Request, res: Response, next: () => void) => {
     next();
 };
 
-app.use("/fonts/fa/webfonts/*", corsMiddleware);
+app.use("/fonts/fa/webfonts", corsMiddleware);
 app.use("/upup.min.js", corsMiddleware);
 
 app.use(express.static(PUBLIC_DIR, { setHeaders: cacheAssets }));
 
-new Promise<void>((resolve, reject) => {
-    console.time("Mongo TTL");
-    MongoClient.connect(settings.secrets.mongo.uri, {}, (error, mongo) => {
-        if (error) return reject(error);
-        // mongo is always set when there's no error.
-        global.db = mongo!.db(settings.secrets.mongo.db);
+console.time("Mongo TTL");
+MongoClient.connect(settings.secrets.mongo.uri)
+    .then(async (mongo) => {
+        global.db = mongo.db(settings.secrets.mongo.db);
         console.log(
             "Mongo: Connection established! Released deadlock as a part of startup..."
         );
         console.timeEnd("Mongo TTL");
-        resolve();
-    });
-})
-    .then(async () => {
+
         await setup();
 
         const { sentinels, name, host, port, db, passwd } =
             settings.secrets.redis;
-        const redisConfig: Redis.RedisOptions = {
+        const redisConfig: RedisOptions = {
             db,
             password: passwd,
             ...(sentinels.length > 0
@@ -214,7 +209,7 @@ new Promise<void>((resolve, reject) => {
         await discord.bot.login(settings.secrets.discord.token);
         // to replace the needed to wait time for the below functions, instead of using a redundant blocking promise
         // just... do it once it is actually ready -AJ
-        discord.bot.once("ready", async () => {
+        discord.bot.once("clientReady", async () => {
             setTimeout(async () => {
                 await featuredCache.updateFeaturedBots();
                 await featuredCache.updateFeaturedSFWBots();
@@ -250,6 +245,11 @@ new Promise<void>((resolve, reject) => {
         );
         app.use(express.json());
         app.use(express.urlencoded({ extended: false }));
+        app.use((req, _res, next) => {
+            // Express leaves this undefined when there's no body.
+            req.body ??= {};
+            next();
+        });
 
         i18n.configure({
             locales: settings.website.locales.all,
@@ -331,7 +331,7 @@ new Promise<void>((resolve, reject) => {
         app.use("/:lang/search", searchRoute);
         app.use("/:lang/docs", docsRoute);
 
-        app.use("*", monacoRedirect);
+        app.use(monacoRedirect);
 
         app.use("/:lang/bots", initBotRoutes());
         app.use("/:lang/servers", initServerRoutes());
@@ -340,8 +340,6 @@ new Promise<void>((resolve, reject) => {
         app.use("/:lang/staff", initStaffRoutes());
 
         app.use(variables);
-
-        if (!settings.website.dev) Sentry.setupExpressErrorHandler(app);
 
         app.use((_req, _res, next) => {
             next(createHttpError(404));
@@ -369,7 +367,8 @@ new Promise<void>((resolve, reject) => {
             }
         );
 
-        app.listen(settings.website.port.value || 3000, () => {
+        app.listen(settings.website.port.value || 3000, (error) => {
+            if (error) throw error;
             console.log(
                 `Website: Ready on port ${settings.website.port.value || 3000}`
             );

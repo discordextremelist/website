@@ -35,6 +35,12 @@ export function shuffleArray<T>(array: T[]) {
     return array;
 }
 
+/** `items` in groups of `size`. The last one can be smaller. */
+export const chunk = <T>(items: T[], size: number): T[][] =>
+    Array.from({ length: Math.ceil(items.length / size) }, (_, i) =>
+        items.slice(i * size, (i + 1) * size)
+    );
+
 /** Listings and the audit log show this many entries a page. */
 const PAGE_SIZE = 15;
 
@@ -57,8 +63,7 @@ function pageCount(count: number) {
  * the page number.
  */
 export function paginate<T>(req: Request, items: T[], pageParam = "?page=") {
-    if (!req.query.page) req.query.page = "1";
-    const { page } = req.query;
+    const page = req.query.page || "1";
 
     return {
         shown: pageOf(items, page),

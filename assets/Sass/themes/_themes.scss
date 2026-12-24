@@ -24,7 +24,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 @use "sass:list";
 @use "sass:map";
-@use "sass:meta";
 @use "bulma/sass/themes/light";
 @use "bulma/sass/themes/setup";
 @use "bulma/sass/utilities/css-variables" as cv;
@@ -95,11 +94,7 @@ $schemes: (
 
     // A shade of each colour that can be read on the theme's surfaces
     @each $colour, $value in dv.$colors {
-        $base: if(
-            meta.type-of($value) == "list",
-            list.nth($value, 1),
-            $value
-        );
+        $base: list.nth($value, 1);
         @if $colour == "primary" or $colour == "black" {
             $base: $primary;
         } @else if $colour == "text" {
@@ -125,7 +120,7 @@ $schemes: (
     );
     @include cv.register-hsl(
         "shadow",
-        if($brightness == "dark", white, dv.$shadow-color)
+        if(sass($brightness == "dark"): white; else: dv.$shadow-color)
     );
 
     // "Primary" and "black" are both the theme's own surface colour, so the

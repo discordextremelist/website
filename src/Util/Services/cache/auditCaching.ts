@@ -42,7 +42,7 @@ export async function uploadAuditLogs() {
     if (logs.length < 1) return;
     await global.redis?.hmset(
         prefix,
-        ...logs.map((s: auditLog) => [s._id, JSON.stringify(s)])
+        new Map(logs.map((log) => [String(log._id), JSON.stringify(log)]))
     );
 
     await global.redis?.hmset(prefix, "all", JSON.stringify(logs));

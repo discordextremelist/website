@@ -24,7 +24,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import { readdirSync, readFileSync } from "fs";
 import path from "path";
 import { Eta } from "eta";
-import ts from "typescript";
+import { API, flattenDiagnosticMessage } from "typescript/sync";
+import { serverFS } from "typescript/fs";
 
 const VIEWS = path.resolve("views");
 const eta = new Eta({ autoTrim: false, debug: true });
@@ -94,37 +95,33 @@ const generated = new Map(
 );
 generated.set(path.join(VIEWS, "ambient.d.ts"), AMBIENT);
 
-const config = ts.getParsedCommandLineOfConfigFile(
-    "tsconfig.json",
-    {
-        noEmit: true,
-        declaration: false,
-        emitDeclarationOnly: false,
-        allowJs: true,
-        checkJs: true
-    },
-    { ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => process.exit(1) }
-)!;
-const host = ts.createCompilerHost(config.options);
-const { fileExists, readFile, getSourceFile } = host;
-host.fileExists = (file) => generated.has(file) || fileExists(file);
-host.readFile = (file) => generated.get(file) ?? readFile(file);
-host.getSourceFile = (file, options, ...rest) => {
-    const code = generated.get(file);
-    return code === undefined
-        ? getSourceFile(file, options, ...rest)
-        : ts.createSourceFile(file, code, options);
-};
-
-const program = ts.createProgram(
-    [
-        ...generated.keys(),
-        // The site's own global types, such as delBot.
-        ...config.fileNames.filter((file) => file.endsWith(".d.ts"))
-    ],
-    config.options,
-    host
-);
+// TypeScript reads the templates from here, and everything else from disk.
+const api = new API({
+    fs: {
+        fileExists: (file) => generated.has(file) || serverFS.useOS,
+        readFile: (file) => generated.get(file) ?? serverFS.useOS,
+        directoryExists: serverFS.useOS,
+        getAccessibleEntries: serverFS.useOS,
+        realpath: serverFS.useOS,
+        stat: serverFS.useOS,
+        writeFile: serverFS.useOS,
+        removeFile: serverFS.useOS
+    }
+});
+const config = api.parseConfigFile("tsconfig.json");
+const snapshot = api.createSnapshot({
+    createPrograms: [
+        {
+            rootFiles: [
+                ...generated.keys(),
+                // The site's own global types, such as delBot.
+                ...config.fileNames.filter((file) => file.endsWith(".d.ts"))
+            ],
+            compilerOptions: { ...config.options, allowJs: true, checkJs: true }
+        }
+    ]
+});
+const { program, checker } = snapshot.getProjects()[0];
 
 let errors = 0;
 const report = (where: string, message: string) => {
@@ -132,23 +129,18 @@ const report = (where: string, message: string) => {
     console.error(`${where} ${message}`);
 };
 
-for (const file of generated.keys()) {
-    const source = program.getSourceFile(file)!;
-    for (const { start, messageText } of [
-        ...program.getSyntacticDiagnostics(source),
-        ...program.getSemanticDiagnostics(source)
-    ]) {
-        const { line } = source.getLineAndCharacterOfPosition(start ?? 0);
+for (const file of generated.keys())
+    for (const diagnostic of [
+        ...program.getSyntacticDiagnostics(file),
+        ...program.getSemanticDiagnostics(file)
+    ])
         report(
-            `${path.relative("", file).replace(/\.js$/, "")}:${line + 1}`,
-            ts.flattenDiagnosticMessageText(messageText, "\n")
+            `${path.relative("", file).replace(/\.js$/, "")}:${(diagnostic.startPosition?.line ?? 0) + 1}`,
+            flattenDiagnosticMessage(diagnostic, "\n")
         );
-    }
-}
 
 // Props for a template that doesn't exist would fail only when it's rendered.
 const types = program.getSourceFile(path.join(VIEWS, "types.ts"))!;
-const checker = program.getTypeChecker();
 const exported = checker.getExportsOfModule(
     checker.getSymbolAtLocation(types)!
 );
@@ -157,9 +149,9 @@ for (const [type, folder] of [
     ["Pages", "pages"]
 ]) {
     const symbol = exported.find(({ name }) => name === type)!;
-    for (const { name } of checker
-        .getDeclaredTypeOfSymbol(symbol)
-        .getProperties())
+    for (const { name } of checker.getPropertiesOfType(
+        checker.getDeclaredTypeOfSymbol(symbol)
+    ))
         if (!generated.has(path.join(VIEWS, folder, `${name}.eta.js`)))
             report(
                 "views/types.ts",
@@ -167,6 +159,7 @@ for (const [type, folder] of [
             );
 }
 
+api.close();
 if (errors) {
     console.error(`\n${errors} errors in the templates.`);
     process.exit(1);

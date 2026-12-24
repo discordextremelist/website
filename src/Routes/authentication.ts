@@ -49,24 +49,39 @@ passport.deserializeUser((user, done) => done(null, user as Express.User));
 router.use(express.json());
 router.use(express.urlencoded({ extended: true }));
 
-router.get("/login/joinGuild", (req, res) => {
+/** Send someone to Discord to log in, or finish the login once they're back. */
+const discordLogin = (scope: string | string[]) =>
+    passport.authenticate("discord", {
+        failureRedirect: "/auth/login",
+        prompt: "none",
+        // Logging in starts a new session. Bring the old one's redirectTo
+        // and joinGuild along.
+        keepSessionInfo: true,
+        scope
+    });
+
+router.get("/login/joinGuild", (req, res, next) => {
     req.session.joinGuild = true;
-    res.redirect(
-        `/auth/login/callback?scope=${OAuth2Scopes.Identify} ${OAuth2Scopes.GuildsJoin}`
+    discordLogin([OAuth2Scopes.Identify, OAuth2Scopes.GuildsJoin])(
+        req,
+        res,
+        next
     );
 });
 
 router.get(
     "/login/callback",
-    (req, res, next) =>
-        passport.authenticate("discord", {
-            failureRedirect: "/auth/login",
-            prompt: "none",
-            // Logging in starts a new session. Bring the old one's redirectTo
-            // and joinGuild along.
-            keepSessionInfo: true,
-            scope: (req.query.scope as string) || OAuth2Scopes.Identify
-        })(req, res, next),
+    (req, res, next) => {
+        // No code means an ordinary login is starting, or someone cancelled on
+        // Discord. Forget any earlier login that asked to join the server.
+        if (!req.query.code) req.session.joinGuild = false;
+
+        discordLogin((req.query.scope as string) || OAuth2Scopes.Identify)(
+            req,
+            res,
+            next
+        );
+    },
 
     async (req, res, next) => {
         // passport.authenticate above only calls this handler after a

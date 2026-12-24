@@ -81,16 +81,15 @@ export class GetBots extends PathRoute<"get"> {
         let bots = (await botCache.getAll()).filter((bot) =>
             commonFilter(bot, req)
         );
-        if (req.query.tag) {
-            pageParam = `?tag=${req.query.tag}&page=`;
-            let tag = String(req.query.tag).toLowerCase() as BotTags;
-            let props = tagMap[tag];
-            if (props) {
-                icon = props.icon;
-                title = res.__(props.title);
-                subtitle = props.subtitle(res);
-                bots = bots.filter((bot) => props.filter(bot, req));
-            }
+        const { tag } = req.query;
+        const key = typeof tag === "string" ? tag.toLowerCase() : "";
+        if (Object.hasOwn(tagMap, key)) {
+            const props = tagMap[key as BotTags];
+            pageParam = `?tag=${tag}&page=`;
+            icon = props.icon;
+            title = res.__(props.title);
+            subtitle = props.subtitle(res);
+            bots = bots.filter((bot) => props.filter(bot, req));
         }
         const { shown, pagination } = paginate(req, bots, pageParam);
         renderPage(res, "bots/list", {
